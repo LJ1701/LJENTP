@@ -78,3 +78,88 @@ export async function pageContains(url, code) {
   }
   return "unreachable";
 }
+
+// ---- "Name found on this page" (supabase/015_name_check.sql) ----------------------------------------------
+
+// Sites where the owner can type anything themselves (profiles, blogs, video channels, their own documents,
+// wikis anyone can edit).
+// Finding their name there proves nothing, so the name check is refused; the owner-code check above still works.
+const SELF_HOSTS = [
+  "instagram.com", "tiktok.com", "x.com", "twitter.com", "facebook.com", "fb.com", "linkedin.com", "youtube.com", "youtu.be",
+  "threads.net", "bsky.app", "reddit.com", "twitch.tv", "vimeo.com", "medium.com", "substack.com", "wordpress.com", "blogspot.com",
+  "wixsite.com", "squarespace.com", "weebly.com", "carrd.co", "linktr.ee", "notion.site", "github.io", "github.com", "behance.net",
+  "dribbble.com", "wikipedia.org", "wikimedia.org", "fandom.com", "sites.google.com", "docs.google.com", "drive.google.com", "dropbox.com", "canva.com", "canva.site", "about.me"
+];
+export function hostOf(url) {
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; }
+}
+export function isSelfHost(url) {
+  const h = hostOf(url);
+  return !h || SELF_HOSTS.some((s) => h === s || h.endsWith("." + s));
+}
+
+// Lower case, accents removed, anything that isn't a letter or digit turned into one space.
+export function normalizeText(s) {
+  return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+// The page as plain words: styles and tags removed, common HTML entities decoded. Script contents are kept on
+// purpose: many team sites ship their staff lists as data inside a script and fill the page in later.
+export function htmlToText(html) {
+  return String(html || "")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/&#39;|&apos;|&rsquo;/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+}
+// A full name has at least two words of two or more letters ("Maya R." is not enough).
+export function isFullName(name) {
+  const w = normalizeText(name).split(" ").filter(Boolean);
+  return w.length >= 2 && w.filter((x) => x.length >= 2).length >= 2;
+}
+// True when the full name appears as whole words, in order ("Maya Rivera") or as "Rivera, Maya".
+export function textHasName(text, name) {
+  const words = normalizeText(name).split(" ").filter(Boolean);
+  if (words.length < 2) return false;
+  const hay = " " + normalizeText(text) + " ";
+  const inOrder = " " + words.join(" ") + " ";
+  const lastFirst = " " + [words[words.length - 1], ...words.slice(0, -1)].join(" ") + " ";
+  return hay.includes(inOrder) || hay.includes(lastFirst);
+}
+
+// Fetches a public page with the same safety rules as pageContains (no private addresses, checked redirects,
+// at most 3 MB, 8 seconds) and says whether the full name is on it: "found", "missing" or "unreachable".
+// Pages that fetch names later from elsewhere come back "missing", so the app never calls a miss "false".
+export async function pageHasName(url, name) {
+  let current = url;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = await safeUrl(current);
+    if (!u) return "unreachable";
+    let res;
+    try {
+      res = await fetch(u, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(8000),
+        headers: { "user-agent": "Mozilla/5.0 (compatible; TheAssistLinkCheck/1.0)", accept: "text/html,*/*" }
+      });
+    } catch { return "unreachable"; }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      current = new URL(res.headers.get("location"), u).toString();
+      continue;
+    }
+    if (!res.ok || !res.body) return "unreachable";
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let html = "";
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      html += decoder.decode(value, { stream: true });
+      if (size > 3 * 1024 * 1024) { reader.cancel().catch(() => {}); break; }
+    }
+    return textHasName(htmlToText(html), name) ? "found" : "missing";
+  }
+  return "unreachable";
+}
