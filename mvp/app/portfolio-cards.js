@@ -6,10 +6,11 @@ import ConfirmRequest from "./profile/confirm-request";
 import LinkProof from "./profile/link-proof";
 import NameCheck from "./profile/name-check";
 import { isSelfHost } from "@/lib/trust";
+import { ISSUERS, issuerName } from "@/lib/credentials";
 
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 const fileKind = (type) => (type.startsWith("image/") ? "image" : type.startsWith("video/") ? "video" : "pdf");
-const ICON = { image: "🖼", video: "🎬", pdf: "📄", link: "🔗", reference: "👤" };
+const ICON = { image: "🖼", video: "🎬", pdf: "📄", link: "🔗", reference: "👤", credential: "🎓" };
 
 // How much this item has been checked (supabase/013_trust.sql). Shown on every card, so an employer can tell
 // "added by the owner" from "a named person confirmed it from a work email".
@@ -26,6 +27,13 @@ function TrustLine({ it, t, ownerName, owner, lang }) {
       : it.confirmer_kind === "personal" ? t("trust.personalEmail") : t("trust.emailNotChecked");
     return <p className={`trust ${it.confirmer_kind === "work" ? "trust-4" : "trust-2"}`}><small>{how}</small></p>;
   }
+  if (it.kind === "credential") {
+    // 016_credentials.sql: never "verified" here. For BOC and NSCA the employer gets the issuer's own lookup.
+    const iss = ISSUERS[it.cred_issuer];
+    if (!iss) return <p className="trust trust-2"><small>{owner ? t("trust.addedByYou") : t("trust.addedBy", { name: ownerName })}</small></p>;
+    return <p className="trust trust-2"><small>{t(owner ? "trust.credCheckYou" : "trust.credCheck", { issuer: iss.name })}{" "}
+      <a href={iss.lookup} target="_blank" rel="noopener noreferrer">{t("trust.credLookup", { issuer: iss.name })} ↗</a></small></p>;
+  }
   if (verifiedLink) return <p className="trust trust-3"><small>✓ {owner ? t("trust.linkVerifiedYou") : t("trust.linkVerified", { name: ownerName })}</small></p>;
   if (nameFound(it, ownerName)) {
     const date = new Date(it.name_found_at).toLocaleDateString(lang);
@@ -37,7 +45,7 @@ function TrustLine({ it, t, ownerName, owner, lang }) {
 function Card({ it, url, t, removeAction, lang, ownerName }) {
   const fk = it.kind === "file" ? fileKind(it.file_type) : it.kind;
   const title = it.kind === "reference" ? it.ref_name : it.title || (it.kind === "link" ? hostOf(it.url) : it.file_name);
-  const href = it.kind === "link" ? it.url : it.kind === "file" ? url : null;
+  const href = it.kind === "link" || (it.kind === "credential" && it.url) ? it.url : it.kind === "file" ? url : null;
   const who = [it.ref_role, it.ref_org].filter(Boolean).join(", ");
   return (
     <li className="pf-card">
@@ -52,6 +60,9 @@ function Card({ it, url, t, removeAction, lang, ownerName }) {
             {it.ref_contact && <> · {it.ref_contact}{it.show_contact === false && ` (${t("evidence.private")})`}</>}</p>
         )}
         {it.kind === "link" && it.title && <p className="pf-meta">{hostOf(it.url)}</p>}
+        {it.kind === "credential" && (
+          <p className="pf-meta">{issuerName(it)}{it.cred_id && <> · {t("evidence.credNo", { id: it.cred_id })}</>}{it.url && <> · {hostOf(it.url)}</>}</p>
+        )}
         {it.description && <p className="pf-desc">{it.description}</p>}
         {it.achievement && <p className="pf-shows"><small>{t("evidence.shows")} &ldquo;{it.achievement}&rdquo;</small></p>}
         {it.kind === "file" && !url && <p className="pf-meta"><small>{t("evidence.fileUnavailable")}</small></p>}

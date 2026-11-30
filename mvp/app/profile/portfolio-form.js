@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { addPortfolioItem } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "../i18n-provider";
+import { ISSUER_KEYS } from "@/lib/credentials";
 
 // Adds one portfolio item: a file (uploaded straight to Supabase Storage), a link, or a reference.
 // Nobody has to approve it; the public page shows it as "added by" the user.
-const KINDS = ["file", "link", "reference"];
+const KINDS = ["file", "link", "reference", "credential"];
 const MAX_MB = 10;
 const TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm"];
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm";
@@ -17,6 +18,7 @@ export default function PortfolioForm({ lines }) {
   const router = useRouter();
   const form = useRef(null);
   const [kind, setKind] = useState("file");
+  const [issuer, setIssuer] = useState("boc");
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState(null); // { ok, text }
 
@@ -56,11 +58,12 @@ export default function PortfolioForm({ lines }) {
     }
   }
 
+  // opts.key: a different label/placeholder than the field's name (e.g. a credential's name is saved as title).
   const field = (name, opts = {}) => (
     <div>
-      <label htmlFor={`pf-${name}`}>{t(`evidence.f.${name}`)}{opts.optional && <small> · {t("evidence.optional")}</small>}</label>
+      <label htmlFor={`pf-${name}`}>{t(`evidence.f.${opts.key || name}`)}{opts.optional && <small> · {t("evidence.optional")}</small>}</label>
       <input id={`pf-${name}`} name={name} type={opts.type || "text"} maxLength={opts.max || 120} required={!opts.optional}
-        placeholder={t(`evidence.ph.${name}`)} inputMode={opts.inputMode} />
+        placeholder={t(`evidence.ph.${opts.key || name}`)} inputMode={opts.inputMode} />
     </div>
   );
 
@@ -89,6 +92,19 @@ export default function PortfolioForm({ lines }) {
           <div className="row">{field("ref_org", { optional: true, max: 100 })}{field("ref_relation", { optional: true, max: 100 })}</div>
           {field("ref_contact", { optional: true })}
           <label className="check-line"><input type="checkbox" name="show_contact" /> {t("evidence.showContact")}</label>
+        </>
+      )}
+
+      {kind === "credential" && (
+        <>
+          <label htmlFor="pf-cred_issuer">{t("evidence.f.cred_issuer")}</label>
+          <select id="pf-cred_issuer" name="cred_issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)}>
+            {ISSUER_KEYS.map((k) => <option key={k} value={k}>{t(`evidence.issuer.${k}`)}</option>)}
+          </select>
+          {issuer === "other" && field("ref_org", { key: "cred_org", max: 100 })}
+          <div className="row">{field("title", { key: "cred_name" })}{field("cred_id", { optional: true, max: 40 })}</div>
+          {field("url", { key: "cred_url", type: "url", max: 300, inputMode: "url", optional: true })}
+          <small>{t(issuer === "other" ? "evidence.credOther" : "evidence.credLookup")}</small>
         </>
       )}
 

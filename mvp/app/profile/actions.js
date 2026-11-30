@@ -18,6 +18,7 @@ import { cookies } from "next/headers";
 import { applyReferral, REF_COOKIE } from "@/lib/referrals";
 import { adminClient } from "@/lib/supabase/admin";
 import { pageContains, pageHasName, isFullName, isSelfHost, hostOf } from "@/lib/trust";
+import { ISSUER_KEYS } from "@/lib/credentials";
 
 // Server actions: they run on the server as the signed-in user, so row level security applies.
 async function currentUser() {
@@ -84,7 +85,7 @@ export async function saveProfile(formData) {
 // Portfolio: files, links and references the user adds themselves. No one signs them off; the public
 // page says "added by". Files go straight from the browser to Supabase Storage (portfolio/<user id>/...),
 // then this saves the row. Returns { ok } or { error } for the form to show.
-const PORTFOLIO_KINDS = ["file", "link", "reference"];
+const PORTFOLIO_KINDS = ["file", "link", "reference", "credential"];
 const MAX_ITEMS = 40;
 const MAX_FILES = 20;
 const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm"];
@@ -109,6 +110,19 @@ export async function addPortfolioItem(input) {
     try { if (!new URL(url).hostname.includes(".")) url = ""; } catch { url = ""; }
     if (!url) return { error: t("evidence.badLink") };
     item.url = url;
+  } else if (kind === "credential") {
+    // supabase/016_credentials.sql. The name goes in title; for "other" the issuer's name goes in ref_org.
+    const cred_issuer = v("cred_issuer", 10);
+    if (!ISSUER_KEYS.includes(cred_issuer)) return { error: t("evidence.needIssuer") };
+    if (!item.title) return { error: t("evidence.needCred") };
+    const ref_org = cred_issuer === "other" ? v("ref_org", 100) : "";
+    if (cred_issuer === "other" && !ref_org) return { error: t("evidence.needIssuer") };
+    let url = v("url", 300);
+    if (url) {
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+      try { if (!new URL(url).hostname.includes(".")) return { error: t("evidence.badLink") }; } catch { return { error: t("evidence.badLink") }; }
+    }
+    Object.assign(item, { cred_issuer, cred_id: v("cred_id", 40), ref_org, url });
   } else {
     const ref_name = v("ref_name", 100);
     if (!ref_name) return { error: t("evidence.needName") };
