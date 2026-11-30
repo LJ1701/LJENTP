@@ -84,6 +84,7 @@ export default async function PublicProfile({ params, searchParams }) {
             <ul>
               <li><span className="trust trust-2">{t("trust.legendAdded")}</span></li>
               <li><span className="trust trust-3">{t("trust.legendLink")}</span></li>
+              <li><span className="trust trust-3">{t("trust.legendName")}</span></li>
               <li><span className="trust trust-4">{t("trust.legendConfirmed")}</span></li>
             </ul>
           </div>

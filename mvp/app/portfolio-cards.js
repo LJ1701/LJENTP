@@ -4,6 +4,8 @@
 // answer, the public page only "confirmed" ones.
 import ConfirmRequest from "./profile/confirm-request";
 import LinkProof from "./profile/link-proof";
+import NameCheck from "./profile/name-check";
+import { isSelfHost } from "@/lib/trust";
 
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 const fileKind = (type) => (type.startsWith("image/") ? "image" : type.startsWith("video/") ? "video" : "pdf");
@@ -11,7 +13,12 @@ const ICON = { image: "🖼", video: "🎬", pdf: "📄", link: "🔗", referenc
 
 // How much this item has been checked (supabase/013_trust.sql). Shown on every card, so an employer can tell
 // "added by the owner" from "a named person confirmed it from a work email".
-function TrustLine({ it, t, ownerName, owner }) {
+// "Name found" (015_name_check.sql) only counts while the name found is still the owner's Passport name. The
+// public page gets it already filtered by the database; the owner's page checks name_found_as here.
+const nameFound = (it, ownerName) => it.kind === "link" && !!it.name_found_on && !!it.name_found_at
+  && (it.name_found_as === undefined || it.name_found_as === ownerName);
+
+function TrustLine({ it, t, ownerName, owner, lang }) {
   const verifiedLink = it.kind === "link" && (it.link_verified || !!it.link_verified_at);
   if (it.kind === "reference") {
     if (it.confirm_status !== "confirmed") return owner ? null : <p className="trust trust-1"><small>{t("trust.namedBy", { name: ownerName })}</small></p>;
@@ -20,6 +27,10 @@ function TrustLine({ it, t, ownerName, owner }) {
     return <p className={`trust ${it.confirmer_kind === "work" ? "trust-4" : "trust-2"}`}><small>{how}</small></p>;
   }
   if (verifiedLink) return <p className="trust trust-3"><small>✓ {owner ? t("trust.linkVerifiedYou") : t("trust.linkVerified", { name: ownerName })}</small></p>;
+  if (nameFound(it, ownerName)) {
+    const date = new Date(it.name_found_at).toLocaleDateString(lang);
+    return <p className="trust trust-3"><small>✓ {t(owner ? "trust.nameFoundYou" : "trust.nameFound", { name: ownerName, domain: it.name_found_on, date })}</small></p>;
+  }
   return <p className="trust trust-2"><small>{owner ? t("trust.addedByYou") : t("trust.addedBy", { name: ownerName })}</small></p>;
 }
 
@@ -50,7 +61,8 @@ function Card({ it, url, t, removeAction, lang, ownerName }) {
             {it.confirm_note && <p className="pf-desc">&ldquo;{it.confirm_note}&rdquo;</p>}
           </div>
         )}
-        <TrustLine it={it} t={t} ownerName={ownerName} owner={!!removeAction} />
+        <TrustLine it={it} t={t} ownerName={ownerName} owner={!!removeAction} lang={lang} />
+        {it.kind === "link" && removeAction && !it.link_verified_at && !nameFound(it, ownerName) && !isSelfHost(it.url) && <NameCheck id={it.id} />}
         {it.kind === "link" && removeAction && !it.link_verified_at && <LinkProof id={it.id} />}
         {it.kind === "reference" && it.confirm_status === "declined" && removeAction && (
           <p className="error"><small>{t("confirm.declinedBy", { ref: it.ref_name })}</small></p>
@@ -73,7 +85,8 @@ export default function PortfolioCards({ items, urls = {}, t, removeAction, lang
   if (!items || !items.length) return null;
   // Checked items first (work-account confirmation, then verified link), so the strongest proof is seen first.
   const rank = (it) => (it.kind === "reference" && it.confirm_status === "confirmed" && it.confirmer_kind === "work" ? 0
-    : it.kind === "link" && (it.link_verified || it.link_verified_at) ? 1 : 2);
+    : it.kind === "link" && (it.link_verified || it.link_verified_at) ? 1
+    : nameFound(it, ownerName) ? 2 : 3);
   const sorted = [...items].sort((a, b) => rank(a) - rank(b));
   return (
     <ul className="pf-grid">

@@ -17,7 +17,7 @@ import { adzunaFor, countryName, isCountry } from "@/lib/countries";
 import { cookies } from "next/headers";
 import { applyReferral, REF_COOKIE } from "@/lib/referrals";
 import { adminClient } from "@/lib/supabase/admin";
-import { pageContains } from "@/lib/trust";
+import { pageContains, pageHasName, isFullName, isSelfHost, hostOf } from "@/lib/trust";
 
 // Server actions: they run on the server as the signed-in user, so row level security applies.
 async function currentUser() {
@@ -450,6 +450,39 @@ export async function checkLinkProof(id) {
   if (result === "unreachable") return { error: t("trust.linkUnreachable") };
   if (result === "missing") return { error: t("trust.linkMissing", { code: item.link_code }) };
   const { error } = await admin.from("portfolio_items").update({ link_verified_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
+  if (error) return { error: t("trust.linkError") };
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
+// "Name found on this page" (supabase/015_name_check.sql): for links to pages the owner doesn't control
+// (a team's staff list, a media guide, a byline), the server opens the page and looks for their full Passport
+// name. Refused on sites anyone can post to (their own profile, blog or video), and limited to 10 checks a day.
+export async function checkNameOnPage(id) {
+  const { supabase, user } = await currentUser();
+  const { t } = await getT();
+  if (!/^[0-9a-f-]{36}$/i.test(String(id || ""))) return { error: t("trust.linkError") };
+  const [{ data: item }, { data: profile }] = await Promise.all([
+    supabase.from("portfolio_items").select("id, url, kind").eq("id", id).eq("user_id", user.id).maybeSingle(),
+    supabase.from("sports_profiles").select("full_name").eq("user_id", user.id).maybeSingle()
+  ]);
+  if (!item || item.kind !== "link") return { error: t("trust.linkError") };
+  if (isSelfHost(item.url)) return { error: t("trust.nameSelfHost") };
+  const name = String(profile?.full_name || "").trim();
+  if (!isFullName(name)) return { error: t("trust.nameNeedFull") };
+  const admin = adminClient();
+  if (!admin) return { error: t("trust.linkUnavailable") };
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count, error: countError } = await admin.from("name_checks").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("checked_at", since);
+  if (countError) return { error: t("trust.linkUnavailable") }; // 015_name_check.sql not run yet
+  if ((count || 0) >= 10) return { error: t("trust.nameLimit") };
+  await admin.from("name_checks").insert({ user_id: user.id });
+  const result = await pageHasName(item.url, name);
+  if (result === "unreachable") return { error: t("trust.linkUnreachable") };
+  if (result === "missing") return { error: t("trust.nameMissing", { name }) };
+  const { error } = await admin.from("portfolio_items")
+    .update({ name_found_at: new Date().toISOString(), name_found_on: hostOf(item.url).slice(0, 120), name_found_as: name.slice(0, 100) })
+    .eq("id", id).eq("user_id", user.id);
   if (error) return { error: t("trust.linkError") };
   revalidatePath("/profile");
   return { ok: true };
