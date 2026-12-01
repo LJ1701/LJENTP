@@ -36,16 +36,23 @@
 
 ## 3. Evidence so far (honest)
 
-**Interviews:** 2 people.
-- **person-1** (9 Nov), a recent graduate now working in venue events:
-  - got every sports job through people, not job boards;
-  - spent time but no money on getting in;
-  - distrusts AI "robot" tools.
-- **person-2** (17 Nov): only a written response after testing the app has been saved so far.
-  - He called it a resource for **students**.
-  - He suggested dropping "LJ" from the name, and said the homepage repeats who it's for.
-  - This is product feedback, not evidence of demand.
-- Two people prove nothing. Both pointing at students is a lead to test.
+**Interviews:** 6 real interviews (9–25 Nov 2026), all with people trying to get into sports or already working in it. **No hiring managers yet.** Synthetic (AI-simulated) interviews are kept separate and never counted here.
+
+| Who | What they told us |
+|---|---|
+| person-1, recent grad in venue events | Got every sports job through people: "Everything is who you know." Spent time, not money. Distrusts AI "robot" tools. |
+| person-2, tested the app | Written product feedback only: a resource for **students**; drop "LJ" from the name (done: renamed The Assist). |
+| person-3, MLS club play-by-play broadcaster | Every break came through someone vouching. Employers struggle "to dig through a pile of resumes and videos". Pays a talent coach for feedback. |
+| person-4, former UK sports reporter | The counter-example: "Nobody vouched for me." Got in on a portfolio and page-view stats. Paid about £6,000 for accreditation. |
+| person-5, NFL team operations rotation | Made her own contacts (applying, emailing, LinkedIn). Has supervisor references on TeamWork Online. Lost two NBA-team interviews; would pay for interview readiness. |
+| person-6, grad student and agency intern | About five years of applications and rejections before an unpaid internship; lost one club after six interviews. Won the next on an employer-set case study. |
+
+**What the six point to (leads, not proof):**
+- **Getting picked runs through people**, but the person is often a stranger you contact yourself (person-1, 3, 5, 6); proof can stand in when nobody vouches (person-4).
+- **Interviews, not paper, are where people lose the job** (person-5, person-6). The Assist doesn't cover this yet, beyond Goldie's interview practice.
+- **Getting in costs money or unpaid time** (5 of 6): unpaid internships, degrees, accreditation, job fairs.
+- **TeamWork Online already shows references** (person-5), so confirmed references alone aren't unique: the difference has to be proof tied to each claim.
+- Six people prove nothing. Every point above is a lead to test.
 
 **Survey:** live on Qualtrics, with branches for job seekers, people who work with sports, and school/club staff.
 
