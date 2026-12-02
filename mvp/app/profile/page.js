@@ -234,7 +234,7 @@ export default async function ProfilePage({ searchParams }) {
                 </div>
                 <div className="card" id="prove-skill">
                   <h3>{t("prove.title")}</h3>
-                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} pathNames={CAREER_PATHS.map((_, i) => pathName(dict, i))} />
+                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} />
                 </div>
               </>
             )}

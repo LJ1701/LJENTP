@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getPublicProfile, getPublicPortfolio, getPublicTrust, getPublicAssessments } from "@/lib/public-profile";
-import { ASSESSMENT_BY_ID } from "@/lib/assessments";
+import { ASSESSMENT_BY_ID, CATEGORIES } from "@/lib/assessments";
 import ReportForm from "../../report-form";
 import { labelIn, pathName, stepText } from "@/lib/careers";
 import { effectiveProfile } from "@/lib/detect";
@@ -108,7 +108,7 @@ export default async function PublicProfile({ params, searchParams }) {
               return (
                 <li key={s.id} className="pf-card">
                   <div className="pf-body">
-                    <p className="pf-kind">{pathName(dict, task.path)}</p>
+                    <p className="pf-kind">{CATEGORIES[task.cat]} · {task.role}</p>
                     <p className="pf-title"><strong>{task.title}</strong></p>
                     <p className={`trust ${s.over_time ? "trust-1" : "trust-3"}`}><small>{s.over_time ? t("prove.publicOver", { time: mmss(s.seconds), limit: s.limit_minutes, n: s.attempt }) : t("prove.publicTimed", { time: mmss(s.seconds), limit: s.limit_minutes, n: s.attempt })} · {new Date(s.submitted_at).toLocaleDateString(lang)}</small></p>
                     <details><summary>{t("prove.theTask")}</summary><p>{task.brief}</p>{task.data && <pre className="skill-data">{task.data}</pre>}<p><strong>{t("prove.deliver")}</strong> {task.deliver}</p></details>

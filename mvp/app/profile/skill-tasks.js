@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "../i18n-provider";
-import { ASSESSMENTS, ASSESSMENT_BY_ID, MAX_ATTEMPTS, wordCount } from "@/lib/assessments";
+import { ASSESSMENTS, ASSESSMENT_BY_ID, CATEGORIES, PATH_TO_CATS, MAX_ATTEMPTS, wordCount } from "@/lib/assessments";
 import { startTask, submitTask, setTaskPublic } from "./skill-actions";
 
 // "Prove a skill": pick a task, press Start (the server records the time), write the answer in the box
@@ -82,6 +82,7 @@ function Runner({ task, open, t, onDone }) {
   return (
     <div className="skill-runner">
       <h4>{task.title}</h4>
+      <p className="pf-meta">{CATEGORIES[task.cat]} · {task.role}</p>
       <p className="pf-meta">{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })}</p>
       <p>{task.brief}</p>
       {task.data && <pre className="skill-data">{task.data}</pre>}
@@ -138,9 +139,11 @@ function PastAttempt({ a, task, t }) {
   );
 }
 
-export default function SkillTasks({ attempts = [], matchIdx = [], pathNames = [], ready = true }) {
+export default function SkillTasks({ attempts = [], matchIdx = [], ready = true }) {
+  // Categories that fit the candidate's career matches (best match first), until matching uses the categories.
+  const matchCats = [...new Set(matchIdx.flatMap((i) => PATH_TO_CATS[i] || []))];
   const { t } = useT();
-  const [filter, setFilter] = useState(matchIdx.length ? "matches" : "all");
+  const [filter, setFilter] = useState(matchCats.length ? "matches" : "all");
   const [openId, setOpenId] = useState(null);
   const byTask = useMemo(() => {
     const m = {};
@@ -153,7 +156,7 @@ export default function SkillTasks({ attempts = [], matchIdx = [], pathNames = [
   useEffect(() => { if (running) setOpenId(running.task_id); }, [running?.id]);
 
   if (!ready) return <p className="error">{t("prove.notReady")}</p>;
-  const paths = filter === "matches" ? matchIdx : filter === "all" ? pathNames.map((_, i) => i) : [Number(filter)];
+  const cats = filter === "matches" ? matchCats : filter === "all" ? CATEGORIES.map((_, i) => i) : [Number(filter)];
   const open = openId && ASSESSMENT_BY_ID[openId];
   if (open) {
     const runningHere = running && running.task_id === open.id ? { id: running.id, startedAt: running.started_at, attempt: running.attempt } : null;
@@ -167,20 +170,21 @@ export default function SkillTasks({ attempts = [], matchIdx = [], pathNames = [
       </ul>
       <label htmlFor="skill-filter">{t("prove.filter")}</label>
       <select id="skill-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
-        {matchIdx.length > 0 && <option value="matches">{t("prove.forMatches")}</option>}
+        {matchCats.length > 0 && <option value="matches">{t("prove.forMatches")}</option>}
         <option value="all">{t("prove.allPaths")}</option>
-        {pathNames.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
+        {CATEGORIES.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
       </select>
-      {paths.map((pi) => (
+      {cats.map((pi) => (
         <div key={pi} className="skill-group">
-          <h4>{pathNames[pi]}</h4>
+          <h4>{CATEGORIES[pi]}</h4>
           <ul className="skill-list">
-            {ASSESSMENTS.filter((a) => a.path === pi).map((task) => {
+            {ASSESSMENTS.filter((a) => a.cat === pi).map((task) => {
               const done = (byTask[task.id] || []).filter((a) => a.submitted_at);
               return (
                 <li key={task.id} className="skill-item">
                   <div>
                     <strong>{task.title}</strong>
+                    <p className="pf-meta"><small>{task.role}</small></p>
                     <p className="pf-meta"><small>{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })} · {t("prove.attempts", { n: (byTask[task.id] || []).length, max: MAX_ATTEMPTS })}</small></p>
                   </div>
                   <button type="button" className="mini" onClick={() => setOpenId(task.id)}>{done.length ? t("prove.retry") : t("prove.open")}</button>
