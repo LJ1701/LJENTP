@@ -123,6 +123,13 @@ export async function addPortfolioItem(input) {
       try { if (!new URL(url).hostname.includes(".")) return { error: t("evidence.badLink") }; } catch { return { error: t("evidence.badLink") }; }
     }
     Object.assign(item, { cred_issuer, cred_id: v("cred_id", 40), ref_org, url });
+    // Optional certificate file (PDF or photo), uploaded to the owner's own folder like portfolio files.
+    const path = v("file_path", 300);
+    if (path) {
+      const type = v("file_type", 80);
+      if (!path.startsWith(`${user.id}/`) || path.includes("..") || !FILE_TYPES.includes(type) || type.startsWith("video/")) return { error: t("evidence.fileType") };
+      Object.assign(item, { file_path: path, file_name: v("file_name", 160), file_type: type, file_size: Math.max(0, Math.min(Number(input.file_size) || 0, 10485760)) });
+    }
   } else {
     const ref_name = v("ref_name", 100);
     if (!ref_name) return { error: t("evidence.needName") };
@@ -480,7 +487,8 @@ export async function checkNameOnPage(id) {
     supabase.from("portfolio_items").select("id, url, kind").eq("id", id).eq("user_id", user.id).maybeSingle(),
     supabase.from("sports_profiles").select("full_name").eq("user_id", user.id).maybeSingle()
   ]);
-  if (!item || item.kind !== "link") return { error: t("trust.linkError") };
+  // Links, and credentials with a certificate link (e.g. a Credly or Accredible badge page).
+  if (!item || !(item.kind === "link" || (item.kind === "credential" && item.url))) return { error: t("trust.linkError") };
   if (isSelfHost(item.url)) return { error: t("trust.nameSelfHost") };
   const name = String(profile?.full_name || "").trim();
   if (!isFullName(name)) return { error: t("trust.nameNeedFull") };

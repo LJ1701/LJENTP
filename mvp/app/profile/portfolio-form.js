@@ -30,9 +30,11 @@ export default function PortfolioForm({ lines }) {
     input.kind = kind;
     input.show_contact = fd.get("show_contact") === "on";
     try {
-      if (kind === "file") {
-        const file = fd.get("file");
+      const certFile = kind === "credential" ? fd.get("cert_file") : null;
+      if (kind === "file" || (certFile && certFile.size)) {
+        const file = kind === "file" ? fd.get("file") : certFile;
         if (!file || !file.size) return setMsg({ text: t("evidence.needFile") });
+        if (kind === "credential" && file.type.startsWith("video/")) return setMsg({ text: t("evidence.fileType") });
         if (!TYPES.includes(file.type)) return setMsg({ text: t("evidence.fileType") });
         if (file.size > MAX_MB * 1024 * 1024) return setMsg({ text: t("evidence.fileTooBig", { mb: MAX_MB }) });
         setBusy(t("evidence.uploading"));
@@ -104,6 +106,8 @@ export default function PortfolioForm({ lines }) {
           {issuer === "other" && field("ref_org", { key: "cred_org", max: 100 })}
           <div className="row">{field("title", { key: "cred_name" })}{field("cred_id", { optional: true, max: 40 })}</div>
           {field("url", { key: "cred_url", type: "url", max: 300, inputMode: "url", optional: true })}
+          <label htmlFor="pf-cert_file">{t("evidence.f.cred_file")}<small> · {t("evidence.optional")}</small></label>
+          <input id="pf-cert_file" name="cert_file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className="file-input" />
           <small>{t(issuer === "other" ? "evidence.credOther" : "evidence.credLookup")}</small>
         </>
       )}
