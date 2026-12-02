@@ -86,7 +86,7 @@ function Runner({ task, open, t, onDone }) {
       <p>{task.brief}</p>
       {task.data && <pre className="skill-data">{task.data}</pre>}
       <p><strong>{t("prove.deliver")}</strong> {task.deliver}</p>
-      <details><summary>{t("prove.goodLooks")}</summary><ul>{task.rubric.map((r) => <li key={r}>{r}</li>)}</ul></details>
+      {/* The rubric is Goldie's marking guide: hidden until after submitting, because some lines give the answer away. */}
       {!run ? (
         <>
           <p className="pf-meta"><small>{t("prove.startWarn", { min: task.minutes })}</small></p>
