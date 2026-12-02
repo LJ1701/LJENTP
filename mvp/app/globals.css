@@ -678,3 +678,21 @@ details.report form { margin-top: 8px; display: grid; gap: 6px; max-width: 420px
 .legal h2 { font-size: 1.15rem; margin-top: 1.5rem; }
 .legal ul { padding-left: 1.2rem; }
 .legal li { margin-bottom: 0.4rem; }
+
+/* "Prove a skill" timed work samples */
+.skill-group h4 { margin: 18px 0 8px; }
+.skill-list, .skill-pasts, .skill-rules, .skill-rubric { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.skill-rules { list-style: disc; padding-left: 20px; gap: 4px; }
+.skill-item { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: start; padding: 12px; border: 1px solid var(--border-soft); border-radius: 12px; }
+.skill-item > .skill-pasts { grid-column: 1 / -1; }
+.skill-past { padding: 10px 12px; background: var(--surface-2, rgba(0,0,0,0.03)); border-radius: 10px; }
+.skill-data, .skill-answer { white-space: pre-wrap; font-size: 13px; line-height: 1.5; background: var(--surface-2, rgba(0,0,0,0.04)); padding: 12px; border-radius: 10px; overflow-x: auto; }
+.skill-answer { font-family: inherit; font-size: 14px; }
+.skill-clock { font-weight: 700; font-variant-numeric: tabular-nums; }
+.skill-clock.low { color: #b45309; }
+.skill-clock.over, .warn-text { color: #b42318; }
+.skill-met { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.skill-yes { background: #e7f5ec; color: #1e7a44; }
+.skill-partly { background: #fdf3e1; color: #8a5a00; }
+.skill-no { background: #fbeaea; color: #b42318; }
+.skill-runner .row-actions, .skill-past .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }

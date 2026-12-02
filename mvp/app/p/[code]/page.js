@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getPublicProfile, getPublicPortfolio, getPublicTrust } from "@/lib/public-profile";
+import { getPublicProfile, getPublicPortfolio, getPublicTrust, getPublicAssessments } from "@/lib/public-profile";
+import { ASSESSMENT_BY_ID, CATEGORIES } from "@/lib/assessments";
 import ReportForm from "../../report-form";
 import { labelIn, pathName, stepText } from "@/lib/careers";
 import { effectiveProfile } from "@/lib/detect";
@@ -28,7 +29,10 @@ export default async function PublicProfile({ params, searchParams }) {
   const { code } = await params;
   const { reported } = (await searchParams) || {};
   if (!/^[a-z0-9]{10}$/.test(code)) notFound();
-  const [p, { items, urls }, trust] = await Promise.all([getPublicProfile(code), getPublicPortfolio(code), getPublicTrust(code)]);
+  const [p, { items, urls }, trust, samplesRaw] = await Promise.all([getPublicProfile(code), getPublicPortfolio(code), getPublicTrust(code), getPublicAssessments(code)]);
+  // Work samples whose task still exists in lib/assessments.js.
+  const samples = samplesRaw.filter((s) => ASSESSMENT_BY_ID[s.task_id]);
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   if (!p) notFound();
 
   const { t, lang, dict } = await getT();
@@ -86,10 +90,34 @@ export default async function PublicProfile({ params, searchParams }) {
               <li><span className="trust trust-3">{t("trust.legendLink")}</span></li>
               <li><span className="trust trust-3">{t("trust.legendName")}</span></li>
               <li><span className="trust trust-2">{t("trust.legendCred")}</span></li>
+              <li><span className="trust trust-3">{t("prove.legend")}</span></li>
               <li><span className="trust trust-4">{t("trust.legendConfirmed")}</span></li>
             </ul>
           </div>
           <p><small>{t("evidence.publicNote", { name })}</small></p>
+        </section>
+      )}
+
+      {samples.length > 0 && (
+        <section id="work-samples">
+          <h2>{t("prove.publicTitle")}</h2>
+          <p className="muted"><small>{t("prove.publicNote", { name })}</small></p>
+          <ul className="pf-grid">
+            {samples.map((s) => {
+              const task = ASSESSMENT_BY_ID[s.task_id];
+              return (
+                <li key={s.id} className="pf-card">
+                  <div className="pf-body">
+                    <p className="pf-kind">{CATEGORIES[task.cat]} · {task.role}</p>
+                    <p className="pf-title"><strong>{task.title}</strong></p>
+                    <p className={`trust ${s.over_time ? "trust-1" : "trust-3"}`}><small>{s.over_time ? t("prove.publicOver", { time: mmss(s.seconds), limit: s.limit_minutes, n: s.attempt }) : t("prove.publicTimed", { time: mmss(s.seconds), limit: s.limit_minutes, n: s.attempt })} · {new Date(s.submitted_at).toLocaleDateString(lang)}</small></p>
+                    <details><summary>{t("prove.theTask")}</summary><p>{task.brief}</p>{task.data && <pre className="skill-data">{task.data}</pre>}<p><strong>{t("prove.deliver")}</strong> {task.deliver}</p></details>
+                    <details open><summary>{t("prove.theirAnswer")}</summary><pre className="skill-answer">{s.answer}</pre></details>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

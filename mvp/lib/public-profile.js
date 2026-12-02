@@ -30,3 +30,12 @@ export const getPublicTrust = cache(async (code) => {
   const { data, error } = await supabase.rpc("public_trust", { code });
   return error || !data ? null : data[0] || null;
 });
+
+// "Prove a skill" work samples the owner chose to show (supabase/017_assessments.sql). Empty until that file has
+// been run, or while the public link is off. Never includes the AI feedback.
+export const getPublicAssessments = cache(async (code) => {
+  if (!/^[a-z0-9]{10}$/.test(String(code))) return [];
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const { data, error } = await supabase.rpc("public_assessments", { code });
+  return error || !data ? [] : data;
+});
