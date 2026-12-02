@@ -314,3 +314,55 @@ export async function tailorApplication({ achievements, skills, goal, job }) {
     return { error: FALLBACK.error };
   }
 }
+
+// "Prove a skill" feedback (lib/assessments.js): private coaching on one timed work sample. Only the candidate
+// sees it; the public proof page shows the work itself, never a score. The model checks the answer against the
+// task's rubric and its data, and must flag facts that contradict the task data instead of inventing new ones.
+const SKILL_RULES = `You review a timed work sample from someone applying for an entry-level sports-industry job.
+Judge ONLY against the task, its data and its rubric. Be specific and fair, like a demanding but kind hiring manager.
+For every rubric line, say "yes", "partly" or "no" and give one short reason that points to the answer.
+Then give up to 2 strengths and up to 3 concrete improvements. Quote or point to the answer; don't rewrite it.
+If the answer states a number or fact that contradicts the task data, say so in "errors" (empty list if none).
+Never invent facts about the person. No score out of 10, no hiring verdict.`;
+
+const SKILL_SCHEMA = {
+  type: "object",
+  properties: {
+    rubric: { type: "array", items: { type: "object", properties: { criterion: { type: "string" }, met: { type: "string", enum: ["yes", "partly", "no"] }, why: { type: "string" } }, required: ["criterion", "met", "why"] } },
+    strengths: { type: "array", items: { type: "string" } },
+    improve: { type: "array", items: { type: "string" } },
+    errors: { type: "array", items: { type: "string" } }
+  },
+  required: ["rubric", "strengths", "improve", "errors"]
+};
+
+export async function skillFeedback(task, answer, lang = "en") {
+  const text = String(answer || "").trim();
+  if (!text) return { error: FALLBACK.empty };
+  if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await generate(ai, { feature: "skill_feedback",
+      contents: `TASK: ${task.title}\nSITUATION: ${task.brief}\n${task.data ? `DATA:\n${task.data}\n` : ""}DELIVER: ${task.deliver}\nRUBRIC:\n${task.rubric.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\nTHEIR ANSWER:\n${text.slice(0, 6000)}`,
+      config: {
+        systemInstruction: SKILL_RULES + (lang && lang !== "en" ? `\nLANGUAGE: write every "why", strength, improvement and error in ${LANG_ENGLISH[lang] || "English"}. Keep "criterion" exactly as given.` : ""),
+        temperature: 0.2, maxOutputTokens: 2000,
+        responseMimeType: "application/json", responseJsonSchema: SKILL_SCHEMA,
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(25000)
+      }
+    });
+    const out = JSON.parse(String(res.text || "{}"));
+    const list = (a, n) => (Array.isArray(a) ? a.map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, n) : []);
+    const rubric = (Array.isArray(out.rubric) ? out.rubric : []).slice(0, 6).map((r) => ({
+      criterion: String(r.criterion || "").slice(0, 200), met: ["yes", "partly", "no"].includes(r.met) ? r.met : "partly", why: String(r.why || "").slice(0, 300)
+    })).filter((r) => r.criterion);
+    if (!rubric.length) return { error: FALLBACK.error };
+    return { rubric, strengths: list(out.strengths, 2), improve: list(out.improve, 3), errors: list(out.errors, 4) };
+  } catch (err) {
+    const msg = String((err && (err.status || err.message)) || "");
+    if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
+    if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
+    console.error("Gemini skill feedback failed:", msg.slice(0, 200));
+    return { error: FALLBACK.error };
+  }
+}

@@ -23,6 +23,7 @@ import { getT, getCountry } from "@/lib/i18n-server";
 import { countryName, REGIONS } from "@/lib/countries";
 import { CountryChips, WorkCountryNote } from "./work-countries";
 import EmployerRoles from "./employer-roles";
+import SkillTasks from "./skill-tasks";
 import TrustCard from "./trust-card";
 import { emailDomain } from "@/lib/trust";
 import { approvedRoles } from "@/lib/employer-roles";
@@ -89,12 +90,14 @@ export default async function ProfilePage({ searchParams }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const [{ data: profile, error: profileError }, { data: plan }, portfolioRes, billing, roles] = await Promise.all([
+  const [{ data: profile, error: profileError }, { data: plan }, portfolioRes, billing, roles, skillRes] = await Promise.all([
     supabase.from("sports_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("plans").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("portfolio_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
     billingStatus(user.id),
-    approvedRoles()
+    approvedRoles(),
+    // "Prove a skill" attempts (supabase/017_assessments.sql); an error means the table isn't there yet.
+    supabase.from("assessment_attempts").select("id, task_id, attempt, limit_minutes, started_at, submitted_at, seconds, over_time, answer, feedback, is_public").eq("user_id", user.id)
   ]);
   // portfolio_items only exists once supabase/006_portfolio.sql has been run; until then the tab says so.
   const portfolioReady = !portfolioRes.error;
@@ -228,6 +231,10 @@ export default async function ProfilePage({ searchParams }) {
                 <div className="card" id="portfolio-list">
                   <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
                   {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
+                </div>
+                <div className="card" id="prove-skill">
+                  <h3>{t("prove.title")}</h3>
+                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} pathNames={CAREER_PATHS.map((_, i) => pathName(dict, i))} />
                 </div>
               </>
             )}

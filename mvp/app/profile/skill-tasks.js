@@ -1,0 +1,196 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useT } from "../i18n-provider";
+import { ASSESSMENTS, ASSESSMENT_BY_ID, MAX_ATTEMPTS, wordCount } from "@/lib/assessments";
+import { startTask, submitTask, setTaskPublic } from "./skill-actions";
+
+// "Prove a skill": pick a task, press Start (the server records the time), write the answer in the box
+// (pasting is blocked), submit, and get Goldie's private feedback. The candidate then chooses whether
+// employers see the work on the public proof page. See lib/assessments.js and supabase/017_assessments.sql.
+
+const fmt = (s) => `${s < 0 ? "-" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, "0")}`;
+const draftKey = (id) => `skill-draft-${id}`;
+
+function Feedback({ fb, t }) {
+  if (!fb) return null;
+  return (
+    <div className="skill-feedback">
+      <p className="pf-meta"><small>{t("prove.privateNote")}</small></p>
+      <ul className="skill-rubric">
+        {fb.rubric.map((r, i) => (
+          <li key={i}><span className={`skill-met skill-${r.met}`}>{t(`prove.met.${r.met}`)}</span> <strong>{r.criterion}</strong><br /><small>{r.why}</small></li>
+        ))}
+      </ul>
+      {fb.errors?.length > 0 && <><p><strong>{t("prove.errorsTitle")}</strong></p><ul>{fb.errors.map((e, i) => <li key={i}>{e}</li>)}</ul></>}
+      {fb.strengths?.length > 0 && <><p><strong>{t("prove.strengths")}</strong></p><ul>{fb.strengths.map((e, i) => <li key={i}>{e}</li>)}</ul></>}
+      {fb.improve?.length > 0 && <><p><strong>{t("prove.improve")}</strong></p><ul>{fb.improve.map((e, i) => <li key={i}>{e}</li>)}</ul></>}
+    </div>
+  );
+}
+
+function Runner({ task, open, t, onDone }) {
+  const router = useRouter();
+  const [run, setRun] = useState(open || null); // { id, startedAt, attempt }
+  const [now, setNow] = useState(Date.now());
+  const [text, setText] = useState("");
+  const [pastes, setPastes] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [result, setResult] = useState(null);
+  const box = useRef(null);
+
+  // Keep a draft in this browser so a reload doesn't lose the answer (the clock keeps running on the server).
+  useEffect(() => {
+    if (!run) return;
+    try { const saved = localStorage.getItem(draftKey(run.id)); if (saved) setText(saved); } catch {}
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [run]);
+  useEffect(() => { if (run) { try { localStorage.setItem(draftKey(run.id), text); } catch {} } }, [run, text]);
+
+  const left = run ? task.minutes * 60 - Math.round((now - new Date(run.startedAt).getTime()) / 1000) : task.minutes * 60;
+  const words = wordCount(text);
+
+  async function start() {
+    setBusy(true); setMsg(null);
+    const r = await startTask(task.id);
+    setBusy(false);
+    if (r?.ok) { setRun(r); setTimeout(() => box.current?.focus(), 50); router.refresh(); } else setMsg({ text: r?.error || t("prove.error") });
+  }
+  async function submit() {
+    setBusy(true); setMsg(null);
+    const r = await submitTask(run.id, text, pastes);
+    setBusy(false);
+    if (!r?.ok) return setMsg({ text: r?.error || t("prove.error") });
+    try { localStorage.removeItem(draftKey(run.id)); } catch {}
+    setResult(r);
+    router.refresh();
+  }
+
+  if (result) {
+    return (
+      <div className="skill-runner">
+        <p className="ok">{t(result.overTime ? "prove.doneOver" : "prove.done", { time: fmt(result.seconds), limit: task.minutes })}</p>
+        {result.feedback ? <Feedback fb={result.feedback} t={t} /> : <p className="muted">{result.feedbackError || t("prove.noFeedback")}</p>}
+        <p className="pf-meta"><small>{t("prove.showHint")}</small></p>
+        <button type="button" className="ghost mini" onClick={onDone}>{t("prove.back")}</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="skill-runner">
+      <h4>{task.title}</h4>
+      <p className="pf-meta">{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })}</p>
+      <p>{task.brief}</p>
+      {task.data && <pre className="skill-data">{task.data}</pre>}
+      <p><strong>{t("prove.deliver")}</strong> {task.deliver}</p>
+      <details><summary>{t("prove.goodLooks")}</summary><ul>{task.rubric.map((r) => <li key={r}>{r}</li>)}</ul></details>
+      {!run ? (
+        <>
+          <p className="pf-meta"><small>{t("prove.startWarn", { min: task.minutes })}</small></p>
+          <div className="row-actions">
+            <button type="button" disabled={busy} onClick={start}>{busy ? t("prove.starting") : t("prove.start")}</button>
+            <button type="button" className="ghost mini" onClick={onDone}>{t("prove.back")}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={left < 0 ? "skill-clock over" : left < 120 ? "skill-clock low" : "skill-clock"} aria-live="polite">
+            {left >= 0 ? t("prove.left", { time: fmt(left) }) : t("prove.overBy", { time: fmt(-left) })}
+          </p>
+          <label htmlFor={`ans-${task.id}`}>{t("prove.answer")}</label>
+          <textarea id={`ans-${task.id}`} ref={box} rows={12} maxLength={6000} value={text} onChange={(e) => setText(e.target.value)}
+            onPaste={(e) => { e.preventDefault(); setPastes((n) => n + 1); setMsg({ text: t("prove.noPaste") }); }}
+            onDrop={(e) => e.preventDefault()} spellCheck />
+          <p className="pf-meta"><small className={words < task.words[0] || words > task.words[1] ? "warn-text" : ""}>{t("prove.words", { n: words, from: task.words[0], to: task.words[1] })}</small></p>
+          <button type="button" disabled={busy || words < 10} onClick={submit}>{busy ? t("prove.checking") : t("prove.submit")}</button>
+        </>
+      )}
+      {msg && <p className={msg.ok ? "ok" : "error"} role="status">{msg.text}</p>}
+    </div>
+  );
+}
+
+function PastAttempt({ a, task, t }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <li className="skill-past">
+      <p>
+        <strong>{t("prove.attemptN", { n: a.attempt })}</strong> · {a.over_time ? <span className="warn-text">{t("prove.overLabel", { time: fmt(a.seconds), limit: a.limit_minutes })}</span> : t("prove.timeLabel", { time: fmt(a.seconds), limit: a.limit_minutes })}
+        {" · "}{a.is_public ? <span className="ok">{t("prove.isPublic")}</span> : <span className="muted">{t("prove.isPrivate")}</span>}
+      </p>
+      <div className="row-actions">
+        <button type="button" className="mini" disabled={busy} onClick={async () => {
+          setBusy(true); setErr("");
+          const r = await setTaskPublic(a.id, !a.is_public);
+          setBusy(false);
+          if (r?.ok) router.refresh(); else setErr(r?.error || t("prove.error"));
+        }}>{a.is_public ? t("prove.hide") : t("prove.show")}</button>
+      </div>
+      {err && <p className="error"><small>{err}</small></p>}
+      <details><summary>{t("prove.yourAnswer")}</summary><pre className="skill-answer">{a.answer}</pre></details>
+      {a.feedback && <details><summary>{t("prove.feedback")}</summary><Feedback fb={a.feedback} t={t} /></details>}
+    </li>
+  );
+}
+
+export default function SkillTasks({ attempts = [], matchIdx = [], pathNames = [], ready = true }) {
+  const { t } = useT();
+  const [filter, setFilter] = useState(matchIdx.length ? "matches" : "all");
+  const [openId, setOpenId] = useState(null);
+  const byTask = useMemo(() => {
+    const m = {};
+    attempts.forEach((a) => { (m[a.task_id] ||= []).push(a); });
+    Object.values(m).forEach((l) => l.sort((x, y) => x.attempt - y.attempt));
+    return m;
+  }, [attempts]);
+  // An unfinished attempt is reopened straight away, so its clock is always visible.
+  const running = attempts.find((a) => !a.submitted_at && ASSESSMENT_BY_ID[a.task_id]);
+  useEffect(() => { if (running) setOpenId(running.task_id); }, [running?.id]);
+
+  if (!ready) return <p className="error">{t("prove.notReady")}</p>;
+  const paths = filter === "matches" ? matchIdx : filter === "all" ? pathNames.map((_, i) => i) : [Number(filter)];
+  const open = openId && ASSESSMENT_BY_ID[openId];
+  if (open) {
+    const runningHere = running && running.task_id === open.id ? { id: running.id, startedAt: running.started_at, attempt: running.attempt } : null;
+    return <Runner key={open.id} task={open} open={runningHere} t={t} onDone={() => setOpenId(null)} />;
+  }
+  return (
+    <div className="skills">
+      <p>{t("prove.intro")}</p>
+      <ul className="skill-rules">
+        <li>{t("prove.rule1")}</li><li>{t("prove.rule2", { n: MAX_ATTEMPTS })}</li><li>{t("prove.rule3")}</li>
+      </ul>
+      <label htmlFor="skill-filter">{t("prove.filter")}</label>
+      <select id="skill-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        {matchIdx.length > 0 && <option value="matches">{t("prove.forMatches")}</option>}
+        <option value="all">{t("prove.allPaths")}</option>
+        {pathNames.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
+      </select>
+      {paths.map((pi) => (
+        <div key={pi} className="skill-group">
+          <h4>{pathNames[pi]}</h4>
+          <ul className="skill-list">
+            {ASSESSMENTS.filter((a) => a.path === pi).map((task) => {
+              const done = (byTask[task.id] || []).filter((a) => a.submitted_at);
+              return (
+                <li key={task.id} className="skill-item">
+                  <div>
+                    <strong>{task.title}</strong>
+                    <p className="pf-meta"><small>{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })} · {t("prove.attempts", { n: (byTask[task.id] || []).length, max: MAX_ATTEMPTS })}</small></p>
+                  </div>
+                  <button type="button" className="mini" onClick={() => setOpenId(task.id)}>{done.length ? t("prove.retry") : t("prove.open")}</button>
+                  {done.length > 0 && <ul className="skill-pasts">{done.map((a) => <PastAttempt key={a.id} a={a} task={task} t={t} />)}</ul>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
