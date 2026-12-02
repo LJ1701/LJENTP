@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { detectSkills, detectInterests } from "@/lib/detect";
+import { detectLevel } from "@/lib/level";
 import { readResumeFile } from "./actions";
 import { useT } from "../i18n-provider";
 
@@ -64,7 +65,19 @@ export default function ResumeFill() {
     for (const l of add) { if ((next + "\n" + l).length > 4000) break; next = next ? `${next}\n${l}` : l; }
     box.value = next;
 
-    return ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing");
+    // Career level from job titles and years of work (lib/level.js). Shown next to the "Your level" field.
+    let levelMsg = "";
+    const pick = form.querySelector("#career_level");
+    if (pick) {
+      const found = detectLevel(source);
+      pick.value = found.level;
+      levelMsg = t(`level.why.${found.reason}`, { level: t(`level.${found.level}`), title: found.title, years: found.years });
+      const note = form.querySelector("#career_level_note");
+      if (note) note.textContent = `${levelMsg} ${t("level.change")}`;
+    }
+
+    const base = ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing");
+    return levelMsg ? `${base} ${levelMsg}` : base;
   }
 
   function upload(e) {
