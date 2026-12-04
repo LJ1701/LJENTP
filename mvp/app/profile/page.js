@@ -211,7 +211,7 @@ export default async function ProfilePage({ searchParams }) {
             {/* Where they can already work (self-stated) and where they'd like to. No visa or legal advice. */}
             <fieldset className="work-countries">
               <legend>{t("work.title")}</legend>
-              <CountryChips name="work_countries" label={t("work.canLabel")} hint={t("work.canHint")} initial={p.work_countries || []} />
+              <CountryChips name="work_countries" label={t("work.canLabel")} initial={p.work_countries || []} />
               <CountryChips name="target_countries" label={t("work.wantLabel")} initial={p.target_countries || []} />
             </fieldset>
             {/* New users have no Proof tab content yet, so the achievements box stays here until the first save. */}
