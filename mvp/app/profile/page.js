@@ -5,6 +5,7 @@ import { effectiveProfile } from "@/lib/detect";
 import { saveProfile, setTarget, setPublic, deletePortfolioItem } from "./actions";
 import PlanSteps from "./plan-steps";
 import { stepsWithProof } from "@/lib/plan-proof";
+import { workTags } from "@/lib/work-tags";
 import ResumeFill from "./resume-fill";
 import ResumeBullets from "./resume-bullets";
 import ProofBuilder from "./proof-builder";
@@ -36,7 +37,7 @@ export const dynamic = "force-dynamic";
 // The Passport has five tabs, in the order people need them (3 Dec 2026): who you are → careers you fit →
 // prove it (evidence + skill tasks) → share your link → apply to jobs. Each one is a link (?tab=...), so it works without JavaScript and the
 // browser's back button moves between tabs.
-const TABS = ["profile", "path", "prove", "share", "jobs"];
+const TABS = ["profile", "prove", "path", "share", "jobs"]; // Prove before Path (3 Dec 2026): work first, paths built from it
 // Old tab names in links already sent (emails, bookmarks) open the tab that now holds that content.
 const ALIAS = { portfolio: "prove", skills: "prove", proof: "prove" };
 
@@ -118,7 +119,7 @@ export default async function ProfilePage({ searchParams }) {
   const invite = await getInvite(user.id);
   const inviteUrl = invite ? `https://theassist.vercel.app/?ref=${invite.code}` : "";
   const p = profile || {};
-  const eff = effectiveProfile(profile);
+  const eff = effectiveProfile(profile, workTags(items));
   const matches = profile ? topMatches(eff) : [];
   // Steps their proof already covers count as done (lib/plan-proof.js), so the plan never asks twice.
   if (plan) plan.steps = stepsWithProof(plan.steps, plan.role_idx, { eff, items, attempts: skillRes.data || [] });
@@ -142,7 +143,7 @@ export default async function ProfilePage({ searchParams }) {
   };
   // A link names a tab; otherwise open the first step that isn't done yet (Jobs once everything is).
   const asked = ALIAS[askedTab] || askedTab;
-  const tab = TABS.includes(asked) ? asked : !profile ? "profile" : ["path", "prove", "share"].find((k) => !doneTabs[k]) || "jobs";
+  const tab = TABS.includes(asked) ? asked : !profile ? "profile" : ["prove", "path", "share"].find((k) => !doneTabs[k]) || "jobs";
   const proveSec = sec === "tasks" ? "tasks" : "evidence";
   // Skill tasks: the target role's categories first, then the other career matches.
   const taskIdx = plan ? [plan.role_idx, ...matches.map((m) => m.idx).filter((i) => i !== plan.role_idx)] : matches.map((m) => m.idx);
@@ -280,7 +281,7 @@ export default async function ProfilePage({ searchParams }) {
         </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
-          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={2} t={t} />
+          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} />
           <div className="card">
             {!profile && <p>{t("profile.saveFirstMatches")}</p>}
             {profile && !matches.length && <p>{t("profile.tickSome")}</p>}
@@ -322,7 +323,7 @@ export default async function ProfilePage({ searchParams }) {
 
       {/* Prove: evidence (portfolio) and skill tasks, one step with a switch between the two (3 Dec 2026). */}
       <div className="tab-panel" data-tab-panel="prove" hidden={tab !== "prove"}>
-        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={3} t={t} />
+        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} />
         {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
           <>
             <ProveSwitch initial={proveSec} />

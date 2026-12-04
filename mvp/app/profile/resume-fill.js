@@ -105,9 +105,6 @@ export default function ResumeFill() {
       <div className="resume-upload">
         <label htmlFor="resume-file" className={reading ? "upload-btn busy" : "upload-btn"}>{reading ? t("resume.reading") : t("resume.upload")}</label>
         <input id="resume-file" type="file" accept={FILE_TYPES} onChange={upload} disabled={reading} className="visually-hidden" />
-        {/* capture="environment" opens the back camera on phones; on a computer it opens the file picker. */}
-        <label htmlFor="resume-photo" className={reading ? "upload-btn busy" : "upload-btn"}>{t("resume.photo")}</label>
-        <input id="resume-photo" type="file" accept="image/*" capture="environment" onChange={upload} disabled={reading} className="visually-hidden" />
       </div>
       <p className="divider"><span>{t("resume.or")}</span></p>
       <label htmlFor="resume-text" className="visually-hidden">{t("resume.label")}</label>

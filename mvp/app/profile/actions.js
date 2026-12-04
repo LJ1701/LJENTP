@@ -93,7 +93,7 @@ export async function saveProfile(formData) {
   // The main form leads on to Path (careers you fit); saving achievements stays on the same tab.
   redirect(tab === "portfolio"
     ? `/profile?tab=profile&saved=portfolio${invited ? "&invited=1" : ""}#achievements-card`
-    : `/profile?tab=path&saved=profile${invited ? "&invited=1" : ""}`);
+    : `/profile?tab=prove&saved=profile${invited ? "&invited=1" : ""}`);
 }
 
 // Portfolio: files, links and references the user adds themselves. No one signs them off; the public

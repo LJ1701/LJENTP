@@ -1,4 +1,5 @@
 import { CAREER_PATHS } from "./careers";
+import { itemPaths } from "./work-tags";
 import { PATH_TO_CATS, ASSESSMENT_BY_ID } from "./assessments";
 
 // Plan steps the user's existing proof already covers count as done, so the plan never asks for something they
@@ -17,7 +18,7 @@ export function stepsWithProof(steps, idx, { eff, items = [], attempts = [] } = 
   const line = path.tags.map((tag) => evidence[tag]).find(Boolean);
   const task = attempts.filter((a) => a.submitted_at).map((a) => ASSESSMENT_BY_ID[a.task_id])
     .find((tk) => tk && (PATH_TO_CATS[idx] || []).includes(tk.cat));
-  const item = items.find((i) => i.kind !== "reference") || items[0];
+  const item = items.find((i) => itemPaths(i).includes(idx)); // only work that fits this path
   const itemName = item && (item.title || item.file_name || item.ref_name || item.url);
   const pathProof = line || (task && task.title) || itemName || "";
   return steps.map((s) => {

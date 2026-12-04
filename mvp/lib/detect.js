@@ -58,14 +58,19 @@ function detect(text, compiled) {
 export const detectSkills = (text) => detect(text, SKILL_RES);
 export const detectInterests = (text) => detect(text, INTEREST_RES);
 
-// Ticked skills plus those found in achievements. `evidence` maps each found tag to its achievement line.
-export function effectiveProfile(profile) {
+// Ticked skills plus those found in achievements and, when given, in their work (lib/work-tags.js workTags:
+// portfolio files and links). `evidence` maps each found tag to its achievement line or the item's name.
+// `auto` = found in achievements; `fromWork` = found only in their work.
+export function effectiveProfile(profile, work) {
   const p = profile || {};
+  const w = work || { skills: [], interests: [], evidence: {} };
   const foundSkills = detectSkills(p.achievements);
   const foundInterests = detectInterests(p.achievements);
-  const skills = [...new Set([...(p.skills || []), ...Object.keys(foundSkills)])];
-  const interests = [...new Set([...(p.interests || []), ...Object.keys(foundInterests)])];
-  const evidence = { ...foundInterests, ...foundSkills };
-  const auto = new Set([...Object.keys(foundSkills), ...Object.keys(foundInterests)].filter((t) => !(p.skills || []).includes(t) && !(p.interests || []).includes(t)));
-  return { ...p, skills, interests, evidence, auto };
+  const skills = [...new Set([...(p.skills || []), ...Object.keys(foundSkills), ...w.skills])];
+  const interests = [...new Set([...(p.interests || []), ...Object.keys(foundInterests), ...w.interests])];
+  const evidence = { ...w.evidence, ...foundInterests, ...foundSkills };
+  const ticked = (t) => (p.skills || []).includes(t) || (p.interests || []).includes(t);
+  const auto = new Set([...Object.keys(foundSkills), ...Object.keys(foundInterests)].filter((t) => !ticked(t)));
+  const fromWork = new Set(Object.keys(w.evidence).filter((t) => !ticked(t) && !auto.has(t)));
+  return { ...p, skills, interests, evidence, auto, fromWork };
 }
