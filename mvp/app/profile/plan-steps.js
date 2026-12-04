@@ -37,7 +37,7 @@ export default function PlanSteps({ steps }) {
             <div className="plan-row">
               <button type="button" className={s.done ? "check done" : "check"} disabled={pending || s.auto}
                 aria-label={s.auto ? t("plan.autoDone") : s.done ? t("plan.untick") : t("plan.tick")}
-                onClick={() => (s.done ? undo(i) : setAsking(asking === i ? null : i))}>{s.done ? "✓" : ""}</button>
+                onClick={() => (s.done ? undo(i) : s.kind === "apply" ? finish(i, "") : setAsking(asking === i ? null : i))}>{s.done ? "✓" : ""}</button>
               <span className={s.done ? "done-text" : ""}>{s.text}</span>
             </div>
             {/* Done because their proof already shows it: say which proof, never ask again. */}

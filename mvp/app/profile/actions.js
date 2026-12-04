@@ -17,7 +17,8 @@ import { adzunaFor, countryName, isCountry } from "@/lib/countries";
 import { cookies } from "next/headers";
 import { applyReferral, REF_COOKIE } from "@/lib/referrals";
 import { adminClient } from "@/lib/supabase/admin";
-import { pageContains, pageHasName, isFullName, isSelfHost, hostOf } from "@/lib/trust";
+import { pageContains, pageHasName, pageMeta, isFullName, isSelfHost, hostOf } from "@/lib/trust";
+import { cleanLink, linkKey, hostName, workTags } from "@/lib/work-tags";
 import { ISSUER_KEYS } from "@/lib/credentials";
 import { LEVELS } from "@/lib/assessments";
 
@@ -80,6 +81,7 @@ export async function saveProfile(formData) {
     ({ error } = await supabase.from("sports_profiles").upsert(row));
   }
   if (error) redirect(`/profile?tab=profile&error=${encodeURIComponent((await getT()).t("profile.saveError"))}`);
+  const fromResume = await addResumeLinks(supabase, user, formData.get("resume_links"));
   // Invited by a friend? Once this Passport has an achievement, both get their bonus answers (once only).
   const jar = await cookies();
   const ref = jar.get(REF_COOKIE)?.value;
@@ -93,7 +95,35 @@ export async function saveProfile(formData) {
   // The main form leads on to Path (careers you fit); saving achievements stays on the same tab.
   redirect(tab === "portfolio"
     ? `/profile?tab=profile&saved=portfolio${invited ? "&invited=1" : ""}#achievements-card`
-    : `/profile?tab=path&saved=profile${invited ? "&invited=1" : ""}`);
+    : `/profile?tab=prove&saved=profile${fromResume ? `&links=${fromResume}` : ""}${invited ? "&invited=1" : ""}`);
+}
+
+// Work links found in an uploaded or pasted résumé (resume-fill.js) become Prove → Evidence links when the
+// Profile form is saved: never a link that's already there, at most 10 at a time, within the 40-item limit.
+// Each page's own title and description are read (lib/trust.js pageMeta) so the link has a real name and can be
+// matched to a career path. Returns how many were added.
+async function addResumeLinks(supabase, user, raw) {
+  let list = [];
+  try { list = JSON.parse(String(raw || "[]")); } catch { return 0; }
+  if (!Array.isArray(list)) return 0;
+  const urls = [...new Set(list.slice(0, 10).map(cleanLink).filter(Boolean))];
+  if (!urls.length) return 0;
+  const { data: rows, error } = await supabase.from("portfolio_items").select("url").eq("user_id", user.id);
+  if (error) return 0;
+  const have = new Set((rows || []).map((r) => linkKey(r.url)).filter(Boolean));
+  const fresh = urls.filter((u) => !have.has(linkKey(u))).slice(0, Math.max(0, MAX_ITEMS - (rows || []).length));
+  if (!fresh.length) return 0;
+  const metas = await Promise.all(fresh.map((u) => pageMeta(u).catch(() => ({ title: "", description: "" }))));
+  const items = fresh.map((url, i) => ({
+    user_id: user.id, kind: "link", url,
+    title: (metas[i].title || hostName(url) || url).slice(0, 120),
+    description: metas[i].description.slice(0, 200),
+    achievement: ""
+  }));
+  const { error: insertError } = await supabase.from("portfolio_items").insert(items);
+  if (insertError) return 0;
+  revalidatePath("/profile");
+  return items.length;
 }
 
 // Portfolio: files, links and references the user adds themselves. No one signs them off; the public
@@ -181,9 +211,12 @@ export async function setTarget(formData) {
   const { supabase, user } = await currentUser();
   const idx = Number(formData.get("role_idx"));
   if (!Number.isInteger(idx) || idx < 0 || idx > 7) return;
-  const { data: profile } = await supabase.from("sports_profiles").select("skills, interests, achievements").eq("user_id", user.id).maybeSingle();
-  // Skills found in achievements count as "have", so the plan doesn't ask the user to build them again.
-  await supabase.from("plans").upsert({ user_id: user.id, role_idx: idx, steps: buildPlanSteps(idx, effectiveProfile(profile), dictFor("en")), updated_at: new Date().toISOString() });
+  const [{ data: profile }, { data: items }] = await Promise.all([
+    supabase.from("sports_profiles").select("skills, interests, achievements").eq("user_id", user.id).maybeSingle(),
+    supabase.from("portfolio_items").select("kind, title, description, achievement, file_name, url").eq("user_id", user.id)
+  ]);
+  // Skills found in achievements or in their work count as "have", so the plan doesn't ask for them again.
+  await supabase.from("plans").upsert({ user_id: user.id, role_idx: idx, steps: buildPlanSteps(idx, effectiveProfile(profile, workTags(items || [])), dictFor("en")), updated_at: new Date().toISOString() });
   revalidatePath("/profile");
   redirect("/profile?tab=path&saved=target");
 }

@@ -1,5 +1,6 @@
 import "server-only";
-import { inflateRawSync } from "node:zlib";
+import { inflateRawSync, inflateSync } from "node:zlib";
+import { findLinks } from "./work-tags";
 import { pdfText } from "./gemini";
 
 // Turns an uploaded résumé file into plain text for the Passport's résumé filler.
@@ -44,26 +45,52 @@ function docxText(buf) {
     .trim();
 }
 
+// Links stored inside the file itself (a word or button that opens a web page), which the text alone loses.
+// Word: the document's link list (word/_rels/document.xml.rels). PDF: every /URI in the file, including inside
+// compressed parts. Returns plain URLs; findLinks (lib/work-tags.js) keeps only work links.
+function docxLinks(buf) {
+  const rels = zipEntry(buf, "word/_rels/document.xml.rels");
+  if (!rels) return [];
+  return [...rels.toString("utf8").matchAll(/Target="(https?:[^"]+)"[^>]*TargetMode="External"|TargetMode="External"[^>]*Target="(https?:[^"]+)"/g)]
+    .map((m) => (m[1] || m[2]).replace(/&amp;/g, "&"));
+}
+function pdfLinks(buf) {
+  const parts = [buf.toString("latin1")];
+  const raw = parts[0];
+  // Compressed parts ("streams"): unpack at most 200 of them, each up to 2 MB, and look inside too.
+  const re = /stream\r?\n/g;
+  let m, n = 0;
+  while ((m = re.exec(raw)) && n++ < 200) {
+    const end = raw.indexOf("endstream", m.index);
+    if (end < 0) break;
+    try { parts.push(inflateSync(buf.subarray(m.index + m[0].length, end), { maxOutputLength: 2 * 1024 * 1024 }).toString("latin1")); } catch {}
+  }
+  const out = [];
+  for (const p of parts) for (const u of p.matchAll(/\/URI\s*\(((?:\\.|[^\\)])+)\)/g)) out.push(u[1].replace(/\\(.)/g, "$1"));
+  return out;
+}
+const withLinks = (res, fileLinks = []) => (res.error ? res : { ...res, links: findLinks(res.text, fileLinks) });
+
 // Returns { text, via } or { error } where error is a short code the page turns into a message.
 export async function resumeFileText(file) {
   if (!file || typeof file.arrayBuffer !== "function" || !file.size) return { error: "empty" };
   if (file.size > MAX_RESUME_BYTES) return { error: "big" };
   const name = String(file.name || "").toLowerCase();
   const buf = Buffer.from(await file.arrayBuffer());
-  if (name.endsWith(".txt")) return { text: buf.toString("utf8").slice(0, 12000), via: "file" };
+  if (name.endsWith(".txt")) return withLinks({ text: buf.toString("utf8").slice(0, 12000), via: "file" });
   if (name.endsWith(".docx")) {
     const text = docxText(buf);
-    return text ? { text: text.slice(0, 12000), via: "file" } : { error: "unreadable" };
+    return text ? withLinks({ text: text.slice(0, 12000), via: "file" }, docxLinks(buf)) : { error: "unreadable" };
   }
   if (name.endsWith(".pdf") || file.type === "application/pdf") {
     if (buf.subarray(0, 5).toString() !== "%PDF-") return { error: "unreadable" };
     const res = await pdfText(buf.toString("base64"));
-    return res.error ? res : { text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear };
+    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear }, pdfLinks(buf));
   }
   const photo = photoType(buf);
   if (photo) {
     const res = await pdfText(buf.toString("base64"), photo);
-    return res.error ? res : { text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear };
+    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear });
   }
   return { error: "type" };
 }
