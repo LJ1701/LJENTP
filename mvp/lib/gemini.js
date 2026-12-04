@@ -372,3 +372,30 @@ export async function skillFeedback(task, answer, lang = "en") {
     return { error: FALLBACK.error };
   }
 }
+
+// ---------- Job sheet columns (owner's sheet importer, lib/sheet-jobs.js) ----------
+// Only used when a sheet's header names don't say which column is which. The AI answers with row and column
+// NUMBERS only; every job detail is then read from the sheet's own cells, so nothing can be invented.
+const SHEET_INSTRUCTIONS = `You are given the first rows of a spreadsheet of job openings, one row per line as "rowNumber: cell | cell | ...".
+Columns are numbered from 0, left to right. Find the header row and the column numbers for each field.
+Never use a column that holds a contact person's name, email or phone. Use -1 when a field has no column.
+Answer in JSON with integers: header, title (job title), company (employer), url (the column whose cells are links to the job posting),
+location, work_mode (remote/hybrid/on-site), job_type (internship/full-time/part-time), area (sector, category or department), date (deadline or posted date).`;
+const SHEET_SCHEMA = {
+  type: "object",
+  properties: Object.fromEntries(["header", "title", "company", "url", "location", "work_mode", "job_type", "area", "date"].map((k) => [k, { type: "integer" }])),
+  required: ["header", "title", "company", "url"]
+};
+export async function mapSheetColumns(sample) {
+  if (!process.env.GEMINI_API_KEY) return null;
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  // Lighter model first: this is a simple lookup, and it keeps the main model's free daily quota for users.
+  const res = await generate(ai, { feature: "sheet_columns",
+    contents: String(sample).slice(0, 12000),
+    config: { systemInstruction: SHEET_INSTRUCTIONS, temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: "minimal" },
+      responseMimeType: "application/json", responseJsonSchema: SHEET_SCHEMA, abortSignal: AbortSignal.timeout(TIMEOUT_MS) }
+  }, [LITE_MODEL, MODEL]);
+  const m = JSON.parse(String(res.text || "{}"));
+  for (const k of Object.keys(m)) if (m[k] < 0) delete m[k];
+  return m;
+}

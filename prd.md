@@ -105,9 +105,14 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 
 ## 6. Scale, and what if job sites block us
 
-**We don't scrape.** Jobs come from two sources that are meant to be used this way (`mvp/lib/jobs.js`):
+**We don't scrape.** Jobs come from three sources that are meant to be used this way (`mvp/lib/jobs.js`):
 1. **Adzuna's official job API** (an API is a door a company opens on purpose so other apps can read its data). It covers 19 countries.
 2. **Public job feeds that employers publish themselves** through their hiring software (Greenhouse, Lever, Ashby): about 29 sports employers, including Hudl, FanDuel, Genius Sports, The Athletic and TeamSnap.
+3. **Public job sheets the founder adds by hand** (added 3 Dec 2026, `mvp/lib/sheet-jobs.js`): people share Google Sheets of sports jobs on LinkedIn. The founder pastes a sheet's link on a private page (`/owner/sheets`, owner only via `supabase/019_sheet_jobs.sql`); no LinkedIn account is connected and nothing is read from LinkedIn itself.
+   - **Added automatically, never twice:** a job already in the app (same posting ID or link, or same company + title + location, from any sheet or the job feeds) is skipped; the database refuses repeats too.
+   - **Organised automatically:** each job is filed under one of the 8 career paths, its country, work mode (remote/hybrid/on-site) and type (internship/full-time/part-time), and shows in the matching Jobs searches, labelled "via a job sheet".
+   - **Kept clean:** dead links, closed deadlines and non-sports jobs are dropped; jobs expire after 60 days; contact names, emails and phones in a sheet are never saved. AI only says which column is which when the header names don't; it never writes job details.
+   - Tested on a public 460-job sheet (3 Dec 2026, offline test without the database): 459 would be added, 1 repeat inside the sheet skipped; pasting it again adds 0. A sample of 66 of its links checked live in 2.5 s.
 
 **Risks:**
 - Adzuna could change its terms.
