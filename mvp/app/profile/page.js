@@ -5,7 +5,7 @@ import { effectiveProfile } from "@/lib/detect";
 import { saveProfile, setTarget, setPublic, deletePortfolioItem } from "./actions";
 import PlanSteps from "./plan-steps";
 import { stepsWithProof } from "@/lib/plan-proof";
-import { workTags } from "@/lib/work-tags";
+import { workTags, itemPaths } from "@/lib/work-tags";
 import ResumeFill from "./resume-fill";
 import ResumeBullets from "./resume-bullets";
 import ProofBuilder from "./proof-builder";
@@ -73,13 +73,14 @@ const AiBar = ({ s, t }) => (
 
 // Tab heading: a short title and one line saying what this tab is for.
 // Each step opens with a "your next move" card: the step's title and one line on what to do here.
-const Head = ({ title, id, lead, step, t }) => (
+const Head = ({ title, id, lead, step, t, todo }) => (
   <div className="tab-head next-move" id={id}>
     <span className="next-move-num" aria-hidden="true">{step}</span>
     <div>
       <p className="eyebrow">{t("tabs.nextMove")}</p>
       <h2>{title}</h2>
       {lead && <p className="muted">{lead}</p>}
+      {todo && <p className="step-todo"><small>{t("tabs.todo", { what: todo })}</small></p>}
     </div>
   </div>
 );
@@ -96,7 +97,7 @@ const Pager = ({ tab, t }) => {
 };
 
 export default async function ProfilePage({ searchParams }) {
-  const { saved, error, ok, invited, added, sec, tab: askedTab } = await searchParams;
+  const { saved, error, ok, invited, added, sec, links: linksAdded, tab: askedTab } = await searchParams;
   const supabase = await createClient();
   const [{ t, lang, dict }, country] = await Promise.all([getT(), getCountry()]);
   const L = (tag) => labelIn(dict, tag);
@@ -135,7 +136,7 @@ export default async function ProfilePage({ searchParams }) {
 
   // A tab gets a tick once its main job is done (Jobs has no "done": it's for searching).
   const doneTabs = {
-    profile: !!(profile && (p.full_name || p.role) && (p.skills?.length || p.interests?.length)),
+    profile: !!(profile && (p.full_name || p.role) && (eff.skills.length || eff.interests.length)), // skills found in achievements or work count too
     path: !!plan,
     prove: items.length > 0 || (skillRes.data || []).some((a) => a.submitted_at),
     jobs: false,
@@ -148,7 +149,14 @@ export default async function ProfilePage({ searchParams }) {
   // Skill tasks: the target role's categories first, then the other career matches.
   const taskIdx = plan ? [plan.role_idx, ...matches.map((m) => m.idx).filter((i) => i !== plan.role_idx)] : matches.map((m) => m.idx);
   const href = (k) => `/profile?tab=${k}`;
-  const DONEABLE = ["profile", "path", "prove", "share"];
+  const DONEABLE = ["profile", "prove", "path", "share"];
+  // What each unfinished step still needs, shown under its heading, so a missing tick is never a mystery.
+  const todo = {
+    profile: doneTabs.profile ? "" : !(p.full_name || p.role) ? t("tabs.needName") : t("tabs.needSkills"),
+    prove: doneTabs.prove ? "" : t("tabs.needProof"),
+    path: doneTabs.path ? "" : t("tabs.needTarget"),
+    share: doneTabs.share ? "" : t("tabs.needLink")
+  };
   const doneCount = DONEABLE.filter((k) => doneTabs[k]).length;
   const initials = String(p.full_name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
@@ -179,8 +187,9 @@ export default async function ProfilePage({ searchParams }) {
       {profileError && <p className="error">{t("profile.dbMissing")}</p>}
       {saved === "target" ? (
         <p className="ok flash">{t("tabs.targetSet")} <a href="/profile?tab=prove&sec=tasks">{t("tabs.targetGo")}</a></p>
-      ) : saved && <p className="ok flash">{t(saved === "portfolio" ? "tabs.savedAchievements" : "tabs.savedPath")}</p>}
+      ) : saved && <p className="ok flash">{t(saved === "portfolio" ? "tabs.savedAchievements" : "tabs.savedProve")}</p>}
       {added && <p className="ok flash">{t("evidence.added")}</p>}
+      {Number(linksAdded) > 0 && <p className="ok flash">{t("evidence.fromResume", { n: Number(linksAdded) })}</p>}
       {error && <p className="error flash">{error}</p>}
       {ok && <p className="ok flash">{ok}</p>}
       {invited && <p className="ok flash">{t("invite.welcome", { n: INVITE_BONUS })}</p>}
@@ -188,7 +197,7 @@ export default async function ProfilePage({ searchParams }) {
       {billing.ready && ok && <AiBar s={billing} t={t} />}
 
       <div className="tab-panel" data-tab-panel="profile" hidden={tab !== "profile"}>
-          <Head id="passport" title={t("profile.step1")} lead={t("tabs.lead.profile")} step={1} t={t} />
+          <Head id="passport" title={t("profile.step1")} lead={t("tabs.lead.profile")} step={1} t={t} todo={todo.profile} />
           <form action={saveProfile} className="card" key={p.updated_at || "new"}>
             <input type="hidden" name="tab" value="profile" />
             {!profile && <PendingNote />}
@@ -281,7 +290,7 @@ export default async function ProfilePage({ searchParams }) {
         </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
-          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} />
+          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} todo={todo.path} />
           <div className="card">
             {!profile && <p>{t("profile.saveFirstMatches")}</p>}
             {profile && !matches.length && <p>{t("profile.tickSome")}</p>}
@@ -323,7 +332,7 @@ export default async function ProfilePage({ searchParams }) {
 
       {/* Prove: evidence (portfolio) and skill tasks, one step with a switch between the two (3 Dec 2026). */}
       <div className="tab-panel" data-tab-panel="prove" hidden={tab !== "prove"}>
-        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} />
+        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} todo={todo.prove} />
         {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
           <>
             <ProveSwitch initial={proveSec} />
@@ -337,6 +346,17 @@ export default async function ProfilePage({ searchParams }) {
                 <div className="card" id="portfolio-list">
                   <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
                   {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
+                  {/* How each piece of work connects to career paths (lib/work-tags.js), worked out automatically. */}
+                  {items.some((i) => itemPaths(i).length) && (
+                    <div className="counts-for">
+                      <h4>{t("evidence.countsTitle")}</h4>
+                      <ul>
+                        {items.filter((i) => itemPaths(i).length).map((i) => (
+                          <li key={i.id}><strong>{i.title || i.file_name || i.url}</strong> · {itemPaths(i).map((x) => pathName(dict, x)).join(" · ")}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -352,7 +372,7 @@ export default async function ProfilePage({ searchParams }) {
       </div>
 
       <div className="tab-panel" data-tab-panel="share" hidden={tab !== "share"}>
-          <Head id="share" title={t("tabs.shareTitle")} lead={t("tabs.lead.share")} step={4} t={t} />
+          <Head id="share" title={t("tabs.shareTitle")} lead={t("tabs.lead.share")} step={4} t={t} todo={todo.share} />
           <div className="card">
             {!profile ? (
               <p>{t("profile.proofFirst")}</p>

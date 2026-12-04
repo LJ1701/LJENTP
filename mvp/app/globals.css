@@ -780,3 +780,9 @@ h1 { font-weight: 800; letter-spacing: -0.02em; }
   .fact-strip { justify-content: center; }
   .tab-head.next-move { padding: 14px; }
 }
+/* "To finish this step: …" under a step's heading, and "How your work connects to careers" in Prove. */
+.step-todo { margin: 4px 0 0; color: var(--warn, #9a6700); }
+.counts-for { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.counts-for h4 { margin: 0 0 6px; font-size: 14px; }
+.counts-for ul { margin: 0; padding-left: 18px; }
+.counts-for li { font-size: 13px; color: var(--muted); }

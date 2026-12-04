@@ -163,3 +163,38 @@ export async function pageHasName(url, name) {
   }
   return "unreachable";
 }
+
+// A public page's title and short description (for links found in a résumé, so they get a real name and can be
+// matched to a career path). Same safety rules as above; reads at most 300 KB and gives up after 5 seconds.
+// Returns { title, description }; empty strings when the page can't be read.
+const decodeHtml = (s) => String(s || "").replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (m, e) => {
+  const k = e.toLowerCase();
+  if (k[0] === "#") return String.fromCodePoint(k[1] === "x" ? parseInt(k.slice(2), 16) : Number(k.slice(1)));
+  return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[k] || m;
+}).replace(/\s+/g, " ").trim();
+export async function pageMeta(url) {
+  const none = { title: "", description: "" };
+  let current = url;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = await safeUrl(current);
+    if (!u) return none;
+    let res;
+    try {
+      res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(5000), headers: { "user-agent": "Mozilla/5.0 (compatible; TheAssistLinkCheck/1.0)", accept: "text/html,*/*" } });
+    } catch { return none; }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { current = new URL(res.headers.get("location"), u).toString(); continue; }
+    if (!res.ok || !res.body || !/html/i.test(res.headers.get("content-type") || "")) return none;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let html = "";
+    try {
+      while (html.length < 300000) { const { done, value } = await reader.read(); if (done) break; html += decoder.decode(value, { stream: true }); if (/<\/head>/i.test(html)) break; }
+    } catch {}
+    reader.cancel().catch(() => {});
+    const meta = (name) => (html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${name}["']`, "i")) || [])[1];
+    const title = decodeHtml(meta("og:title") || (html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1]).slice(0, 120);
+    const description = decodeHtml(meta("og:description") || meta("description")).slice(0, 200);
+    return { title, description };
+  }
+  return none;
+}

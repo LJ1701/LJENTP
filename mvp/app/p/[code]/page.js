@@ -5,6 +5,7 @@ import { ASSESSMENT_BY_ID, CATEGORIES } from "@/lib/assessments";
 import ReportForm from "../../report-form";
 import { labelIn, pathName, stepText } from "@/lib/careers";
 import { effectiveProfile } from "@/lib/detect";
+import { workTags } from "@/lib/work-tags";
 import { getT } from "@/lib/i18n-server";
 import PortfolioCards from "../../portfolio-cards";
 import { countryName } from "@/lib/countries";
@@ -37,7 +38,7 @@ export default async function PublicProfile({ params, searchParams }) {
   if (!p) notFound();
 
   const { t, lang, dict } = await getT();
-  const eff = effectiveProfile(p);
+  const eff = effectiveProfile(p, workTags(items));
   if (p.steps && p.role_idx !== null && p.role_idx !== undefined) p.steps = stepsWithProof(p.steps, p.role_idx, { eff, items, attempts: samples });
   const done = p.steps ? p.steps.filter((s) => s.done).length : 0;
   const lines = String(p.achievements || "").split("\n").map((l) => l.trim()).filter(Boolean);

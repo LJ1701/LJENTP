@@ -2,6 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { detectSkills, detectInterests } from "@/lib/detect";
 import { detectLevel } from "@/lib/level";
+import { findLinks } from "@/lib/work-tags";
 import { readResumeFile } from "./actions";
 import { useT } from "../i18n-provider";
 
@@ -41,9 +42,10 @@ export default function ResumeFill() {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [reading, start] = useTransition();
+  const [links, setLinks] = useState([]); // work links found in the résumé, added to Prove when the form is saved
 
   // Fills the Passport form this sits in from résumé text; returns a short summary of what changed.
-  function fill(source) {
+  function fill(source, fileLinks = []) {
     const form = ref.current.closest("form");
     const lines = source.split(/\n|•|•|▪|●/).map((l) => l.replace(/^[\s\-*–—◦>]+/, "").trim()).filter((l) => l.length >= 12 && l.length <= 200);
     const joined = lines.join("\n");
@@ -76,7 +78,12 @@ export default function ResumeFill() {
       if (note) note.textContent = `${levelMsg} ${t("level.change")}`;
     }
 
-    const base = ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing");
+    // Links to their work (portfolio, YouTube, Behance…) go to Prove on save, never twice.
+    const found = findLinks(source, fileLinks);
+    setLinks(found);
+    const linkMsg = found.length ? ` ${t("resume.linksFound", { n: found.length })}` : "";
+
+    const base = (ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing")) + linkMsg;
     return levelMsg ? `${base} ${levelMsg}` : base;
   }
 
@@ -95,13 +102,14 @@ export default function ResumeFill() {
       const res = await readResumeFile(data);
       if (res.error) return setError(res);
       setText(res.text);
-      setMsg(`${t(res.via === "ai" ? "resume.readAi" : "resume.read", { file: file.name })} ${fill(res.text)}${res.unclear ? ` ${t("resume.unclear")}` : ""}`);
+      setMsg(`${t(res.via === "ai" ? "resume.readAi" : "resume.read", { file: file.name })} ${fill(res.text, res.links || [])}${res.unclear ? ` ${t("resume.unclear")}` : ""}`);
     });
   }
 
   return (
     <details className="resume-fill" ref={ref}>
       <summary>{t("resume.summary")}</summary>
+      <input type="hidden" name="resume_links" value={JSON.stringify(links)} />
       <div className="resume-upload">
         <label htmlFor="resume-file" className={reading ? "upload-btn busy" : "upload-btn"}>{reading ? t("resume.reading") : t("resume.upload")}</label>
         <input id="resume-file" type="file" accept={FILE_TYPES} onChange={upload} disabled={reading} className="visually-hidden" />
