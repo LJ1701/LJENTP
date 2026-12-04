@@ -149,6 +149,9 @@ const pt = {
     starterRemote: ["Marketing esportivo remoto", "remote sports marketing jobs"]
   },
   plan: {
+    autoDone: "Feito: sua prova já mostra isso",
+    fromProof: "Feito com sua prova: “{what}”",
+    fromSkills: "Feito: já está nas suas habilidades",
     tick: "Marcar como feito",
     untick: "Marcar como não feito",
     whatDid: "O que você fez? Isso vira prova no seu Passaporte.",

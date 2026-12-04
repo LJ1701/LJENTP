@@ -4,6 +4,7 @@ import { SKILLS, INTERESTS, SPORTS, ROLES, CAREER_PATHS, topMatches, labelIn, pa
 import { effectiveProfile } from "@/lib/detect";
 import { saveProfile, setTarget, setPublic, deletePortfolioItem } from "./actions";
 import PlanSteps from "./plan-steps";
+import { stepsWithProof } from "@/lib/plan-proof";
 import ResumeFill from "./resume-fill";
 import ResumeBullets from "./resume-bullets";
 import ProofBuilder from "./proof-builder";
@@ -119,6 +120,8 @@ export default async function ProfilePage({ searchParams }) {
   const p = profile || {};
   const eff = effectiveProfile(profile);
   const matches = profile ? topMatches(eff) : [];
+  // Steps their proof already covers count as done (lib/plan-proof.js), so the plan never asks twice.
+  if (plan) plan.steps = stepsWithProof(plan.steps, plan.role_idx, { eff, items, attempts: skillRes.data || [] });
   const done = plan ? plan.steps.filter((s) => s.done).length : 0;
   // Trust: a public link needs a confirmed email; school emails and LinkedIn add badges (supabase/013_trust.sql).
   const emailOk = !!(user && !user.is_anonymous && user.email && user.email_confirmed_at);

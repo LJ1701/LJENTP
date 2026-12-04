@@ -158,6 +158,9 @@ const en = {
   },
 
   plan: {
+    autoDone: "Done: your proof already shows this",
+    fromProof: "Done by your proof: “{what}”",
+    fromSkills: "Done: it's already in your skills",
     tick: "Mark done",
     untick: "Mark not done",
     whatDid: "What did you do? It becomes proof on your Passport.",

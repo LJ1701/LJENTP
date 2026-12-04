@@ -171,6 +171,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 | 4 | **Public proof link:** one page for employers. It's on only while the owner switches it on; contacts are hidden unless shown | Live |
 | 5 | **Skill detection** from the user's own words, with the line each skill came from | Live |
 | 6 | **Career matches** (8 sports career paths) and a saved **plan** | Live |
+| 6b | **Plan ticks itself from proof (3 Dec 2026):** no repeating work. A "get skill X" step is done when X is already in the user's skills or achievements; the path's "next" step is done when they already have proof for that path (an achievement line, a submitted skill task in that path, or a portfolio item). Done steps show what proved them ("Done by your proof: …") and count in "N of 2 done" on the Passport and the public page. "Apply to one opening" stays a manual tick. Nothing new is stored; it's worked out each time the page opens (`mvp/lib/plan-proof.js`). | Built (PR pending) |
 | 7 | **Job search:** live postings in 19 countries plus 29 employer feeds, with a **fit check** showing which asked-for skills you have proof for | Live |
 | 8 | **Goldie**, a guide that answers common requests instantly and uses AI (Google Gemini) for real questions | Live |
 | 9 | **10 languages** | Live |

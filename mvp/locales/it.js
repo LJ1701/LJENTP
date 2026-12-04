@@ -156,6 +156,9 @@ const it = {
   },
 
   plan: {
+    autoDone: "Fatto: la tua prova lo mostra già",
+    fromProof: "Fatto con la tua prova: “{what}”",
+    fromSkills: "Fatto: è già tra le tue competenze",
     tick: "Segna come fatto",
     untick: "Segna come non fatto",
     whatDid: "Cosa hai fatto? Diventa una prova nel tuo Passaporto.",

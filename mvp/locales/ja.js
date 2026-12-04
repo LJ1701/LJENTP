@@ -156,6 +156,9 @@ const ja = {
   },
 
   plan: {
+    autoDone: "完了：あなたの証拠がすでに示しています",
+    fromProof: "あなたの証拠で完了：「{what}」",
+    fromSkills: "完了：すでにあなたのスキルにあります",
     tick: "完了にする",
     untick: "未完了に戻す",
     whatDid: "何をしましたか？それがパスポートの証拠になります。",

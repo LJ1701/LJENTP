@@ -156,6 +156,9 @@ const de = {
   },
 
   plan: {
+    autoDone: "Erledigt: dein Nachweis zeigt das schon",
+    fromProof: "Erledigt durch deinen Nachweis: „{what}“",
+    fromSkills: "Erledigt: steht schon in deinen Fähigkeiten",
     tick: "Als erledigt markieren",
     untick: "Als nicht erledigt markieren",
     whatDid: "Was hast du gemacht? Es wird zum Nachweis in deinem Pass.",
