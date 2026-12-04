@@ -1,6 +1,8 @@
 import "server-only";
 
 import { INTERN_WORD, inCountry, adzunaFor } from "./countries";
+import { CAREER_PATHS } from "./careers";
+import { openSheetJobs, jobKey, matchKey } from "./sheet-jobs";
 
 // Real job postings from two kinds of source; nothing is written by AI and every link is the employer's own posting.
 // 1. Adzuna (https://developer.adzuna.com): local job boards in 19 countries, filtered to sports.
@@ -230,20 +232,52 @@ async function searchAdzunaIn({ keywords, location, country = "US" }, perPage = 
 const CURRENCY = { US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", IN: "INR", SG: "SGD", ZA: "ZAR", BR: "BRL", MX: "MXN", PL: "PLN", CH: "CHF" };
 const money = (n, country) => new Intl.NumberFormat("en", { style: "currency", currency: CURRENCY[country] || "EUR", maximumFractionDigits: 0 }).format(Math.round(n));
 
-// Both sources at once, newest first, duplicates (same title at the same employer) removed. Up to 100 postings (the count shown matches what can be listed).
+// Jobs the owner imported from public job sheets (lib/sheet-jobs.js), filtered like the employer boards.
+// The career area's search word (e.g. "marketing") counts as part of the job, so "See jobs for this role"
+// also finds a "Partnerships Manager" the importer filed under Marketing & Sponsorship.
+async function searchSheets({ keywords, location, country }) {
+  const all = await openSheetJobs();
+  const words = terms(keywords);
+  const intern = wantsIntern(keywords);
+  const place = String(location || "").split(",")[0].trim().toLowerCase();
+  return all.filter((j) => {
+    const text = `${j.title} ${j.area} ${j.career_idx === null ? "" : CAREER_PATHS[j.career_idx].search}`.toLowerCase();
+    if (intern && j.job_type !== "internship") return false;
+    if (words.length && !words.every((w) => text.includes(w))) return false;
+    const where = `${j.location}${j.work_mode === "remote" ? " (remote)" : ""}`;
+    if (!inCountry(where, country)) return false;
+    if (place && !where.toLowerCase().includes(place) && j.work_mode !== "remote") return false;
+    return true;
+  }).map((j) => ({
+    id: `sh-${j.id}`, title: j.title, company: j.company, location: j.location + (j.work_mode === "remote" && !/remote/i.test(j.location) ? " (remote)" : ""),
+    created: j.posted || j.added_at, url: j.posting_url, snippet: "", team: j.area, type: j.job_type === "internship" ? "Internship" : "",
+    source: "a job sheet", score: 3, key: j.job_key
+  }));
+}
+
+// Every source at once, newest first, with no repeats: the same posting (its own ID or link, see jobKey) or the
+// same title at the same employer shows once. Up to 100 postings (the count shown matches what can be listed).
 // query: { keywords, location, country }
 export async function searchJobs(query) {
-  const [adzuna, boards] = await Promise.all([searchAdzuna(query), searchBoards(query)]);
+  const [adzuna, boards, sheets] = await Promise.all([searchAdzuna(query), searchBoards(query), searchSheets(query).catch(() => [])]);
   const seen = new Set();
-  const found = [...(adzuna.jobs || []), ...boards]
-    .filter((j) => { const k = `${j.title}|${j.company}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
-    // Most clearly sports first: sports in the title, or a posting from a known sports employer's board (3);
-    // then an employer whose name says sports (2, e.g. a "Sport- und Wellnesshotel"); then description-only (1).
-    // Newest first within each group.
+  const fresh = (keys) => { if (keys.some((k) => k && seen.has(k))) return false; keys.forEach((k) => k && seen.add(k)); return true; };
+  const found = [...(adzuna.jobs || []), ...boards, ...sheets]
+    .filter((j) => fresh([`${j.title}|${j.company}`.toLowerCase(), j.key || (j.url ? jobKey(j.url) : "")]))
+    // Most clearly sports first: sports in the title, or a posting from a known sports employer's board or a
+    // job sheet (3); then an employer whose name says sports (2, e.g. a "Sport- und Wellnesshotel"); then
+    // description-only (1). Newest first within each group.
     .sort((a, b) => (b.score ?? 3) - (a.score ?? 3) || new Date(b.created || 0) - new Date(a.created || 0));
-  // An Adzuna problem only matters when the employer boards found nothing either.
+  // An Adzuna problem only matters when the other sources found nothing either.
   if (!found.length && adzuna.error) return { error: adzuna.error };
   return { jobs: found.slice(0, 100), total: Math.min(found.length, 100) };
+}
+
+// The postings the live job feeds (employer boards) show right now, as the keys the sheet importer compares
+// against, so a sheet never adds a job the app already lists.
+export async function feedKeys() {
+  const boards = (await Promise.all(EMPLOYERS.map(boardJobs))).flat().filter((j) => j.url);
+  return new Set(boards.flatMap((j) => [jobKey(j.url), matchKey(j)]));
 }
 
 // Homepage numbers, counted exactly from the sports employers' own career boards every hour: open postings,
