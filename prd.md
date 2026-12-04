@@ -27,7 +27,7 @@
 **Expansion: international jobs (not a separate audience).** The audience stays everyone breaking into sports; international means the same proof page and job search reach sports jobs in other countries.
 - The app already works in 10 languages and searches jobs in 19 countries.
 - Candidates say which countries they can already work in and where they'd like to work. Employers see it on the proof page, and job search points them to the countries they listed.
-- **Legal boundary:** The Assist does **not** help with visas or work permits, and gives no legal advice. Candidates list only countries where their right to work is already sorted; the app says so where they pick them, and doesn't check it.
+- **Legal boundary:** The Assist does **not** help with visas or work permits, and gives no legal advice. Candidates list only countries where their right to work is already sorted. The field's label says this ("Countries where I can already work"); since 3 Dec 2026 there's no extra note under it. The app doesn't check it, and the jobs page still reminds people that The Assist doesn't advise on visas when they search a country they haven't listed.
 - **Why expand into international jobs:**
   - Proof matters most when the employer can't call the candidate's old boss down the road, which is always the case for a job abroad.
   - A confirmed, translated proof page crosses borders better than a résumé.
