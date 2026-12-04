@@ -219,7 +219,10 @@ export async function importSheet(link, supabase, existingKeys = new Set()) {
   if (!where) return { error: "link" };
   let text;
   try {
-    const res = await fetch(where.csv, { redirect: "follow", signal: AbortSignal.timeout(20000), cache: "no-store" });
+    const get = (url) => fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20000), cache: "no-store" });
+    let res = await get(where.csv);
+    // A tab number (gid) the sheet doesn't have gets a 400 from Google: fall back to the sheet's first tab.
+    if (res.status === 400 && /[?&]gid=/.test(where.csv)) res = await get(where.csv.replace(/&gid=\d+/, ""));
     if (!res.ok) return { error: res.status === 404 ? "missing" : "private" };
     if (!/text\/csv/i.test(res.headers.get("content-type") || "")) return { error: "private" }; // a sign-in page
     text = await res.text();
