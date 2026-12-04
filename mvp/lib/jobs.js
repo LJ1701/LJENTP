@@ -250,7 +250,7 @@ async function searchSheets({ keywords, location, country }) {
     return true;
   }).map((j) => ({
     id: `sh-${j.id}`, title: j.title, company: j.company, location: j.location + (j.work_mode === "remote" && !/remote/i.test(j.location) ? " (remote)" : ""),
-    created: j.posted || j.added_at, url: j.posting_url, snippet: "", team: j.area, type: j.job_type === "internship" ? "Internship" : "",
+    created: j.posted || null, /* a real "posted" date from the sheet only, never the import day */ url: j.posting_url, snippet: "", team: j.area, type: j.job_type === "internship" ? "Internship" : "",
     source: "a job sheet", score: 3, key: j.job_key
   }));
 }
