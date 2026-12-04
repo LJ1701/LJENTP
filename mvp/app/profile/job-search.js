@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
-import { findJobs, checkFit, addGapToPlan, tailorApplicationFor } from "./actions";
+import { findJobs, checkFit, addGapToPlan, tailorApplicationFor, markApplied } from "./actions";
 import CopyButton from "./copy-button";
 import ShareButtons from "../share-buttons";
 import { PENDING_KEY, agoText } from "../home-search";
@@ -114,6 +114,10 @@ export function JobResults({ result, compact = false }) {
   const [open, setOpen] = useState(null);
   const [shown, setShown] = useState(compact ? 5 : 15);
   const [tailoring, setTailoring] = useState({});
+  // After "Apply" opens a posting, ask once: "I applied" ticks the plan's apply step (and the Jobs step).
+  const [applied, setApplied] = useState({});
+  const [, startApplied] = useTransition();
+  const sayApplied = (id) => startApplied(async () => { const r = await markApplied(); setApplied((a) => ({ ...a, [id]: r.error ? r.error : "done" })); });
   const links = (list) => list.map(([site, url], i) => <span key={site}>{i > 0 && " · "}<a href={url} target="_blank" rel="noopener noreferrer">{site}</a></span>);
   return (
     <div className={compact ? "job-results compact" : "job-results"} aria-live="polite">
@@ -141,7 +145,10 @@ export function JobResults({ result, compact = false }) {
                 {j.fit.total > 0 && <span className={`badge ${j.fit.proven === j.fit.total ? "badge-full" : ""}`}>{t("jobs.proofBadge")} {j.fit.proven}/{j.fit.total}</span>}
               </div>
               <div className="job-actions">
-                <a className="cta small" href={j.url} target="_blank" rel="noopener noreferrer">{t("jobs.apply")}</a>
+                <a className="cta small" href={j.url} target="_blank" rel="noopener noreferrer" onClick={() => setApplied((a) => ({ ...a, [j.id]: a[j.id] || "ask" }))}>{t("jobs.apply")}</a>
+                {applied[j.id] === "ask" && <button type="button" className="ghost" onClick={() => sayApplied(j.id)}>{t("jobs.iApplied")}</button>}
+                {applied[j.id] === "done" && <small className="ok">{t("jobs.appliedSaved")}</small>}
+                {applied[j.id] && !["ask", "done"].includes(applied[j.id]) && <small className="warn">{applied[j.id]}</small>}
                 <button type="button" className="ghost" aria-expanded={open === j.id} onClick={() => setOpen(open === j.id ? null : j.id)}>{open === j.id ? t("jobs.hideFit") : t("jobs.fitCheck")}</button>
                 {!compact && <button type="button" className="ghost" onClick={() => setTailoring({ ...tailoring, [j.id]: true })} disabled={tailoring[j.id]}>{t("tailor.short")}</button>}
                 {!compact && <ShareButtons compact url={j.url} text={t("share.jobText", { title: j.title, company: j.company })} />}

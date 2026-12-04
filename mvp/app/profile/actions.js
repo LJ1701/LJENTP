@@ -333,6 +333,20 @@ export async function setPublic(formData) {
   redirect("/profile?tab=share");
 }
 
+// "I applied" on a job (Jobs tab): ticks the plan's "Apply to one opening" step, which is also what gives the
+// Jobs step its tick. Only the user says they applied; opening a job's link alone never ticks anything.
+export async function markApplied() {
+  const { supabase, user } = await currentUser();
+  const { data: plan } = await supabase.from("plans").select("steps").eq("user_id", user.id).maybeSingle();
+  if (!plan) return { error: (await getT()).t("tabs.needTarget") };
+  if (!plan.steps.some((s) => s.kind === "apply" && !s.done)) return { ok: true };
+  const steps = plan.steps.map((s) => (s.kind === "apply" ? { ...s, done: true } : s));
+  const { error } = await supabase.from("plans").update({ steps, updated_at: new Date().toISOString() }).eq("user_id", user.id);
+  if (error) return { error: (await getT()).t("plan.saveError") };
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
 // Ticks a plan step. A note about what they did is saved as a new achievement line, so the plan builds proof.
 export async function completeStep(i, note) {
   const { supabase, user } = await currentUser();
