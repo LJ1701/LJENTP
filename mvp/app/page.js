@@ -5,6 +5,8 @@ import HomeSearch from "./home-search";
 import { HeroGoldie } from "./goldie";
 import { jobStats } from "@/lib/jobs";
 import { getT } from "@/lib/i18n-server";
+import { LANGS } from "@/lib/i18n";
+import { ADZUNA } from "@/lib/countries";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +22,21 @@ export default async function Home({ searchParams }) {
           <div className="hero-copy">
             <p className="eyebrow">{t("home.eyebrow")}</p>
             <h1 id="heroTitle" className="hero-title">{t("home.title")} <span className="gold-text">{t("home.titleGold")}</span></h1>
-            {/* No sub line: the 3 steps below already say how it works. */}
-            {user ? <a href="/profile" className="cta big">{t("home.openPassport")}</a> : <GuestButton />}
-            {!user && <p className="hero-note"><small>{t("home.free")} <a href="#start">{t("home.signIn")}</a></small></p>}
+            {/* No sub line: the 3 steps below already say how it works. Two clear choices: sign in, or try it as a guest. */}
+            <div className="hero-actions">
+              {user ? <a href="/profile" className="cta big">{t("home.openPassport")}</a> : (
+                <>
+                  <a href="#start" className="cta big">{t("home.startPassport")}</a>
+                  <GuestButton className="cta big ghost-cta">{t("guest.tryNow")}</GuestButton>
+                </>
+              )}
+            </div>
+            {/* Key facts, all counted from the app itself: languages in lib/i18n.js, job countries in lib/countries.js. */}
+            <ul className="fact-strip">
+              <li><strong>{LANGS.length}</strong> {t("home.factLangs")}</li>
+              <li>{t("home.factCountries", { n: ADZUNA.length })}</li>
+              <li>{t("home.factFree")}</li>
+            </ul>
             <p className="hero-note"><small><a href="/employers">{t("home.employers")}</a></small></p>
           </div>
           <div className="hero-visual">
@@ -30,7 +44,7 @@ export default async function Home({ searchParams }) {
             <HeroGoldie />
           </div>
         </div>
-        <ol className="how-strip">
+        <ol className="how-strip step-cards">
           {dict.home.how.map(([title, text], i) => (
             <li key={title}><span className="step-num">{i + 1}</span><div><strong>{title}</strong><span>{text}</span></div></li>
           ))}
