@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { getT } from "@/lib/i18n-server";
 import { skillFeedback } from "@/lib/gemini";
-import { ASSESSMENT_BY_ID, MAX_ATTEMPTS, MAX_SUBMITS_PER_DAY, GRACE_SECONDS } from "@/lib/assessments";
+import { ASSESSMENT_BY_ID, MAX_ATTEMPTS, MAX_SUBMITS_PER_DAY, GRACE_SECONDS, MAX_ANSWER_CHARS } from "@/lib/assessments";
 
 // "Prove a skill" (supabase/017_assessments.sql). The server owns the clock: it stores the start time when the
 // candidate presses Start and works out the time taken when they submit, so the browser can't fake either.
@@ -46,7 +46,7 @@ export async function submitTask(attemptId, answer, pastes) {
   const user = await who();
   const { t, lang } = await getT();
   if (!isId(attemptId)) return { error: t("prove.error") };
-  const text = String(answer || "").trim().slice(0, 6000);
+  const text = String(answer || "").trim().slice(0, MAX_ANSWER_CHARS);
   if (text.length < 40) return { error: t("prove.tooShort") };
   const db = adminClient();
   if (!db) return { error: t("prove.notReady") };

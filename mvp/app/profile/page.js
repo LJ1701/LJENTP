@@ -24,6 +24,7 @@ import { countryName, REGIONS } from "@/lib/countries";
 import { CountryChips, WorkCountryNote } from "./work-countries";
 import EmployerRoles from "./employer-roles";
 import SkillTasks from "./skill-tasks";
+import { LEVELS } from "@/lib/assessments";
 import TrustCard from "./trust-card";
 import { emailDomain } from "@/lib/trust";
 import { approvedRoles } from "@/lib/employer-roles";
@@ -185,6 +186,14 @@ export default async function ProfilePage({ searchParams }) {
                 </select>
               </div>
             </div>
+            <div>
+              <label htmlFor="career_level">{t("level.label")}</label>
+              <select id="career_level" name="career_level" defaultValue={p.career_level || ""}>
+                <option value="">{t("profile.choose")}</option>
+                {LEVELS.map((l) => <option key={l} value={l}>{t(`level.${l}`)}</option>)}
+              </select>
+              <p className="pf-meta"><small id="career_level_note">{t("level.hint")}</small></p>
+            </div>
             <fieldset>
               <legend>{t("profile.skills")}</legend>
               {Object.keys(SKILLS).map((v) => (
@@ -234,7 +243,7 @@ export default async function ProfilePage({ searchParams }) {
                 </div>
                 <div className="card" id="prove-skill">
                   <h3>{t("prove.title")}</h3>
-                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} />
+                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} level={p.career_level || ""} />
                 </div>
               </>
             )}

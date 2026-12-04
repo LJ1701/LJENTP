@@ -342,15 +342,21 @@ export async function skillFeedback(task, answer, lang = "en") {
   if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const res = await generate(ai, { feature: "skill_feedback",
-      contents: `TASK: ${task.title}\nSITUATION: ${task.brief}\n${task.data ? `DATA:\n${task.data}\n` : ""}DELIVER: ${task.deliver}\nRUBRIC:\n${task.rubric.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\nTHEIR ANSWER:\n${text.slice(0, 6000)}`,
+    // The main model sometimes takes 25 s+ on this long prompt (seen 1 Dec 2026, entry and executive tasks alike),
+    // while the lite model answers in ~2 s. So the main model gets 15 s, then the lite model gets 20 s.
+    const ask = (models, ms) => generate(ai, { feature: "skill_feedback",
+      contents: `TASK: ${task.title}\nSITUATION: ${task.brief}\n${task.data ? `DATA:\n${task.data}\n` : ""}DELIVER: ${task.deliver}\nRUBRIC:\n${task.rubric.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\nTHEIR ANSWER:\n${text.slice(0, 12000)}`,
       config: {
         systemInstruction: SKILL_RULES + (lang && lang !== "en" ? `\nLANGUAGE: write every "why", strength, improvement and error in ${LANG_ENGLISH[lang] || "English"}. Keep "criterion" exactly as given.` : ""),
         temperature: 0.2, maxOutputTokens: 2000,
         responseMimeType: "application/json", responseJsonSchema: SKILL_SCHEMA,
-        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(25000)
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(ms)
       }
-    });
+    }, models);
+    const timedOut = (e) => /abort|timeout/i.test(String((e && (e.status || e.message)) || "")) || (e && (e.name === "AbortError" || e.name === "TimeoutError"));
+    let res;
+    try { res = await ask([MODEL, LITE_MODEL], 15000); }
+    catch (err) { if (MODEL === LITE_MODEL || !timedOut(err)) throw err; res = await ask([LITE_MODEL], 20000); }
     const out = JSON.parse(String(res.text || "{}"));
     const list = (a, n) => (Array.isArray(a) ? a.map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, n) : []);
     const rubric = (Array.isArray(out.rubric) ? out.rubric : []).slice(0, 6).map((r) => ({

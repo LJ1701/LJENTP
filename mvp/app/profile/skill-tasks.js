@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "../i18n-provider";
-import { ASSESSMENTS, ASSESSMENT_BY_ID, CATEGORIES, PATH_TO_CATS, MAX_ATTEMPTS, wordCount } from "@/lib/assessments";
+import { ASSESSMENTS, ASSESSMENT_BY_ID, CATEGORIES, PATH_TO_CATS, MAX_ATTEMPTS, MAX_ANSWER_CHARS, LEVELS, levelOf, wordCount } from "@/lib/assessments";
 import { startTask, submitTask, setTaskPublic } from "./skill-actions";
 
 // "Prove a skill": pick a task, press Start (the server records the time), write the answer in the box
@@ -82,7 +82,7 @@ function Runner({ task, open, t, onDone }) {
   return (
     <div className="skill-runner">
       <h4>{task.title}</h4>
-      <p className="pf-meta">{CATEGORIES[task.cat]} · {task.role}</p>
+      <p className="pf-meta">{CATEGORIES[task.cat]} · {task.role} · {t(`level.${levelOf(task)}`)}</p>
       <p className="pf-meta">{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })}</p>
       <p>{task.brief}</p>
       {task.data && <pre className="skill-data">{task.data}</pre>}
@@ -102,7 +102,7 @@ function Runner({ task, open, t, onDone }) {
             {left >= 0 ? t("prove.left", { time: fmt(left) }) : t("prove.overBy", { time: fmt(-left) })}
           </p>
           <label htmlFor={`ans-${task.id}`}>{t("prove.answer")}</label>
-          <textarea id={`ans-${task.id}`} ref={box} rows={12} maxLength={6000} value={text} onChange={(e) => setText(e.target.value)}
+          <textarea id={`ans-${task.id}`} ref={box} rows={12} maxLength={MAX_ANSWER_CHARS} value={text} onChange={(e) => setText(e.target.value)}
             onPaste={(e) => { e.preventDefault(); setPastes((n) => n + 1); setMsg({ text: t("prove.noPaste") }); }}
             onDrop={(e) => e.preventDefault()} spellCheck />
           <p className="pf-meta"><small className={words < task.words[0] || words > task.words[1] ? "warn-text" : ""}>{t("prove.words", { n: words, from: task.words[0], to: task.words[1] })}</small></p>
@@ -139,11 +139,13 @@ function PastAttempt({ a, task, t }) {
   );
 }
 
-export default function SkillTasks({ attempts = [], matchIdx = [], ready = true }) {
+export default function SkillTasks({ attempts = [], matchIdx = [], ready = true, level = "" }) {
   // Categories that fit the candidate's career matches (best match first), until matching uses the categories.
   const matchCats = [...new Set(matchIdx.flatMap((i) => PATH_TO_CATS[i] || []))];
   const { t } = useT();
   const [filter, setFilter] = useState(matchCats.length ? "matches" : "all");
+  // Opens on the level saved on the Profile tab (set by hand or from the résumé); Entry if none yet.
+  const [lvl, setLvl] = useState(LEVELS.includes(level) ? level : "entry");
   const [openId, setOpenId] = useState(null);
   const byTask = useMemo(() => {
     const m = {};
@@ -156,6 +158,7 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true 
   useEffect(() => { if (running) setOpenId(running.task_id); }, [running?.id]);
 
   if (!ready) return <p className="error">{t("prove.notReady")}</p>;
+  const levelTasks = ASSESSMENTS.filter((a) => levelOf(a) === lvl);
   const cats = filter === "matches" ? matchCats : filter === "all" ? CATEGORIES.map((_, i) => i) : [Number(filter)];
   const open = openId && ASSESSMENT_BY_ID[openId];
   if (open) {
@@ -168,17 +171,26 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true 
       <ul className="skill-rules">
         <li>{t("prove.rule1")}</li><li>{t("prove.rule2", { n: MAX_ATTEMPTS })}</li><li>{t("prove.rule3")}</li>
       </ul>
+      <div className="skill-levels" role="group" aria-label={t("level.label")}>
+        {LEVELS.map((l) => (
+          <button key={l} type="button" className={l === lvl ? "mini" : "ghost mini"} aria-pressed={l === lvl} onClick={() => setLvl(l)}>
+            {t(`level.${l}`)}{l === level ? ` · ${t("level.yours")}` : ""}
+          </button>
+        ))}
+      </div>
+      <p className="pf-meta"><small>{t(`level.about.${lvl}`)}{!level ? ` ${t("level.setHint")}` : ""}</small></p>
       <label htmlFor="skill-filter">{t("prove.filter")}</label>
       <select id="skill-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
         {matchCats.length > 0 && <option value="matches">{t("prove.forMatches")}</option>}
         <option value="all">{t("prove.allPaths")}</option>
         {CATEGORIES.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
       </select>
-      {cats.map((pi) => (
+      {!levelTasks.length && <p className="muted">{t("level.soon")}</p>}
+      {levelTasks.length > 0 && cats.map((pi) => (
         <div key={pi} className="skill-group">
           <h4>{CATEGORIES[pi]}</h4>
           <ul className="skill-list">
-            {ASSESSMENTS.filter((a) => a.cat === pi).map((task) => {
+            {levelTasks.filter((a) => a.cat === pi).map((task) => {
               const done = (byTask[task.id] || []).filter((a) => a.submitted_at);
               return (
                 <li key={task.id} className="skill-item">

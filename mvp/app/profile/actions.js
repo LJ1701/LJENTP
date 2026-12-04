@@ -19,6 +19,7 @@ import { applyReferral, REF_COOKIE } from "@/lib/referrals";
 import { adminClient } from "@/lib/supabase/admin";
 import { pageContains, pageHasName, isFullName, isSelfHost, hostOf } from "@/lib/trust";
 import { ISSUER_KEYS } from "@/lib/credentials";
+import { LEVELS } from "@/lib/assessments";
 
 // Server actions: they run on the server as the signed-in user, so row level security applies.
 async function currentUser() {
@@ -65,9 +66,19 @@ export async function saveProfile(formData) {
     const list = (k) => [...new Set(formData.getAll(k).map(String).filter((c) => /^[A-Z]{2}$/.test(c) && isCountry(c)))].slice(0, 10);
     row.work_countries = list("work_countries");
     row.target_countries = list("target_countries");
+    // Career level (needs supabase/018_levels.sql). Only sent by the Profile form.
+    if (formData.has("career_level")) {
+      const level = String(formData.get("career_level") || "");
+      row.career_level = LEVELS.includes(level) ? level : "";
+    }
   }
   if (formData.has("achievements")) row.achievements = clean(formData.get("achievements"), 4000);
-  const { error } = await supabase.from("sports_profiles").upsert(row);
+  let { error } = await supabase.from("sports_profiles").upsert(row);
+  // Before 018_levels.sql runs, the column doesn't exist: save everything else instead of failing.
+  if (error && "career_level" in row && /career_level/.test(error.message || "")) {
+    delete row.career_level;
+    ({ error } = await supabase.from("sports_profiles").upsert(row));
+  }
   if (error) redirect(`/profile?tab=${tab}&error=${encodeURIComponent((await getT()).t("profile.saveError"))}`);
   // Invited by a friend? Once this Passport has an achievement, both get their bonus answers (once only).
   const jar = await cookies();
