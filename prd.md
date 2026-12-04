@@ -160,7 +160,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 
 | # | Feature | Status |
 |---|---|---|
-| 1 | **Passport in tabs:** Profile → Portfolio → Path → Jobs → Share | Live |
+| 1 | **Passport in tabs:** Profile → Portfolio → Skills → Path → Jobs → Share (Skills split out of Portfolio on 3 Dec 2026). Layout rule since then: what you can do comes first in one short line; explanations sit underneath, folded under "How it works". The header is one line (name + tabs, a tick on finished tabs); guests see one slim "Save my Passport" line that opens the email form; the Profile form is grouped (About you · Skills & interests · Career goal · Where you can work); Prove a skill shows "Recommended for you" open and other categories folded. | Live |
 | 2 | **Portfolio:** upload files (PDF, image, short video, 10 MB), add links, name references. No sign-off needed. Each item can be tied to an achievement line | Live |
 | 3 | **Reference confirmation:** the user gets a private link and sends it themselves. The reference sees exactly what was claimed and answers "Yes, that's right" (with an optional comment) or "That's not right". The public page shows "Confirmed by <name>" for confirmed ones only. Owners see declines privately | Live (17 Nov) |
 | 4 | **Public proof link:** one page for employers. It's on only while the owner switches it on; contacts are hidden unless shown | Live |

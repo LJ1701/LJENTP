@@ -31,9 +31,9 @@ import { approvedRoles } from "@/lib/employer-roles";
 
 export const dynamic = "force-dynamic";
 
-// The Passport has five tabs. Each one is a link (?tab=...), so it works without JavaScript and the
+// The Passport has six tabs (Skills split out of Portfolio on 3 Dec 2026). Each one is a link (?tab=...), so it works without JavaScript and the
 // browser's back button moves between tabs.
-const TABS = ["profile", "portfolio", "path", "jobs", "share"];
+const TABS = ["profile", "portfolio", "skills", "path", "jobs", "share"];
 
 // The saved plan for the target role: progress, then steps that turn into proof when ticked.
 const PlanBlock = ({ plan, done, t, dict }) => (
@@ -119,33 +119,28 @@ export default async function ProfilePage({ searchParams }) {
   const saveStage = user.is_anonymous ? (user.new_email ? "pending" : "guest") : user.user_metadata?.needs_password ? "password" : null;
   const lines = String(p.achievements || "").split("\n").map((l) => l.trim()).filter(Boolean);
 
-  // Progress across the five tabs: what counts as "done" for each.
+  // A tab gets a tick once its main job is done (Jobs has no "done": it's for searching).
   const doneTabs = {
     profile: !!(profile && (p.full_name || p.role) && (p.skills?.length || p.interests?.length)),
     portfolio: items.length > 0 || lines.length > 0,
+    skills: (skillRes.data || []).some((a) => a.submitted_at),
     path: !!plan,
     jobs: false,
     share: !!(p.is_public && p.public_code)
   };
-  const countable = ["profile", "portfolio", "path", "share"];
-  const progress = countable.filter((k) => doneTabs[k]).length;
   // Old links (?tab=proof) open the Portfolio, where achievements now live.
   const tab = askedTab === "proof" ? "portfolio" : TABS.includes(askedTab) ? askedTab : profile ? "portfolio" : "profile";
   const href = (k) => `/profile?tab=${k}`;
 
   return (
     <>
-      <div className="page-head">
-        <p className="eyebrow">{t("profile.eyebrow")}</p>
-        <h1>{firstName ? <>{t("profile.welcome")} <span className="gold-text">{firstName}</span></> : <>{t("profile.build")} <span className="gold-text">{t("profile.passportWord")}</span></>}</h1>
-        <div className="progress-line">
-          <div className="meter" aria-hidden="true"><span style={{ width: `${(progress / countable.length) * 100}%` }} /></div>
-          <small>{t("tabs.progress", { n: progress, total: countable.length })}</small>
-        </div>
+      {/* One compact line: whose Passport this is, then the tabs. Explanations live inside each tab. */}
+      <div className="page-head compact">
+        <h1>{firstName ? <>{firstName} · <span className="gold-text">{t("profile.passportWord")}</span></> : <>{t("profile.build")} <span className="gold-text">{t("profile.passportWord")}</span></>}</h1>
         <nav className="tabs" aria-label={t("tabs.label")}>
-          {TABS.map((k, i) => (
+          {TABS.map((k) => (
             <a key={k} href={href(k)} data-tab-link={k} className={k === tab ? "tab on" : "tab"} aria-current={k === tab ? "page" : undefined}>
-              <span className={doneTabs[k] ? "tab-num done" : "tab-num"}>{doneTabs[k] ? "✓" : i + 1}</span> {t(`tabs.${k}`)}
+              {doneTabs[k] && <span className="tab-num done" aria-label="✓">✓</span>} {t(`tabs.${k}`)}
             </a>
           ))}
         </nav>
@@ -166,6 +161,7 @@ export default async function ProfilePage({ searchParams }) {
             <input type="hidden" name="tab" value="profile" />
             {!profile && <PendingNote />}
             <ResumeFill />
+            <h3 className="form-group-title">{t("profile.groupAbout")}</h3>
             <div className="row">
               <div><label htmlFor="full_name">{t("profile.name")}</label><input id="full_name" name="full_name" type="text" defaultValue={p.full_name} /></div>
               <div><label htmlFor="location">{t("profile.city")}</label><input id="location" name="location" type="text" placeholder={t("profile.cityPh")} defaultValue={p.location} /></div>
@@ -194,6 +190,7 @@ export default async function ProfilePage({ searchParams }) {
               </select>
               <p className="pf-meta"><small id="career_level_note">{t("level.hint")}</small></p>
             </div>
+            <h3 className="form-group-title">{t("profile.groupSkills")}</h3>
             <fieldset>
               <legend>{t("profile.skills")}</legend>
               {Object.keys(SKILLS).map((v) => (
@@ -206,11 +203,13 @@ export default async function ProfilePage({ searchParams }) {
                 <label key={v}><input type="checkbox" name="interests" value={v} defaultChecked={(p.interests || []).includes(v)} /> {L(v)}</label>
               ))}
             </fieldset>
-            <label htmlFor="goal">{t("profile.goal")}</label>
+            <h3 className="form-group-title">{t("profile.goal")}</h3>
+            <label htmlFor="goal" className="visually-hidden">{t("profile.goal")}</label>
             <input id="goal" name="goal" type="text" placeholder={t("profile.goalPh")} defaultValue={p.goal} />
             {/* Where they can already work (self-stated) and where they'd like to. No visa or legal advice. */}
+            <h3 className="form-group-title">{t("work.title")}</h3>
             <fieldset className="work-countries">
-              <legend>{t("work.title")}</legend>
+              <legend className="visually-hidden">{t("work.title")}</legend>
               <CountryChips name="work_countries" label={t("work.canLabel")} initial={p.work_countries || []} />
               <CountryChips name="target_countries" label={t("work.wantLabel")} initial={p.target_countries || []} />
             </fieldset>
@@ -241,10 +240,6 @@ export default async function ProfilePage({ searchParams }) {
                   <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
                   {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
                 </div>
-                <div className="card" id="prove-skill">
-                  <h3>{t("prove.title")}</h3>
-                  <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} level={p.career_level || ""} />
-                </div>
               </>
             )}
             <form action={saveProfile} className="card" key={p.updated_at || "new"} id="achievements-card">
@@ -267,6 +262,17 @@ export default async function ProfilePage({ searchParams }) {
           </>
         )}
         <Pager tab="portfolio" t={t} />
+      </div>
+
+      {/* Skills: "Prove a skill" timed tasks (lib/assessments.js), on their own tab since 3 Dec 2026. */}
+      <div className="tab-panel" data-tab-panel="skills" hidden={tab !== "skills"}>
+        <Head id="skills" title={t("prove.title")} />
+        <div className="card" id="prove-skill">
+          {profile
+            ? <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} level={p.career_level || ""} />
+            : <><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></>}
+        </div>
+        <Pager tab="skills" t={t} />
       </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
@@ -345,10 +351,10 @@ export default async function ProfilePage({ searchParams }) {
               </>
             ) : (
               <>
-                {portfolioReady && !items.length && <p className="muted">{t("tabs.shareTip")}</p>}
                 {emailOk ? (
                   <form action={setPublic}><input type="hidden" name="on" value="1" /><button type="submit">{t("profile.createLink")}</button></form>
                 ) : <p className="warn">{t("trust.needEmail")}</p>}
+                {portfolioReady && !items.length && <p className="muted"><small>{t("tabs.shareTip")}</small></p>}
               </>
             )}
           </div>

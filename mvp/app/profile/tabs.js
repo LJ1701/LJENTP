@@ -6,7 +6,7 @@ import { useEffect } from "react";
 // and "See jobs" buttons can open the right tab:
 //   window.dispatchEvent(new CustomEvent("passport:show", { detail: { tab: "jobs" } }))
 // A job search ("goldie:search") opens the Jobs tab on its own.
-const TABS = ["profile", "portfolio", "path", "jobs", "share"];
+const TABS = ["profile", "portfolio", "skills", "path", "jobs", "share"];
 
 export function showTab(tab, push = true) {
   if (!TABS.includes(tab)) return;
