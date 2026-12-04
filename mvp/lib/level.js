@@ -1,4 +1,4 @@
-// Guesses a career level from résumé text, without AI (1 Dec 2026). Two signals:
+// Guesses a career level from resume text, without AI (1 Dec 2026). Two signals:
 //  1. Job titles: Chief / VP / Director / Head of / GM / Commissioner / Athletic Director → executive;
 //     Manager / Senior / Lead / Head coach / Coordinator of a department → experienced.
 //     "Assistant …", "Associate …", "Intern" in front of a title lowers it one step.
@@ -8,7 +8,9 @@
 // or 3+ years; otherwise entry. It's a suggestion: the user can always change "Your level" before saving.
 
 const EXEC = /\b(chief\s+\w+\s+officer|c[eofmrt]o|president|vice[\s-]president|vp|svp|evp|director|head\s+of|general\s+manager|gm|commissioner|athletic\s+director|managing\s+director|partner|owner|founder)\b/i;
-const SENIOR = /\b(manager|senior|sr\.?|lead|head\s+coach|principal|supervisor|team\s+lead|coordinator\s+of)\b/i;
+const SENIOR = /\b(manager|senior(?!\s+(year|season|night|day|class|game|captain|prom|high|varsity|team|athlete))|sr\.?|lead|head\s+coach|principal|supervisor|team\s+lead|coordinator\s+of)\b/i;
+// Lines about playing ("team captain senior year", "varsity", "all-conference") are sport, not job titles.
+const PLAYING = /\b(played|varsity|captain|all-conference|all-state|starter|jv|mvp)\b/i;
 const JUNIOR = /\b(assistant|asst\.?|associate|intern|internship|trainee|junior|jr\.?|volunteer|student|graduate\s+assistant)\b/i;
 // Degree lines (not jobs at a school: a high-school Athletic Director or a college coach is real work).
 const SCHOOL = /\b(bachelor|master'?s|b\.a\.|b\.sc?\.|m\.sc?\.|mba|ph\.?d|degree|diploma|gpa|class\s+of|student|club\s+team|intramural)\b/i;
@@ -49,7 +51,7 @@ export function detectLevel(text, nowYear = new Date().getFullYear()) {
   for (const l of lines) {
     let rank = EXEC.test(l) ? 2 : SENIOR.test(l) ? 1 : 0;
     if (rank && JUNIOR.test(l)) rank -= 1;
-    if (SCHOOL.test(l) || DEGREE.test(l)) rank = 0; // a student club role isn't a work title
+    if (SCHOOL.test(l) || DEGREE.test(l) || PLAYING.test(l)) rank = 0; // a student club or playing role isn't a work title
     if (rank > best) { best = rank; title = (l.match(EXEC) || l.match(SENIOR) || [""])[0]; }
   }
   const y = years(String(text || ""), nowYear);

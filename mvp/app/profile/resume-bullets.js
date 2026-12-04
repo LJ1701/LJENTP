@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { writeBullets } from "./actions";
 import { useT } from "../i18n-provider";
 
-// Button + result for the AI résumé bullets. The work happens in the server action; this only shows it.
+// Button + result for the AI resume bullets. The work happens in the server action; this only shows it.
 export default function ResumeBullets() {
   const { t } = useT();
   const [result, setResult] = useState(null);

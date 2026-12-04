@@ -1,8 +1,8 @@
 import { adminClient } from "@/lib/supabase/admin";
 import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
 
-// The AI allowance. Free accounts get FREE_ANSWERS AI answers a month (Goldie's AI replies, résumé bullets,
-// PDF résumé reads). Job search, fit checks and Goldie's instant (no-AI) answers stay free and unlimited.
+// The AI allowance. Free accounts get FREE_ANSWERS AI answers a month (Goldie's AI replies, resume bullets,
+// PDF resume reads). Job search, fit checks and Goldie's instant (no-AI) answers stay free and unlimited.
 export const FREE_ANSWERS = 20;
 export const month = () => new Date().toISOString().slice(0, 7); // e.g. "2026-11" (UTC)
 

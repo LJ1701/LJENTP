@@ -1,4 +1,4 @@
-// Connects the user's own work (portfolio items, links found in their résumé) to skills and career paths,
+// Connects the user's own work (portfolio items, links found in their resume) to skills and career paths,
 // with no AI: the same keyword tables used for achievements (lib/detect.js), plus what kind of site a link is on
 // (a YouTube link is video work, a Behance link is design work). Runs in the browser and on the server.
 import { detectSkills, detectInterests } from "./detect";
@@ -52,7 +52,20 @@ export function workTags(items) {
   return { skills: tags.filter((t) => SKILLS[t]), interests: tags.filter((t) => !SKILLS[t]), evidence };
 }
 
-// ---- Links in a résumé -------------------------------------------------------------------------------------
+// A readable name for a link whose page has no title of its own: "YouTube video", else the site's address.
+const SITE_NAMES = [
+  [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube video"], [/(^|\.)vimeo\.com$/, "Vimeo video"], [/(^|\.)tiktok\.com$/, "TikTok"],
+  [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)behance\.net$/, "Behance portfolio"], [/(^|\.)dribbble\.com$/, "Dribbble portfolio"],
+  [/(^|\.)github\.(com|io)$/, "GitHub"], [/(^|\.)hudl\.com$/, "Hudl"], [/(^|\.)slideshare\.net$/, "SlideShare presentation"],
+  [/(^|\.)substack\.com$/, "Substack"], [/(^|\.)medium\.com$/, "Medium article"], [/(^|\.)linkedin\.com$/, "LinkedIn post"]
+];
+export function linkName(url) {
+  const host = hostName(url);
+  const hit = SITE_NAMES.find(([re]) => re.test(host));
+  return hit ? hit[1] : host || url;
+}
+
+// ---- Links in a resume -------------------------------------------------------------------------------------
 
 // Sites that are never "work": email, the user's LinkedIn profile itself, The Assist, URL shorteners for mail.
 const SKIP_HOST = /(^|\.)(gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|icloud\.com|theassist\.vercel\.app|ljsportmind-mvp\.vercel\.app|mailto)$/;
@@ -67,7 +80,7 @@ export function cleanLink(raw) {
   try { u = new URL(s); } catch { return ""; }
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
   if (!host.includes(".") || SKIP_HOST.test(host)) return "";
-  // A LinkedIn profile is the résumé itself, not a piece of work (a LinkedIn post or article still counts).
+  // A LinkedIn profile is the resume itself, not a piece of work (a LinkedIn post or article still counts).
   if (/(^|\.)linkedin\.com$/.test(host) && !/^\/(posts|pulse|feed)\//.test(u.pathname)) return "";
   for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|si$|igsh)/i.test(k)) u.searchParams.delete(k);
   u.hash = "";
@@ -77,7 +90,7 @@ export function cleanLink(raw) {
 // Same link? Compares without "www.", "http(s)://" and a trailing slash.
 export const linkKey = (url) => String(url || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 
-// Every work link in a résumé's text (plus links the server pulled out of the file itself), no repeats, at most 10.
+// Every work link in a resume's text (plus links the server pulled out of the file itself), no repeats, at most 10.
 export function findLinks(text, extra = []) {
   const src = String(text || "").replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, " "); // email addresses are never links
   const found = [

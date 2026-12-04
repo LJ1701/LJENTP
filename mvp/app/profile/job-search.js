@@ -7,7 +7,7 @@ import { PENDING_KEY, agoText } from "../home-search";
 import { useT, CountryPicker } from "../i18n-provider";
 import { labelIn } from "@/lib/careers";
 
-// Tailored résumé bullets and cover letter for one job (job: a search posting; pasted: a pasted posting's text).
+// Tailored resume bullets and cover letter for one job (job: a search posting; pasted: a pasted posting's text).
 // Written by AI only from the user's own achievements; the user edits and copies them. One AI answer each time.
 // auto: start writing as soon as it appears (the user already pressed "Tailor" on the job card).
 export function Tailor({ job, pasted, startOpen = false, auto = false }) {

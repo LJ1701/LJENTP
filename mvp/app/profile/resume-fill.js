@@ -6,12 +6,32 @@ import { findLinks } from "@/lib/work-tags";
 import { readResumeFile } from "./actions";
 import { useT } from "../i18n-provider";
 
-// Paste a résumé or LinkedIn "About", or upload the file: the same keyword tables used for matching tick the
+// Paste a resume or LinkedIn "About", or upload the file: the same keyword tables used for matching tick the
 // skills and interests it mentions, and its achievement-style lines are added to the achievements box.
 // Word and text files are read without AI; PDFs and photos are read by Gemini on the server. Nothing is saved
 // (not even the file) until the user checks the form and presses "Save my Passport".
 // Lines that start like an achievement ("Led…", "Organicé…", "Organisé…"), in the app's Latin-script languages.
 const VERB_START = /^(led|ran|managed|created|built|coached|organized|organised|wrote|edited|filmed|produced|designed|launched|grew|increased|planned|played|captained|volunteered|helped|trained|analy[sz]ed|developed|hosted|sold|coordinated|started|founded|won|mentored|taught|interned|worked|assisted|directed|published|recorded|shot|promoted|supported|organicé|organizé|dirigí|creé|entrené|gestioné|lideré|jugué|ayudé|organizei|criei|treinei|liderei|joguei|ajudei|organisé|dirigé|créé|entraîné|géré|organisiert|geleitet|trainiert|organizzato|gestito|allenato|georganiseerd|zorganizowałem|zorganizowałam)(?=\s|$|[.,;:])/iu;
+
+// Lines that are never achievements, even when they mention a skill: contact details (email, phone, web
+// address), labels in front of a link ("Portfolio: …"), degree lines and job-title headings in capitals.
+// Achievements are shown on the public proof page, so contact details must never land there.
+const NOT_ACHIEVEMENT = [
+  /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|me|tv|be)\/\S/i, // web address
+  /^[\p{L}\s'&/-]{2,30}:\s/u, // "Portfolio: …", "Work samples: …"
+  /\b(b\.?a\.?|b\.?s\.?c?|m\.?s\.?c?|mba|bachelor|master'?s|ph\.?d|gpa|expected\s+(19|20)\d\d)\b/i // degree
+];
+const shouting = (l) => { const letters = l.replace(/[^\p{L}]/gu, ""); return letters.length > 8 && letters.replace(/[^\p{Lu}]/gu, "").length / letters.length > 0.6; };
+// Email or phone (9+ digits, so "2019 - 2021" isn't one): never an achievement, whatever the line starts with.
+const contact = (l) => /[\w.+-]+@[\w-]+\.[\w.]+/.test(l) || (l.match(/\+?\d[\d\s().-]{7,}\d/g) || []).some((m) => m.replace(/\D/g, "").length >= 9);
+const notAchievement = (l) => contact(l) || (!VERB_START.test(l) && (shouting(l) || NOT_ACHIEVEMENT.some((re) => re.test(l))));
+// The person's name: the first line, if it looks like 2–4 words of letters (no digits, no @). "(…)" is dropped
+// and ALL CAPS becomes "Title Case".
+function nameFrom(source) {
+  const first = String(source || "").split("\n").map((l) => l.replace(/\(.*?\)/g, "").trim()).find(Boolean) || "";
+  if (!/^[\p{L}'.-]+(\s+[\p{L}'.-]+){1,3}$/u.test(first) || first.length > 60) return "";
+  return first === first.toUpperCase() ? first.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()) : first;
+}
 
 const MAX_BYTES = 4 * 1024 * 1024; // same limit as the server (lib/resume-file.js)
 const FILE_TYPES = ".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
@@ -42,9 +62,9 @@ export default function ResumeFill() {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [reading, start] = useTransition();
-  const [links, setLinks] = useState([]); // work links found in the résumé, added to Prove when the form is saved
+  const [links, setLinks] = useState([]); // work links found in the resume, added to Prove when the form is saved
 
-  // Fills the Passport form this sits in from résumé text; returns a short summary of what changed.
+  // Fills the Passport form this sits in from resume text; returns a short summary of what changed.
   function fill(source, fileLinks = []) {
     const form = ref.current.closest("form");
     const lines = source.split(/\n|•|•|▪|●/).map((l) => l.replace(/^[\s\-*–—◦>]+/, "").trim()).filter((l) => l.length >= 12 && l.length <= 200);
@@ -62,10 +82,15 @@ export default function ResumeFill() {
     const box = form.querySelector("#achievements");
     const have = new Set(box.value.split("\n").map((l) => l.trim().toLowerCase()).filter(Boolean));
     const evidence = new Set([...Object.values(skills), ...Object.values(interests)]);
-    const add = lines.filter((l) => (evidence.has(l) || VERB_START.test(l)) && !have.has(l.toLowerCase())).slice(0, 12);
+    const add = lines.filter((l) => (evidence.has(l) || VERB_START.test(l)) && !notAchievement(l) && !have.has(l.toLowerCase())).slice(0, 12);
     let next = box.value.trim();
     for (const l of add) { if ((next + "\n" + l).length > 4000) break; next = next ? `${next}\n${l}` : l; }
     box.value = next;
+
+    // Their name, only if the Name box is still empty.
+    const nameBox = form.querySelector("#full_name");
+    const name = nameBox && !nameBox.value.trim() ? nameFrom(source) : "";
+    if (name) nameBox.value = name;
 
     // Career level from job titles and years of work (lib/level.js). Shown next to the "Your level" field.
     let levelMsg = "";
