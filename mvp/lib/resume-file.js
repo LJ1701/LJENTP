@@ -3,7 +3,7 @@ import { inflateRawSync, inflateSync } from "node:zlib";
 import { findLinks } from "./work-tags";
 import { pdfText } from "./gemini";
 
-// Turns an uploaded résumé file into plain text for the Passport's résumé filler.
+// Turns an uploaded resume file into plain text for the Passport's resume filler.
 // Word (.docx) and text files are read here on the server with no AI; PDFs and photos are read by Gemini.
 // Nothing is stored: the file is read in memory and only the text goes back to the page.
 export const MAX_RESUME_BYTES = 4 * 1024 * 1024;

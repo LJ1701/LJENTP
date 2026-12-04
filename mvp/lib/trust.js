@@ -164,7 +164,7 @@ export async function pageHasName(url, name) {
   return "unreachable";
 }
 
-// A public page's title and short description (for links found in a résumé, so they get a real name and can be
+// A public page's title and short description (for links found in a resume, so they get a real name and can be
 // matched to a career path). Same safety rules as above; reads at most 300 KB and gives up after 5 seconds.
 // Returns { title, description }; empty strings when the page can't be read.
 const decodeHtml = (s) => String(s || "").replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (m, e) => {
@@ -193,6 +193,8 @@ export async function pageMeta(url) {
     reader.cancel().catch(() => {});
     const meta = (name) => (html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${name}["']`, "i")) || [])[1];
     const title = decodeHtml(meta("og:title") || (html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1]).slice(0, 120);
+    // Robot checks, error and sign-in pages say nothing about the work: use no title rather than theirs.
+    if (/^(client challenge|just a moment|attention required|access denied|security check|are you a robot|page not found|not found|404|403|error|sign in|log in|login|verify you are human)\b/i.test(title)) return none;
     const description = decodeHtml(meta("og:description") || meta("description")).slice(0, 200);
     return { title, description };
   }

@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { LANG_ENGLISH } from "./i18n";
 import { recordAiCall } from "./ai-log";
 
-// Turns the user's achievements into three résumé bullets with Google Gemini. Runs only on the server
+// Turns the user's achievements into three resume bullets with Google Gemini. Runs only on the server
 // (the "server-only" import makes the build fail if browser code ever imports this file), so
 // GEMINI_API_KEY never reaches a visitor's browser.
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
@@ -37,7 +37,7 @@ async function generate(ai, { feature = "other", ...request }, models = [MODEL, 
   }
 }
 
-const INSTRUCTIONS = `You write résumé bullets for someone looking for work in the sports industry.
+const INSTRUCTIONS = `You write resume bullets for someone looking for work in the sports industry.
 Use ONLY facts stated in their achievements. Never invent numbers, results, titles, employers or dates.
 If a number is not in the achievements, do not add one. Write exactly 3 bullets, one per line,
 each starting with a strong past-tense verb, at most 25 words each. No intro, no markdown, no bullet symbols.`;
@@ -84,18 +84,18 @@ export async function honestBullets(achievements, lang = "en") {
   }
 }
 
-// ---------- Résumé reader (PDF or photo) ----------
-// Copies the text out of an uploaded résumé PDF or a photo of a printed résumé (base64), so the Passport's
-// résumé filler can read it. The model only transcribes; the filler then uses the same keyword rules as a
-// pasted résumé. Photo types follow Google's image docs (JPEG, PNG, WebP, HEIC/HEIF; whole request under 20 MB).
-const PDF_INSTRUCTIONS = `Copy out the text of this résumé exactly as written.
+// ---------- Resume reader (PDF or photo) ----------
+// Copies the text out of an uploaded resume PDF or a photo of a printed resume (base64), so the Passport's
+// resume filler can read it. The model only transcribes; the filler then uses the same keyword rules as a
+// pasted resume. Photo types follow Google's image docs (JPEG, PNG, WebP, HEIC/HEIF; whole request under 20 MB).
+const PDF_INSTRUCTIONS = `Copy out the text of this resume exactly as written.
 Put each heading, job line and bullet point on its own line. Keep the original words, numbers and order.
 Do not summarize, rewrite, fix, translate or add anything. Plain text only, no markdown.
 If it is a photo: copy only words you can read clearly. Leave out anything blurry, dark or cut off; never guess a word or number.
 Answer in JSON:
-- "is_resume": false if this is not a résumé or CV (a picture of something else, a blank page, a different document).
+- "is_resume": false if this is not a resume or CV (a picture of something else, a blank page, a different document).
 - "clarity": "clear" if every word is easy to read; "partly_unclear" if some words are hard to read; "unreadable" if most of it is blurry, dark or too small to read with certainty. When in doubt, choose the less clear option.
-- "text": the copied text, or "" when it is not a résumé or unreadable.`;
+- "text": the copied text, or "" when it is not a resume or unreadable.`;
 
 // Structured answer, so the code (not the AI's wording) decides whether to trust the text.
 const READ_SCHEMA = {
@@ -116,13 +116,13 @@ export async function pdfText(base64, mimeType = "application/pdf") {
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const res = await generate(ai, { feature: "resume_read",
-      contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: base64 } }, { text: "Copy out this résumé's text." }] }],
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: base64 } }, { text: "Copy out this resume's text." }] }],
       config: { systemInstruction: PDF_INSTRUCTIONS, temperature: 0, maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "minimal" }, responseMimeType: "application/json", responseJsonSchema: READ_SCHEMA, abortSignal: AbortSignal.timeout(30000) }
     });
     let out;
     try { out = JSON.parse(String(res.text || "{}")); } catch { return { error: "unreadable" }; }
     const text = String(out.text || "").trim();
-    // Not a résumé, unreadable, or nothing copied: refuse rather than fill the Passport with guesses.
+    // Not a resume, unreadable, or nothing copied: refuse rather than fill the Passport with guesses.
     if (out.is_resume !== true || out.clarity === "unreadable" || !["clear", "partly_unclear"].includes(out.clarity) || !text) return { error: "unreadable" };
     // Some words were hard to read: the text is used, but the page asks the user to check every line.
     return { text, unclear: out.clarity === "partly_unclear" };
@@ -130,7 +130,7 @@ export async function pdfText(base64, mimeType = "application/pdf") {
     const msg = String((err && (err.status || err.message)) || "");
     if (/429|quota|exhaust|rate/i.test(msg)) return { error: "limit" };
     if (/abort|timeout|503|overload|unavailable/i.test(msg) || (err && err.name === "AbortError")) return { error: "slow" };
-    console.error("Résumé read failed:", msg.slice(0, 200));
+    console.error("Resume read failed:", msg.slice(0, 200));
     return { error: "error" };
   }
 }
@@ -144,10 +144,10 @@ You help one person find a career in the sports industry (any sport, any backgro
 Personality: upbeat, warm, short sentences, a light sports touch. Never cheesy, never more than one sports pun.
 You are given their saved Sports Profile, their top career matches and their plan. Use them in every answer.
 HOW THE APP WORKS (use this to guide them):
-1 Passport: name, city, where they are now, skills, interests, goal, and achievements one per line (their proof). They can paste a résumé to fill it in. Saving updates everything.
+1 Passport: name, city, where they are now, skills, interests, goal, and achievements one per line (their proof). They can paste a resume to fill it in. Saving updates everything.
 2 Your path: their top sports career matches (8 paths), the skills they have and what is missing. "Make this my target" puts a plan inside that match; ticking a plan step asks what they did and saves it as a new achievement (proof).
 3 Jobs & internships: real postings from any country (the user picks the country above the search), each with a Fit check that shows proof, ticked-only skills and gaps; gaps can be added to the plan.
-4 Proof: a public proof link to paste into applications (can be turned off) and honest résumé bullets.
+4 Proof: a public proof link to paste into applications (can be turned off) and honest resume bullets.
 You (Goldie) are in the corner of every page: questions, job searches, and interview practice for their target role.
 Guests can save their Passport with an email at the top of the page.
 Rules:
@@ -253,7 +253,7 @@ export async function coachReply(context, history, mode, lang = "en") {
 const clip = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
 // ---------- Tailor an application to one job ----------
-// Résumé bullets and a short cover letter for one posting, written ONLY from the user's own achievements and
+// Resume bullets and a short cover letter for one posting, written ONLY from the user's own achievements and
 // the posting. Bullets that add a number the user never wrote are dropped; numbers in the letter that are in
 // neither the achievements nor the posting are returned as "unverified" so the page can flag them.
 const TAILOR_RULES = `You help someone apply for one specific job in the sports industry.
@@ -261,7 +261,7 @@ You get their ACHIEVEMENTS (their own words), their SKILLS and GOAL, and the JOB
 Use ONLY facts stated in the achievements. Never invent numbers, results, job titles, employers, dates,
 tools or qualifications. If a number is not in the achievements, do not add one. Do not state the person's
 education, school, degree, student status, age or years of experience unless the achievements say it.
-1. bullets: 3 to 5 résumé bullets that put the achievements most relevant to THIS job first, rephrased in the
+1. bullets: 3 to 5 resume bullets that put the achievements most relevant to THIS job first, rephrased in the
    posting's own words where the meaning is the same. Each starts with a strong past-tense verb, at most 25 words.
 2. cover_letter: under 200 words, 3 short paragraphs: why this role at this employer (use the posting), the 2 or 3
    achievements that best match its requirements (quote facts exactly), and a short close. No placeholders like

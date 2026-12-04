@@ -18,7 +18,7 @@ import { cookies } from "next/headers";
 import { applyReferral, REF_COOKIE } from "@/lib/referrals";
 import { adminClient } from "@/lib/supabase/admin";
 import { pageContains, pageHasName, pageMeta, isFullName, isSelfHost, hostOf } from "@/lib/trust";
-import { cleanLink, linkKey, hostName, workTags } from "@/lib/work-tags";
+import { cleanLink, linkKey, linkName, workTags } from "@/lib/work-tags";
 import { ISSUER_KEYS } from "@/lib/credentials";
 import { LEVELS } from "@/lib/assessments";
 
@@ -98,7 +98,7 @@ export async function saveProfile(formData) {
     : `/profile?tab=prove&saved=profile${fromResume ? `&links=${fromResume}` : ""}${invited ? "&invited=1" : ""}`);
 }
 
-// Work links found in an uploaded or pasted résumé (resume-fill.js) become Prove → Evidence links when the
+// Work links found in an uploaded or pasted resume (resume-fill.js) become Prove → Evidence links when the
 // Profile form is saved: never a link that's already there, at most 10 at a time, within the 40-item limit.
 // Each page's own title and description are read (lib/trust.js pageMeta) so the link has a real name and can be
 // matched to a career path. Returns how many were added.
@@ -116,7 +116,7 @@ async function addResumeLinks(supabase, user, raw) {
   const metas = await Promise.all(fresh.map((u) => pageMeta(u).catch(() => ({ title: "", description: "" }))));
   const items = fresh.map((url, i) => ({
     user_id: user.id, kind: "link", url,
-    title: (metas[i].title || hostName(url) || url).slice(0, 120),
+    title: (metas[i].title || linkName(url)).slice(0, 120),
     description: metas[i].description.slice(0, 200),
     achievement: ""
   }));
@@ -221,7 +221,7 @@ export async function setTarget(formData) {
   redirect("/profile?tab=path&saved=target");
 }
 
-// Uploaded résumé file (PDF, Word or text) to plain text for the résumé filler. Nothing is saved here:
+// Uploaded resume file (PDF, Word or text) to plain text for the resume filler. Nothing is saved here:
 // the text goes back to the page, where the user checks the filled-in Passport before saving.
 export async function readResumeFile(formData) {
   const { user } = await currentUser();
@@ -235,7 +235,7 @@ export async function readResumeFile(formData) {
   return res.error ? { error: t(`upload.${res.error}`) } : res;
 }
 
-// AI résumé bullets from the user's SAVED achievements (read on the server, sent to Gemini on the server).
+// AI resume bullets from the user's SAVED achievements (read on the server, sent to Gemini on the server).
 export async function writeBullets() {
   const { supabase, user } = await currentUser();
   const { data: profile } = await supabase.from("sports_profiles").select("achievements").eq("user_id", user.id).maybeSingle();
@@ -444,7 +444,7 @@ export async function checkFit(text) {
   return { fit };
 }
 
-// Tailored résumé bullets and cover letter for one job: a posting from the search (job) or a pasted one
+// Tailored resume bullets and cover letter for one job: a posting from the search (job) or a pasted one
 // (pasted text). Written by AI only from the user's saved achievements; counts as one AI answer.
 export async function tailorApplicationFor(job, pasted) {
   const { supabase, user } = await currentUser();

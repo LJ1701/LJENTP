@@ -143,7 +143,7 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
   // Categories that fit the candidate's career matches (best match first), until matching uses the categories.
   const matchCats = [...new Set(matchIdx.flatMap((i) => PATH_TO_CATS[i] || []))];
   const { t } = useT();
-  // Opens on the level saved on the Profile tab (set by hand or from the résumé); Entry if none yet.
+  // Opens on the level saved on the Profile tab (set by hand or from the resume); Entry if none yet.
   const [lvl, setLvl] = useState(LEVELS.includes(level) ? level : "entry");
   const [openId, setOpenId] = useState(null);
   const byTask = useMemo(() => {

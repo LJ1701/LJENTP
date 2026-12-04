@@ -340,7 +340,7 @@ button.mini { margin: 0 0 0 6px; padding: 3px 10px; font-size: 12px; }
 .proof-ask label { margin-top: 0; color: var(--accent-light); }
 .proof-ask .job-actions { margin-top: 8px; }
 
-/* Passport: paste a résumé, pending homepage search */
+/* Passport: paste a resume, pending homepage search */
 .resume-fill { margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(31, 78, 140, 0.07); }
 .resume-fill summary { cursor: pointer; font-weight: 600; color: var(--accent-light); }
 .resume-fill textarea { margin-top: 10px; }
@@ -438,7 +438,7 @@ button.mini { margin: 0 0 0 6px; padding: 3px 10px; font-size: 12px; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Tailored résumé bullets and cover letter for one job */
+/* Tailored resume bullets and cover letter for one job */
 .tailor { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(31, 78, 140, 0.07); }
 .tailor h4 { margin: 12px 0 6px; font-size: 15px; }
 .tailor ul { margin: 0 0 8px; padding-left: 18px; }
