@@ -24,6 +24,7 @@ import { countryName, REGIONS } from "@/lib/countries";
 import { CountryChips, WorkCountryNote } from "./work-countries";
 import EmployerRoles from "./employer-roles";
 import SkillTasks from "./skill-tasks";
+import ProveSwitch from "./prove-switch";
 import { LEVELS } from "@/lib/assessments";
 import TrustCard from "./trust-card";
 import { emailDomain } from "@/lib/trust";
@@ -31,9 +32,12 @@ import { approvedRoles } from "@/lib/employer-roles";
 
 export const dynamic = "force-dynamic";
 
-// The Passport has six tabs (Skills split out of Portfolio on 3 Dec 2026). Each one is a link (?tab=...), so it works without JavaScript and the
+// The Passport has five tabs, in the order people need them (3 Dec 2026): who you are → careers you fit →
+// prove it (evidence + skill tasks) → share your link → apply to jobs. Each one is a link (?tab=...), so it works without JavaScript and the
 // browser's back button moves between tabs.
-const TABS = ["profile", "portfolio", "skills", "path", "jobs", "share"];
+const TABS = ["profile", "path", "prove", "share", "jobs"];
+// Old tab names in links already sent (emails, bookmarks) open the tab that now holds that content.
+const ALIAS = { portfolio: "prove", skills: "prove", proof: "prove" };
 
 // The saved plan for the target role: progress, then steps that turn into proof when ticked.
 const PlanBlock = ({ plan, done, t, dict }) => (
@@ -78,13 +82,13 @@ const Pager = ({ tab, t }) => {
   return (
     <nav className="tab-pager" aria-label={t("tabs.label")}>
       {i > 0 ? <a className="ghost-link" data-tab-link={TABS[i - 1]} href={`/profile?tab=${TABS[i - 1]}`}>← {t(`tabs.${TABS[i - 1]}`)}</a> : <span />}
-      {i < TABS.length - 1 && <a className="cta small" data-tab-link={TABS[i + 1]} href={`/profile?tab=${TABS[i + 1]}`}>{t(`tabs.${TABS[i + 1]}`)} →</a>}
+      {i < TABS.length - 1 && <a className="cta small" data-tab-link={TABS[i + 1]} href={`/profile?tab=${TABS[i + 1]}`}>{t("tabs.next", { tab: t(`tabs.${TABS[i + 1]}`) })} →</a>}
     </nav>
   );
 };
 
 export default async function ProfilePage({ searchParams }) {
-  const { saved, error, ok, invited, added, tab: askedTab } = await searchParams;
+  const { saved, error, ok, invited, added, sec, tab: askedTab } = await searchParams;
   const supabase = await createClient();
   const [{ t, lang, dict }, country] = await Promise.all([getT(), getCountry()]);
   const L = (tag) => labelIn(dict, tag);
@@ -122,14 +126,17 @@ export default async function ProfilePage({ searchParams }) {
   // A tab gets a tick once its main job is done (Jobs has no "done": it's for searching).
   const doneTabs = {
     profile: !!(profile && (p.full_name || p.role) && (p.skills?.length || p.interests?.length)),
-    portfolio: items.length > 0 || lines.length > 0,
-    skills: (skillRes.data || []).some((a) => a.submitted_at),
     path: !!plan,
+    prove: items.length > 0 || (skillRes.data || []).some((a) => a.submitted_at),
     jobs: false,
     share: !!(p.is_public && p.public_code)
   };
-  // Old links (?tab=proof) open the Portfolio, where achievements now live.
-  const tab = askedTab === "proof" ? "portfolio" : TABS.includes(askedTab) ? askedTab : profile ? "portfolio" : "profile";
+  // A link names a tab; otherwise open the first step that isn't done yet (Jobs once everything is).
+  const asked = ALIAS[askedTab] || askedTab;
+  const tab = TABS.includes(asked) ? asked : !profile ? "profile" : ["path", "prove", "share"].find((k) => !doneTabs[k]) || "jobs";
+  const proveSec = sec === "tasks" ? "tasks" : "evidence";
+  // Skill tasks: the target role's categories first, then the other career matches.
+  const taskIdx = plan ? [plan.role_idx, ...matches.map((m) => m.idx).filter((i) => i !== plan.role_idx)] : matches.map((m) => m.idx);
   const href = (k) => `/profile?tab=${k}`;
 
   return (
@@ -147,7 +154,9 @@ export default async function ProfilePage({ searchParams }) {
       </div>
       {saveStage && <SaveAccount stage={saveStage} pendingEmail={user.new_email} />}
       {profileError && <p className="error">{t("profile.dbMissing")}</p>}
-      {saved && <p className="ok flash">{t(saved === "portfolio" ? "tabs.savedAchievements" : "tabs.saved")}</p>}
+      {saved === "target" ? (
+        <p className="ok flash">{t("tabs.targetSet")} <a href="/profile?tab=prove&sec=tasks">{t("tabs.targetGo")}</a></p>
+      ) : saved && <p className="ok flash">{t(saved === "portfolio" ? "tabs.savedAchievements" : "tabs.savedPath")}</p>}
       {added && <p className="ok flash">{t("evidence.added")}</p>}
       {error && <p className="error flash">{error}</p>}
       {ok && <p className="ok flash">{ok}</p>}
@@ -222,58 +231,31 @@ export default async function ProfilePage({ searchParams }) {
             )}
             <button type="submit">{profile ? t("tabs.saveNext") : t("profile.savePassport")}</button>
           </form>
+          {/* Achievements live on this tab (moved from Portfolio, 3 Dec 2026), in their own form so Goldie's
+              proof builder can save a line without reloading the main form and losing unsaved edits. */}
+          {profile && (
+            <>
+              <form action={saveProfile} className="card" key={p.updated_at || "new"} id="achievements-card">
+                <input type="hidden" name="tab" value="portfolio" />
+                <h3>{t("tabs.proofTitle")}</h3>
+                <ProofBuilder hasProfile />
+                <label htmlFor="achievements">{t("profile.achievements")}</label>
+                <textarea id="achievements" name="achievements" rows={5} placeholder={t("profile.achievementsPh")} defaultValue={p.achievements} />
+                <button type="submit">{t("tabs.saveAchievements")}</button>
+              </form>
+              {eff.auto.size > 0 && (
+                <div className="card found">
+                  <h3>{t("profile.found")}</h3>
+                  <ul>
+                    {[...eff.auto].map((tag) => <li key={tag}><strong>{L(tag)}</strong> · {t("profile.from")} &ldquo;{eff.evidence[tag]}&rdquo;</li>)}
+                  </ul>
+                </div>
+              )}
+              <ResumeBullets />
+            </>
+          )}
           <Pager tab="profile" t={t} />
         </div>
-
-      {/* Portfolio: files, links and references that back up what you've done, plus the achievements list itself. */}
-      <div className="tab-panel" data-tab-panel="portfolio" hidden={tab !== "portfolio"}>
-        <Head id="portfolio" title={t("tabs.portfolioTitle")} />
-        {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
-          <>
-            {!portfolioReady ? <div className="card"><p className="error">{t("evidence.notReady")}</p></div> : (
-              <>
-                <div className="card">
-                  <h3>{t("evidence.addTitle")}</h3>
-                  <PortfolioForm lines={lines} />
-                </div>
-                <div className="card" id="portfolio-list">
-                  <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
-                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
-                </div>
-              </>
-            )}
-            <form action={saveProfile} className="card" key={p.updated_at || "new"} id="achievements-card">
-              <input type="hidden" name="tab" value="portfolio" />
-              <h3>{t("tabs.proofTitle")}</h3>
-              <ProofBuilder hasProfile />
-              <label htmlFor="achievements">{t("profile.achievements")}</label>
-              <textarea id="achievements" name="achievements" rows={5} placeholder={t("profile.achievementsPh")} defaultValue={p.achievements} />
-              <button type="submit">{t("tabs.saveAchievements")}</button>
-            </form>
-            {eff.auto.size > 0 && (
-              <div className="card found">
-                <h3>{t("profile.found")}</h3>
-                <ul>
-                  {[...eff.auto].map((tag) => <li key={tag}><strong>{L(tag)}</strong> · {t("profile.from")} &ldquo;{eff.evidence[tag]}&rdquo;</li>)}
-                </ul>
-              </div>
-            )}
-            <ResumeBullets />
-          </>
-        )}
-        <Pager tab="portfolio" t={t} />
-      </div>
-
-      {/* Skills: "Prove a skill" timed tasks (lib/assessments.js), on their own tab since 3 Dec 2026. */}
-      <div className="tab-panel" data-tab-panel="skills" hidden={tab !== "skills"}>
-        <Head id="skills" title={t("prove.title")} />
-        <div className="card" id="prove-skill">
-          {profile
-            ? <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={matches.map((m) => m.idx)} level={p.career_level || ""} />
-            : <><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></>}
-        </div>
-        <Pager tab="skills" t={t} />
-      </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
           <Head id="path" title={t("profile.step2")} />
@@ -316,22 +298,34 @@ export default async function ProfilePage({ searchParams }) {
           <Pager tab="path" t={t} />
         </div>
 
-      <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
-        <Head id="jobs" title={t("profile.step3")} />
-        {billing.ready && !ok && <AiBar s={billing} t={t} />}
-        {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
-        <div className="card">
-          {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}
-          {profile ? (
-            <JobSearch starters={[
-              dict.profile.starterInterns,
-              dict.profile.starterNear,
-              matches[0] ? [t("profile.starterRole", { role: pathName(dict, matches[0].idx) }), `${CAREER_PATHS[matches[0].idx].search} jobs`] : dict.profile.starterEntry,
-              dict.profile.starterRemote
-            ]} />
-          ) : <p>{t("profile.jobsFirst")}</p>}
-        </div>
-        <Pager tab="jobs" t={t} />
+      {/* Prove: evidence (portfolio) and skill tasks, one step with a switch between the two (3 Dec 2026). */}
+      <div className="tab-panel" data-tab-panel="prove" hidden={tab !== "prove"}>
+        <Head id="prove" title={t("tabs.proveTitle")} />
+        {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
+          <>
+            <ProveSwitch initial={proveSec} />
+            <div data-prove-sec="evidence" hidden={proveSec !== "evidence"}>
+            {!portfolioReady ? <div className="card"><p className="error">{t("evidence.notReady")}</p></div> : (
+              <>
+                <div className="card">
+                  <h3>{t("evidence.addTitle")}</h3>
+                  <PortfolioForm lines={lines} />
+                </div>
+                <div className="card" id="portfolio-list">
+                  <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
+                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
+                </div>
+              </>
+            )}
+            </div>
+            <div data-prove-sec="tasks" hidden={proveSec !== "tasks"}>
+              <div className="card" id="prove-skill">
+                <SkillTasks ready={!skillRes.error} attempts={skillRes.data || []} matchIdx={taskIdx} level={p.career_level || ""} />
+              </div>
+            </div>
+          </>
+        )}
+        <Pager tab="prove" t={t} />
       </div>
 
       <div className="tab-panel" data-tab-panel="share" hidden={tab !== "share"}>
@@ -379,7 +373,25 @@ export default async function ProfilePage({ searchParams }) {
           <Pager tab="share" t={t} />
         </div>
 
-      <Tabs fallback={profile ? "portfolio" : "profile"} />
+      <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
+        <Head id="jobs" title={t("profile.step3")} />
+        {billing.ready && !ok && <AiBar s={billing} t={t} />}
+        {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
+        <div className="card">
+          {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}
+          {profile ? (
+            <JobSearch starters={[
+              dict.profile.starterInterns,
+              dict.profile.starterNear,
+              matches[0] ? [t("profile.starterRole", { role: pathName(dict, matches[0].idx) }), `${CAREER_PATHS[matches[0].idx].search} jobs`] : dict.profile.starterEntry,
+              dict.profile.starterRemote
+            ]} />
+          ) : <p>{t("profile.jobsFirst")}</p>}
+        </div>
+        <Pager tab="jobs" t={t} />
+      </div>
+
+      <Tabs fallback={tab} />
 
       <Goldie coach={{
         firstName,

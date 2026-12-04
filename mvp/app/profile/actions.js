@@ -79,7 +79,7 @@ export async function saveProfile(formData) {
     delete row.career_level;
     ({ error } = await supabase.from("sports_profiles").upsert(row));
   }
-  if (error) redirect(`/profile?tab=${tab}&error=${encodeURIComponent((await getT()).t("profile.saveError"))}`);
+  if (error) redirect(`/profile?tab=profile&error=${encodeURIComponent((await getT()).t("profile.saveError"))}`);
   // Invited by a friend? Once this Passport has an achievement, both get their bonus answers (once only).
   const jar = await cookies();
   const ref = jar.get(REF_COOKIE)?.value;
@@ -90,7 +90,10 @@ export async function saveProfile(formData) {
   }
   revalidatePath("/profile");
   // Saving "about you" moves on to the Portfolio, where achievements and their files/links live.
-  redirect(`/profile?tab=portfolio&saved=${tab}${invited ? "&invited=1" : ""}${tab === "portfolio" ? "#achievements-card" : ""}`);
+  // The main form leads on to Path (careers you fit); saving achievements stays on the same tab.
+  redirect(tab === "portfolio"
+    ? `/profile?tab=profile&saved=portfolio${invited ? "&invited=1" : ""}#achievements-card`
+    : `/profile?tab=path&saved=profile${invited ? "&invited=1" : ""}`);
 }
 
 // Portfolio: files, links and references the user adds themselves. No one signs them off; the public
@@ -171,7 +174,7 @@ export async function deletePortfolioItem(formData) {
     }
   }
   revalidatePath("/profile");
-  redirect("/profile?tab=portfolio");
+  redirect("/profile?tab=prove");
 }
 
 export async function setTarget(formData) {
@@ -182,7 +185,7 @@ export async function setTarget(formData) {
   // Skills found in achievements count as "have", so the plan doesn't ask the user to build them again.
   await supabase.from("plans").upsert({ user_id: user.id, role_idx: idx, steps: buildPlanSteps(idx, effectiveProfile(profile), dictFor("en")), updated_at: new Date().toISOString() });
   revalidatePath("/profile");
-  redirect("/profile?tab=path");
+  redirect("/profile?tab=path&saved=target");
 }
 
 // Uploaded résumé file (PDF, Word or text) to plain text for the résumé filler. Nothing is saved here:

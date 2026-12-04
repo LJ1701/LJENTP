@@ -717,3 +717,5 @@ details.report form { margin-top: 8px; display: grid; gap: 6px; max-width: 420px
 .skill-fold { border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
 .skill-fold summary { cursor: pointer; font-weight: 600; }
 .skill-fold[open] summary { margin-bottom: 10px; }
+.prove-switch { display: flex; gap: 8px; margin: 4px 0 14px; }
+.prove-switch button { flex: 1; }

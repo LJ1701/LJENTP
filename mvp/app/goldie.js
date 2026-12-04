@@ -12,7 +12,7 @@ import { useT } from "./i18n-provider";
 // on other pages Goldie gives a short scripted welcome (no AI call, so no Gemini quota is used).
 
 // The step each tour stop spotlights; its words are in locales/<lang>.js (goldie.tour).
-const TOUR = ["passport", "path", "jobs", "proof", null];
+const TOUR = ["passport", "path", "prove", "proof", "jobs", null];
 const SECTIONS = { go_passport: "passport", go_matches: "path", go_jobs: "jobs", go_plan: "path", go_proof: "proof" };
 
 const store = {
@@ -163,7 +163,7 @@ export default function Goldie({ coach }) {
   // The Passport is split into tabs, so open the right tab first ("proof" means the public link, on Share).
   const spotlight = useCallback((section) => {
     document.querySelectorAll(".goldie-spot").forEach((el) => el.classList.remove("goldie-spot"));
-    const tab = { passport: "profile", path: "path", jobs: "jobs", proof: "share" }[section];
+    const tab = { passport: "profile", path: "path", prove: "prove", jobs: "jobs", proof: "share" }[section];
     const id = section === "proof" ? "share" : section;
     if (tab) window.dispatchEvent(new CustomEvent("passport:show", { detail: { tab } }));
     const head = document.getElementById(id);
