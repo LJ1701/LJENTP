@@ -134,28 +134,29 @@ export default async function ProfilePage({ searchParams }) {
   const saveStage = user.is_anonymous ? (user.new_email ? "pending" : "guest") : user.user_metadata?.needs_password ? "password" : null;
   const lines = String(p.achievements || "").split("\n").map((l) => l.trim()).filter(Boolean);
 
-  // A tab gets a tick once its main job is done (Jobs has no "done": it's for searching).
+  // A tab gets a tick once its main job is done.
   const doneTabs = {
     profile: !!(profile && (p.full_name || p.role) && (eff.skills.length || eff.interests.length)), // skills found in achievements or work count too
     path: !!plan,
     prove: items.length > 0 || (skillRes.data || []).some((a) => a.submitted_at),
-    jobs: false,
+    jobs: !!(plan && plan.steps.some((s) => s.kind === "apply" && s.done)), // "I applied" on a job, or the plan's apply step
     share: !!(p.is_public && p.public_code)
   };
   // A link names a tab; otherwise open the first step that isn't done yet (Jobs once everything is).
   const asked = ALIAS[askedTab] || askedTab;
-  const tab = TABS.includes(asked) ? asked : !profile ? "profile" : ["prove", "path", "share"].find((k) => !doneTabs[k]) || "jobs";
+  const tab = TABS.includes(asked) ? asked : !profile ? "profile" : ["prove", "path", "share", "jobs"].find((k) => !doneTabs[k]) || "jobs";
   const proveSec = sec === "tasks" ? "tasks" : "evidence";
   // Skill tasks: the target role's categories first, then the other career matches.
   const taskIdx = plan ? [plan.role_idx, ...matches.map((m) => m.idx).filter((i) => i !== plan.role_idx)] : matches.map((m) => m.idx);
   const href = (k) => `/profile?tab=${k}`;
-  const DONEABLE = ["profile", "prove", "path", "share"];
+  const DONEABLE = TABS; // every step can be finished, Jobs included (4 Dec 2026)
   // What each unfinished step still needs, shown under its heading, so a missing tick is never a mystery.
   const todo = {
     profile: doneTabs.profile ? "" : !(p.full_name || p.role) ? t("tabs.needName") : t("tabs.needSkills"),
     prove: doneTabs.prove ? "" : t("tabs.needProof"),
     path: doneTabs.path ? "" : t("tabs.needTarget"),
-    share: doneTabs.share ? "" : t("tabs.needLink")
+    share: doneTabs.share ? "" : emailOk ? t("tabs.needLink") : t("tabs.needEmailLink"),
+    jobs: doneTabs.jobs ? "" : plan ? t("tabs.needApply") : t("tabs.needTarget")
   };
   const doneCount = DONEABLE.filter((k) => doneTabs[k]).length;
   const initials = String(p.full_name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
@@ -163,7 +164,7 @@ export default async function ProfilePage({ searchParams }) {
   return (
     <>
       {/* Passport header: who this is, their target role, how many steps are done, then the 5 steps as a progress bar.
-          Jobs has no "done" (it's for searching), so the count is out of the 4 steps that can be finished. */}
+          All 5 steps can be finished; Jobs is done once they say "I applied" to a job (or tick the plan's apply step). */}
       <div className="page-head passport-head">
         <div className="pp-id">
           <span className="pp-avatar" aria-hidden="true">{initials || "?"}</span>
@@ -417,7 +418,7 @@ export default async function ProfilePage({ searchParams }) {
         </div>
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
-        <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} />
+        <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} todo={todo.jobs} />
         {billing.ready && !ok && <AiBar s={billing} t={t} />}
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">

@@ -25,12 +25,21 @@ const shouting = (l) => { const letters = l.replace(/[^\p{L}]/gu, ""); return le
 // Email or phone (9+ digits, so "2019 - 2021" isn't one): never an achievement, whatever the line starts with.
 const contact = (l) => /[\w.+-]+@[\w-]+\.[\w.]+/.test(l) || (l.match(/\+?\d[\d\s().-]{7,}\d/g) || []).some((m) => m.replace(/\D/g, "").length >= 9);
 const notAchievement = (l) => contact(l) || (!VERB_START.test(l) && (shouting(l) || NOT_ACHIEVEMENT.some((re) => re.test(l))));
-// The person's name: the first line, if it looks like 2–4 words of letters (no digits, no @). "(…)" is dropped
-// and ALL CAPS becomes "Title Case".
+// The person's name, from the top 3 lines: the first piece (lines are split at | · • , and " - ") that is 2–4
+// words of letters, with no digits or @. "(…)" and words like "Resume" are dropped; ALL CAPS becomes "Title Case".
+const NOT_NAME = /^(resume|résumé|curriculum vitae|cv|profile|summary|contact|objective|experience|education)$/i;
+// A headline ("Sports Marketing Professional") is not a name.
+const JOB_WORD = /\b(sports?|marketing|professional|manager|coach|analyst|coordinator|specialist|student|director|intern|editor|creator|designer|developer|engineer|assistant|associate|officer|president|executive|operations|media|content|scout|trainer|athlete|player)\b/i;
 function nameFrom(source) {
-  const first = String(source || "").split("\n").map((l) => l.replace(/\(.*?\)/g, "").trim()).find(Boolean) || "";
-  if (!/^[\p{L}'.-]+(\s+[\p{L}'.-]+){1,3}$/u.test(first) || first.length > 60) return "";
-  return first === first.toUpperCase() ? first.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()) : first;
+  const top = String(source || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 3);
+  for (const line of top) {
+    for (const piece of line.replace(/\(.*?\)/g, " ").split(/[|·•,\t]|\s[-–—]\s/)) {
+      const p = piece.replace(/\s+/g, " ").trim();
+      if (NOT_NAME.test(p) || JOB_WORD.test(p) || p.length > 60 || !/^[\p{L}'.-]+(\s+[\p{L}'.-]+){1,3}$/u.test(p)) continue;
+      return p === p.toUpperCase() ? p.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()) : p;
+    }
+  }
+  return "";
 }
 
 const MAX_BYTES = 4 * 1024 * 1024; // same limit as the server (lib/resume-file.js)
@@ -91,6 +100,8 @@ export default function ResumeFill() {
     const nameBox = form.querySelector("#full_name");
     const name = nameBox && !nameBox.value.trim() ? nameFrom(source) : "";
     if (name) nameBox.value = name;
+    // No name found and the box is empty: say so, because the Profile step can't be finished without one.
+    const nameMsg = nameBox && !nameBox.value.trim() ? ` ${t("resume.noName")}` : "";
 
     // Career level from job titles and years of work (lib/level.js). Shown next to the "Your level" field.
     let levelMsg = "";
@@ -108,7 +119,7 @@ export default function ResumeFill() {
     setLinks(found);
     const linkMsg = found.length ? ` ${t("resume.linksFound", { n: found.length })}` : "";
 
-    const base = (ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing")) + linkMsg;
+    const base = (ticked || add.length ? t("resume.result", { ticked, added: add.length }) : t("resume.nothing")) + linkMsg + nameMsg;
     return levelMsg ? `${base} ${levelMsg}` : base;
   }
 
