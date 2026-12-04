@@ -17,7 +17,7 @@ export default async function Employers({ searchParams }) {
   const E = dict.employers;
   return (
     <>
-      <div className="page-head">
+      <div className="page-head feature-head">
         <p className="eyebrow">{t("employers.eyebrow")}</p>
         <h1>{t("employers.title")} <span className="gold-text">{t("employers.titleGold")}</span></h1>
         <p className="muted">{t("employers.sub")}</p>
