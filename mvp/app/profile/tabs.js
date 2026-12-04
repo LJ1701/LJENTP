@@ -1,17 +1,20 @@
 "use client";
 import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 
 // Switches the Passport's tabs in the browser without reloading. Every tab panel is already on the page
 // (hidden ones carry the `hidden` attribute), so links still work without JavaScript, and Goldie's tour
 // and "See jobs" buttons can open the right tab:
 //   window.dispatchEvent(new CustomEvent("passport:show", { detail: { tab: "jobs" } }))
 // A job search ("goldie:search") opens the Jobs tab on its own.
-const TABS = ["profile", "portfolio", "path", "jobs", "share"];
+const TABS = ["profile", "path", "prove", "share", "jobs"];
+const ALIAS = { portfolio: "prove", skills: "prove", proof: "prove" }; // old tab names in links already sent
 
-export function showTab(tab, push = true) {
+export function showTab(tab, push = true, keepFlash = false) {
+  tab = ALIAS[tab] || tab;
   if (!TABS.includes(tab)) return;
   // One-off messages ("Saved", errors) belong to the tab they came from.
-  document.querySelectorAll(".flash").forEach((el) => { el.hidden = true; });
+  if (!keepFlash) document.querySelectorAll(".flash").forEach((el) => { el.hidden = true; });
   document.querySelectorAll("[data-tab-panel]").forEach((el) => { el.hidden = el.dataset.tabPanel !== tab; });
   document.querySelectorAll("[data-tab-link]").forEach((el) => {
     const on = el.dataset.tabLink === tab;
@@ -30,7 +33,13 @@ export function showTab(tab, push = true) {
   }
 }
 
-export default function Tabs({ fallback = "portfolio" }) {
+export default function Tabs({ fallback = "profile" }) {
+  // After a save the server sends a fresh page (e.g. ?tab=path&saved=profile), but React keeps any `hidden`
+  // and highlight changes made by earlier tab clicks, so two tabs could show at once. Re-sync to the address.
+  const params = useSearchParams();
+  useEffect(() => {
+    showTab(params.get("tab") || fallback, false, true);
+  }, [params, fallback]);
   useEffect(() => {
     const onClick = (e) => {
       const a = e.target.closest?.("[data-tab-link]");

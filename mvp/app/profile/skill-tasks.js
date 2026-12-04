@@ -143,7 +143,6 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
   // Categories that fit the candidate's career matches (best match first), until matching uses the categories.
   const matchCats = [...new Set(matchIdx.flatMap((i) => PATH_TO_CATS[i] || []))];
   const { t } = useT();
-  const [filter, setFilter] = useState(matchCats.length ? "matches" : "all");
   // Opens on the level saved on the Profile tab (set by hand or from the résumé); Entry if none yet.
   const [lvl, setLvl] = useState(LEVELS.includes(level) ? level : "entry");
   const [openId, setOpenId] = useState(null);
@@ -159,7 +158,25 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
 
   if (!ready) return <p className="error">{t("prove.notReady")}</p>;
   const levelTasks = ASSESSMENTS.filter((a) => levelOf(a) === lvl);
-  const cats = filter === "matches" ? matchCats : filter === "all" ? CATEGORIES.map((_, i) => i) : [Number(filter)];
+  const otherCats = CATEGORIES.map((_, i) => i).filter((i) => !matchCats.includes(i));
+  const taskList = (pi) => (
+    <ul className="skill-list">
+      {levelTasks.filter((a) => a.cat === pi).map((task) => {
+        const done = (byTask[task.id] || []).filter((a) => a.submitted_at);
+        return (
+          <li key={task.id} className="skill-item">
+            <div>
+              <strong>{task.title}</strong>
+              <p className="pf-meta"><small>{task.role}</small></p>
+              <p className="pf-meta"><small>{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })} · {t("prove.attempts", { n: (byTask[task.id] || []).length, max: MAX_ATTEMPTS })}</small></p>
+            </div>
+            <button type="button" className="mini" onClick={() => setOpenId(task.id)}>{done.length ? t("prove.retry") : t("prove.open")}</button>
+            {done.length > 0 && <ul className="skill-pasts">{done.map((a) => <PastAttempt key={a.id} a={a} task={task} t={t} />)}</ul>}
+          </li>
+        );
+      })}
+    </ul>
+  );
   const open = openId && ASSESSMENT_BY_ID[openId];
   if (open) {
     const runningHere = running && running.task_id === open.id ? { id: running.id, startedAt: running.started_at, attempt: running.attempt } : null;
@@ -167,10 +184,7 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
   }
   return (
     <div className="skills">
-      <p>{t("prove.intro")}</p>
-      <ul className="skill-rules">
-        <li>{t("prove.rule1")}</li><li>{t("prove.rule2", { n: MAX_ATTEMPTS })}</li><li>{t("prove.rule3")}</li>
-      </ul>
+      <p className="skill-lead">{t("prove.intro")}</p>
       <div className="skill-levels" role="group" aria-label={t("level.label")}>
         {LEVELS.map((l) => (
           <button key={l} type="button" className={l === lvl ? "mini" : "ghost mini"} aria-pressed={l === lvl} onClick={() => setLvl(l)}>
@@ -179,34 +193,33 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
         ))}
       </div>
       <p className="pf-meta"><small>{t(`level.about.${lvl}`)}{!level ? ` ${t("level.setHint")}` : ""}</small></p>
-      <label htmlFor="skill-filter">{t("prove.filter")}</label>
-      <select id="skill-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
-        {matchCats.length > 0 && <option value="matches">{t("prove.forMatches")}</option>}
-        <option value="all">{t("prove.allPaths")}</option>
-        {CATEGORIES.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
-      </select>
       {!levelTasks.length && <p className="muted">{t("level.soon")}</p>}
-      {levelTasks.length > 0 && cats.map((pi) => (
-        <div key={pi} className="skill-group">
-          <h4>{CATEGORIES[pi]}</h4>
-          <ul className="skill-list">
-            {levelTasks.filter((a) => a.cat === pi).map((task) => {
-              const done = (byTask[task.id] || []).filter((a) => a.submitted_at);
-              return (
-                <li key={task.id} className="skill-item">
-                  <div>
-                    <strong>{task.title}</strong>
-                    <p className="pf-meta"><small>{task.role}</small></p>
-                    <p className="pf-meta"><small>{t("prove.meta", { min: task.minutes, from: task.words[0], to: task.words[1] })} · {t("prove.attempts", { n: (byTask[task.id] || []).length, max: MAX_ATTEMPTS })}</small></p>
-                  </div>
-                  <button type="button" className="mini" onClick={() => setOpenId(task.id)}>{done.length ? t("prove.retry") : t("prove.open")}</button>
-                  {done.length > 0 && <ul className="skill-pasts">{done.map((a) => <PastAttempt key={a.id} a={a} task={task} t={t} />)}</ul>}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {levelTasks.length > 0 && (
+        <>
+          {/* Categories that fit the career matches are open; the rest are folded until tapped. */}
+          {matchCats.length > 0 && <h4 className="skill-section">{t("prove.recommended")}</h4>}
+          {matchCats.map((pi) => (
+            <div key={pi} className="skill-group">
+              <h4>{CATEGORIES[pi]}</h4>
+              {taskList(pi)}
+            </div>
+          ))}
+          {otherCats.length > 0 && <h4 className="skill-section">{matchCats.length ? t("prove.moreCats") : t("prove.allCats")}</h4>}
+          {otherCats.map((pi) => (
+            <details key={pi} className="skill-fold" open={levelTasks.some((a) => a.cat === pi && byTask[a.id])}>
+              <summary>{CATEGORIES[pi]} <small className="muted">· {levelTasks.filter((a) => a.cat === pi).length}</small></summary>
+              {taskList(pi)}
+            </details>
+          ))}
+        </>
+      )}
+      {/* The rules sit under the tasks, folded, so the first thing people see is what they can do. */}
+      <details className="skill-how">
+        <summary>{t("prove.howTitle")}</summary>
+        <ul className="skill-rules">
+          <li>{t("prove.rule1")}</li><li>{t("prove.rule2", { n: MAX_ATTEMPTS })}</li><li>{t("prove.rule3")}</li>
+        </ul>
+      </details>
     </div>
   );
 }

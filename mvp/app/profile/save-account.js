@@ -53,9 +53,10 @@ export default function SaveAccount({ stage, pendingEmail }) {
     );
   }
 
+  // Guests see one slim line; the email form opens from it (3 Dec 2026: it used to fill the top of every tab).
   return (
-    <div className="card save-account">
-      <strong>{t("save.guestTitle")}</strong>
+    <details className="save-slim" open={stage === "pending" || !!message || !!error}>
+      <summary><strong>{t("save.guestTitle")}</strong> · <span className="save-slim-action">{t("save.savePassport")}</span></summary>
       {stage === "pending" && !retry ? (
         <>
           <p className="muted">{message || t("save.sentLink", { email: pendingEmail })}</p>
@@ -73,6 +74,6 @@ export default function SaveAccount({ stage, pendingEmail }) {
         </form>
       )}
       {error && <p className="error">{error}</p>}
-    </div>
+    </details>
   );
 }
