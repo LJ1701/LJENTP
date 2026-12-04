@@ -156,6 +156,9 @@ const nl = {
   },
 
   plan: {
+    autoDone: "Klaar: je bewijs laat dit al zien",
+    fromProof: "Klaar dankzij je bewijs: ‘{what}’",
+    fromSkills: "Klaar: het staat al bij je vaardigheden",
     tick: "Markeer als klaar",
     untick: "Markeer als niet klaar",
     whatDid: "Wat heb je gedaan? Het wordt bewijs in je Paspoort.",

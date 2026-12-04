@@ -1,3 +1,4 @@
+import { stepsWithProof } from "@/lib/plan-proof";
 import { notFound } from "next/navigation";
 import { getPublicProfile, getPublicPortfolio, getPublicTrust, getPublicAssessments } from "@/lib/public-profile";
 import { ASSESSMENT_BY_ID, CATEGORIES } from "@/lib/assessments";
@@ -37,6 +38,7 @@ export default async function PublicProfile({ params, searchParams }) {
 
   const { t, lang, dict } = await getT();
   const eff = effectiveProfile(p);
+  if (p.steps && p.role_idx !== null && p.role_idx !== undefined) p.steps = stepsWithProof(p.steps, p.role_idx, { eff, items, attempts: samples });
   const done = p.steps ? p.steps.filter((s) => s.done).length : 0;
   const lines = String(p.achievements || "").split("\n").map((l) => l.trim()).filter(Boolean);
   // Portfolio items the owner tied to an achievement show as small tags under that line.

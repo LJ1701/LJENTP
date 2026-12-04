@@ -156,6 +156,9 @@ const pl = {
   },
 
   plan: {
+    autoDone: "Zrobione: Twój dowód już to pokazuje",
+    fromProof: "Zrobione dzięki dowodowi: „{what}”",
+    fromSkills: "Zrobione: to już jest w Twoich umiejętnościach",
     tick: "Oznacz jako zrobione",
     untick: "Oznacz jako niezrobione",
     whatDid: "Co zrobiłeś? To stanie się dowodem w twoim Paszporcie.",

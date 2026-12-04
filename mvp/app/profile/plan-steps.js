@@ -35,11 +35,13 @@ export default function PlanSteps({ steps }) {
         {steps.map((s, i) => (
           <li key={i} className={asking === i ? "asking" : ""}>
             <div className="plan-row">
-              <button type="button" className={s.done ? "check done" : "check"} disabled={pending}
-                aria-label={s.done ? t("plan.untick") : t("plan.tick")}
+              <button type="button" className={s.done ? "check done" : "check"} disabled={pending || s.auto}
+                aria-label={s.auto ? t("plan.autoDone") : s.done ? t("plan.untick") : t("plan.tick")}
                 onClick={() => (s.done ? undo(i) : setAsking(asking === i ? null : i))}>{s.done ? "✓" : ""}</button>
               <span className={s.done ? "done-text" : ""}>{s.text}</span>
             </div>
+            {/* Done because their proof already shows it: say which proof, never ask again. */}
+            {s.auto && <p className="plan-by"><small>{s.by ? t("plan.fromProof", { what: s.by.length > 90 ? `${s.by.slice(0, 88)}…` : s.by }) : t("plan.fromSkills")}</small></p>}
             {asking === i && (
               <form className="proof-ask" onSubmit={(e) => { e.preventDefault(); finish(i, note); }}>
                 <label htmlFor={`note-${i}`}>{t("plan.whatDid")}</label>
