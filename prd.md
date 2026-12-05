@@ -85,21 +85,25 @@ The competitor depends on the problem. For "employers can't see what a candidate
 - **Tropheo**: verifies sports *accomplishments* with QR codes and NFC tags ([App Store](https://apps.apple.com/us/app/tropheo/id6747730894)). Close to our proof idea, but for athletic records, not jobs.
 - **Teamworks**: software colleges use to run their teams. It's not a hiring tool, and is often confused with TeamWork Online.
 
-## 5. The moat we will build: a network of confirmed proof
+## 5. The moat we will build: confirmed work
 
-**There's no moat today.** The AI, the job feed, the matching rules and the translations can all be copied.
+**Our moat is confirmed work, and we're building it.** The AI, the job feed, the matching rules and the translations can all be copied. Real people confirming real work can't. *(Confirmations built 17 Nov 2026. The deck should give the real count, never imply a finished moat.)*
 
-**The moat we're building is a network effect:**
-1. **Users** ask the people who saw their work (supervisors, coaches, event managers) to **confirm** it. *(Built 17 Nov 2026: one-click confirm link.)*
-2. **Those confirmers are sports staff, the future hirers.** Each confirmation shows a sports professional what the platform does, at no cost to us.
-3. **Employers join** to see candidates with confirmed proof. Then they post jobs here, ideally only here.
+**The network effect:**
+1. **Users** ask **anyone they've worked with** (a supervisor, coach, teammate, client, teacher or event manager, in or outside sports) to **confirm** a specific piece of work, with one click from a work account.
+2. **Many of those confirmers work in sports and esports, so they're future hirers.** Each confirmation shows them what the platform does, at no cost to us. Confirmers from outside sports still make the record bigger and more believable.
+3. **Employers join** to see candidates with confirmed work. Then they post jobs here, ideally only here.
 4. **More employers bring more candidates, which brings more confirmations,** which makes the platform more useful to employers.
+
+**Esports counts as sport** (added 5 Dec 2026): it's in the sports list, and esports staff (team ops, casters, content, events) are confirmers and hirers like any other.
 
 A copycat can copy the code but starts with **zero confirmations and zero confirmers**.
 
+**Honest limit:** a confirmer from outside sports doesn't pull an employer in, so the share of confirmations from sports and esports staff is what drives the network effect. Track it.
+
 **What to measure (not sign-ups):**
 - confirmed references;
-- distinct confirmers;
+- distinct confirmers, and the share who work in sports or esports;
 - employers who open proof links;
 - interviews that came from a proof link.
 
