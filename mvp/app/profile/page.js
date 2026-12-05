@@ -19,7 +19,9 @@ import Goldie from "../goldie";
 import SaveAccount from "./save-account";
 import JobSearch, { SearchFor, PendingNote } from "./job-search";
 import CopyButton from "./copy-button";
-import { billingStatus, FREE_ANSWERS, creditsLeft } from "@/lib/billing";
+import { billingStatus, FREE_ANSWERS, creditsLeft, hasPro } from "@/lib/billing";
+import { listViews } from "@/lib/proof-views";
+import Tracker from "./tracker";
 import { joinProgram, leaveProgram } from "../billing/actions";
 import { getT, getCountry } from "@/lib/i18n-server";
 import { countryName, REGIONS } from "@/lib/countries";
@@ -111,6 +113,23 @@ const Pager = ({ tab, t }) => {
   );
 };
 
+// Who opened your proof link (lib/proof-views.js): everyone sees the total; Pro sees when and where from.
+function ProofViews({ views, pro, t, lang }) {
+  const when = (iso) => new Date(iso).toLocaleString(lang, { month: "short", day: "numeric", year: "numeric" });
+  const from = (v) => (v.source === "theassist" ? t("views.fromAssist") : v.source || t("views.direct"));
+  return (
+    <div className="proof-views">
+      <h3>{t("views.title")} {!pro && <span className="badge">{t("recruiter.pro")}</span>}</h3>
+      <p>{views.total === 1 ? t("views.totalOne") : views.total ? t("views.total", { n: views.total }) : t("views.none")}</p>
+      {pro && views.recent.length > 0 && (
+        <ul className="views-list">{views.recent.map((v, i) => <li key={i}>{when(v.viewed_at)} · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</li>)}</ul>
+      )}
+      {!pro && views.total > 0 && <p><small>{t("views.upgrade")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
+      <p><small className="muted">{t("views.note")}</small></p>
+    </div>
+  );
+}
+
 export default async function ProfilePage({ searchParams }) {
   const { saved, error, ok, invited, added, sec, links: linksAdded, tab: askedTab } = await searchParams;
   const supabase = await createClient();
@@ -133,6 +152,9 @@ export default async function ProfilePage({ searchParams }) {
   const items = portfolioReady ? portfolioRes.data || [] : [];
   const urls = await signedUrls(supabase, items);
   const invite = await getInvite(user.id);
+  const views = await listViews(user.id);
+  // Application tracker (022_pro_plans.sql); an error means the table isn't there yet, so the card is hidden.
+  const appsRes = await supabase.from("applications").select("id, title, company, url, status, applied_at, follow_up_on, credited").order("applied_at", { ascending: false }).limit(50);
   const inviteUrl = invite ? `https://theassist.vercel.app/?ref=${invite.code}` : "";
   const p = profile || {};
   const eff = effectiveProfile(profile, workTags(items));
@@ -398,7 +420,7 @@ export default async function ProfilePage({ searchParams }) {
                 </div>
                 <div className="card" id="portfolio-list">
                   <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
-                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} /> : <p className="muted">{t("evidence.empty")}</p>}
+                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} pro={hasPro(billing)} /> : <p className="muted">{t("evidence.empty")}</p>}
                   {/* How each piece of work connects to career paths (lib/work-tags.js), worked out automatically. */}
                   {items.some((i) => itemPaths(i).length) && (
                     <div className="counts-for">
@@ -438,6 +460,7 @@ export default async function ProfilePage({ searchParams }) {
                   <form action={setPublic}><input type="hidden" name="on" value="0" /><button type="submit" className="ghost">{t("profile.linkOff")}</button></form>
                 </div>
                 <ShareButtons url={proofUrl} text={t("share.proofText")} />
+                {views && <ProofViews views={views} pro={hasPro(billing)} t={t} lang={lang} />}
               </>
             ) : (
               <>
@@ -473,6 +496,7 @@ export default async function ProfilePage({ searchParams }) {
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
         <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
+        {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={hasPro(billing)} />}
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">
           {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}

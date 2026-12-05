@@ -1,12 +1,34 @@
 import { adminClient } from "@/lib/supabase/admin";
-import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
+import { getSubscription, periodEnd, stripeEnabled, switchToFullPrice } from "@/lib/stripe";
 
 // AI credits (5 Dec 2026; supabase/020_credits.sql). Each AI action costs credits in line with what it costs us
 // in Gemini fees (lib/ai-prices.js; about $0.002 per short answer today, about $0.004 from 1 Jan 2027).
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
 export const FREE_CREDITS = 20;   // every account, every month
 export const PACK_CREDITS = 100;  // $5 one time; no monthly reset, they last until used up
-export const PRO_CREDITS = 400;   // Pro, $9 a month, every month
+export const PRO_CREDITS = 600;   // Pro, every month, on every Pro plan (5 Dec 2026, owner's prices)
+// Pro plans (5 Dec 2026, owner's prices; no activation fee). Monthly and student renew every month; the
+// 3-month search and the year are one payment each and don't renew on their own (supabase/022_pro_plans.sql).
+export const PLANS = {
+  pro: { cents: 3000, days: null },      // $30 a month
+  student: { cents: 1000, days: null },  // $10 a month while a student (studentActive), else back to $30
+  quarter: { cents: 7500, days: 92 },    // $75 for a 3-month search
+  year: { cents: 28000, days: 366 }      // $280 for a year
+};
+export const STUDENT_YEAR_DAYS = 365;
+// A school email (.edu, .edu.xx, .ac.xx) on the account.
+export const isStudentEmail = (user) => !!(user && !user.is_anonymous && user.email_confirmed_at && /\.(edu|edu\.[a-z]{2}|ac\.[a-z]{2})$/i.test(String(user.email || "").split("@")[1] || ""));
+// "Active" student: the school email was proven in the last year (confirmed at sign-up, or the yearly
+// student check). Once that lapses, the student price goes back to $30 at the next renewal.
+export function studentActive(user, row) {
+  if (!isStudentEmail(user)) return false;
+  const last = Math.max(Date.parse(user.email_confirmed_at || 0) || 0, Date.parse(row?.student_verified_at || 0) || 0);
+  return Date.now() - last < STUDENT_YEAR_DAYS * 86400000;
+}
+export const studentUntil = (user, row) => {
+  const last = Math.max(Date.parse(user?.email_confirmed_at || 0) || 0, Date.parse(row?.student_verified_at || 0) || 0);
+  return last ? new Date(last + STUDENT_YEAR_DAYS * 86400000).toISOString() : null;
+};
 export const FREE_ANSWERS = FREE_CREDITS; // old name, still used in a few messages
 export { CREDIT_COST, skillCost } from "./credit-costs";
 export const month = () => new Date().toISOString().slice(0, 7); // e.g. "2026-11" (UTC)
@@ -19,8 +41,14 @@ async function refreshPro(db, row) {
     const sub = await getSubscription(row.stripe_subscription);
     const end = periodEnd(sub);
     if (["active", "trialing"].includes(sub.status) && end && end !== row.pro_until) {
-      await db.from("billing").update({ pro_until: end, updated_at: new Date().toISOString() }).eq("user_id", row.user_id);
-      return { ...row, pro_until: end };
+      const patch = { pro_until: end, updated_at: new Date().toISOString() };
+      // Student price: no longer an active student → the next month onwards is the full $30.
+      if (row.plan === "student") {
+        const { data } = await db.auth.admin.getUserById(row.user_id);
+        if (!studentActive(data?.user, row)) { await switchToFullPrice(row.stripe_subscription); patch.plan = "monthly"; }
+      }
+      await db.from("billing").update(patch).eq("user_id", row.user_id);
+      return { ...row, ...patch };
     }
   } catch { /* Stripe unreachable: keep what we have */ }
   return row;
@@ -42,13 +70,16 @@ export async function billingStatus(userId) {
   return {
     ready: true,
     unlimited: !!program, // only school programs; Pro has PRO_CREDITS a month
-    pro, proUntil: row?.pro_until || null, subscription: row?.stripe_subscription || null,
+    pro, proUntil: row?.pro_until || null, subscription: row?.stripe_subscription || null, plan: row?.plan || "", studentVerifiedAt: row?.student_verified_at || null,
     program,
     freeLeft: Math.max(0, FREE_CREDITS - used),
     proLeft: pro ? Math.max(0, PRO_CREDITS - (row && row.month === month() ? row.pro_used || 0 : 0)) : 0,
     packLeft: row?.pack_credits || 0
   };
 }
+
+// Pro-only features (recruiter check, proof link views): Pro, or a school program. Before billing is set up, everyone.
+export const hasPro = (s) => !s?.ready || !!(s.pro || s.unlimited);
 
 // Credits left right now, from all sources (free this month + Pro this month + bought).
 export const creditsLeft = (s) => (s.freeLeft || 0) + (s.proLeft || 0) + (s.packLeft || 0);

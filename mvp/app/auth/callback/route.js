@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Sign-up, "save my guest Passport", reference-confirmation and LinkedIn emails/links come back here with a
-// one-time code; swap it for a session. `next` may only point to a reference page (/r/...) or the Passport.
-const safeNext = (n) => (/^\/r\/[0-9a-f]{64}$/.test(n) || /^\/profile(\?tab=[a-z]+)?$/.test(n) ? n : "/profile");
+// one-time code; swap it for a session. `next` may only point to a reference page (/r/...), the Passport or the
+// student check (/billing/student?c=..., the yearly school-email check).
+const safeNext = (n) => (/^\/r\/[0-9a-f]{64}$/.test(n) || /^\/profile(\?tab=[a-z]+)?$/.test(n) || /^\/billing\/student\?c=[0-9a-f]{32}$/.test(n) ? n : "/profile");
 
 export async function GET(request) {
   const url = new URL(request.url);

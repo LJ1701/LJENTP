@@ -47,7 +47,7 @@ function TrustLine({ it, t, ownerName, owner, lang }) {
   return <p className="trust trust-2"><small>{owner ? t("trust.addedByYou") : t("trust.addedBy", { name: ownerName })}</small></p>;
 }
 
-function Card({ it, url, t, removeAction, lang, ownerName }) {
+function Card({ it, url, t, removeAction, lang, ownerName, pro }) {
   const fk = it.kind === "file" ? fileKind(it.file_type) : it.kind;
   const title = it.kind === "reference" ? it.ref_name : it.title || (it.kind === "link" ? hostOf(it.url) : it.file_name);
   const href = it.kind === "link" || (it.kind === "credential" && it.url) ? it.url : it.kind === "file" ? url : null;
@@ -87,7 +87,7 @@ function Card({ it, url, t, removeAction, lang, ownerName }) {
           <p className="error"><small>{t("confirm.declinedBy", { ref: it.ref_name })}</small></p>
         )}
         {it.kind === "reference" && !it.confirm_status && removeAction && "confirm_token" in it && (
-          <ConfirmRequest id={it.id} refName={it.ref_name} contact={it.ref_contact} waiting={!!it.confirm_token} />
+          <ConfirmRequest id={it.id} refName={it.ref_name} contact={it.ref_contact} waiting={!!it.confirm_token} requestedAt={it.confirm_requested_at} openedAt={it.confirm_opened_at} remindedAt={it.reminded_at} pro={pro} />
         )}
       </div>
       {removeAction && (
@@ -100,7 +100,7 @@ function Card({ it, url, t, removeAction, lang, ownerName }) {
   );
 }
 
-export default function PortfolioCards({ items, urls = {}, t, removeAction, lang = "en", ownerName = "" }) {
+export default function PortfolioCards({ items, urls = {}, t, removeAction, lang = "en", ownerName = "", pro = false }) {
   if (!items || !items.length) return null;
   // Checked items first (work-account confirmation, then verified link), so the strongest proof is seen first.
   const rank = (it) => (it.kind === "reference" && it.confirm_status === "confirmed" && it.confirmer_kind === "work" ? 0
@@ -109,7 +109,7 @@ export default function PortfolioCards({ items, urls = {}, t, removeAction, lang
   const sorted = [...items].sort((a, b) => rank(a) - rank(b));
   return (
     <ul className="pf-grid">
-      {sorted.map((it) => <Card key={it.id} it={it} url={urls[it.file_path]} t={t} removeAction={removeAction} lang={lang} ownerName={ownerName} />)}
+      {sorted.map((it) => <Card key={it.id} it={it} url={urls[it.file_path]} t={t} removeAction={removeAction} lang={lang} ownerName={ownerName} pro={pro} />)}
     </ul>
   );
 }

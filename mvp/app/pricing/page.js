@@ -1,10 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
-import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS } from "@/lib/billing";
+import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, PLANS, isStudentEmail, studentActive, studentUntil } from "@/lib/billing";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
 import { fill } from "@/lib/i18n";
-import { buy, setProRenewal, joinProgram, requestPilot } from "../billing/actions";
+import { buy, setProRenewal, joinProgram, requestPilot, sendStudentCheck } from "../billing/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,9 @@ export default async function Pricing({ searchParams }) {
     try { cancelling = !!(await getSubscription(status.subscription)).cancel_at_period_end; } catch { /* show as renewing */ }
   }
   const guest = user?.is_anonymous;
+  const studentRow = { student_verified_at: status?.studentVerifiedAt };
+  const student = studentActive(user, studentRow);
+  const usd = (cents) => "$" + cents / 100;
 
   return (
     <>
@@ -67,12 +70,23 @@ export default async function Pricing({ searchParams }) {
           <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPack", { n: PACK_CREDITS })}</button></form>
         </div>
+        {/* Pro (5 Dec 2026, owner's prices): $30 a month, $10 for an active student, or pay once for 3 months or a year. */}
         <div className="card price featured">
-          <span className="badge badge-full">{t("pricing.mostAi")}</span>
+          <span className="badge badge-full">{t("pricing.fullPro")}</span>
           <h2>{t("pricing.proName")}</h2>
-          <p className="price-tag">$9 <small>{t("pricing.perMonth")}</small></p>
+          <p className="price-tag">{usd(student ? PLANS.student.cents : PLANS.pro.cents)} <small>{t("pricing.perMonth")}</small></p>
+          <p className="muted"><small>{student ? t("pricing.studentYou", { date: day(studentUntil(user, studentRow)) }) : t("pricing.studentNote")} {t("pricing.noActivation")}</small></p>
+          {!student && isStudentEmail(user) && (
+            <form action={sendStudentCheck}><button type="submit" className="ghost mini">{t("pricing.studentCheck")}</button></form>
+          )}
           <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
+          <p className="muted"><small>{t("pricing.orOnce")}</small></p>
+          <div className="job-actions">
+            <form action={buy}><input type="hidden" name="kind" value="quarter" /><button type="submit" className="ghost" disabled={!user || guest}>{t("pricing.quarter", { price: usd(PLANS.quarter.cents) })}</button></form>
+            <form action={buy}><input type="hidden" name="kind" value="year" /><button type="submit" className="ghost" disabled={!user || guest}>{t("pricing.year", { price: usd(PLANS.year.cents) })}</button></form>
+          </div>
+          <p className="muted"><small>{t("pricing.passNote")}</small></p>
         </div>
       </div>
       {!user && <p className="muted center"><small>{t("pricing.startFreeNote")}</small></p>}
@@ -87,6 +101,8 @@ export default async function Pricing({ searchParams }) {
               ["skillEntry", CREDIT_COST.skill_feedback.entry], ["skillExperienced", CREDIT_COST.skill_feedback.experienced], ["skillExecutive", CREDIT_COST.skill_feedback.executive]].map(([k, n]) => (
               <tr key={k}><td>{t(`pricing.cost.${k}`)}</td><td className="num">{t("billing.cost", { n })}</td></tr>
             ))}
+            <tr><td>{t("pricing.cost.interview")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.interview_feedback })} · {t("recruiter.pro")}</td></tr>
+            <tr><td>{t("pricing.cost.recruiter")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.recruiter_check })} · {t("recruiter.pro")}</td></tr>
             <tr><td>{t("pricing.cost.free")}</td><td className="num"><strong>{t("pricing.cost.freeLabel")}</strong></td></tr>
           </tbody>
         </table>
