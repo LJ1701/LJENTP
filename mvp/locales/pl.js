@@ -692,8 +692,8 @@ Object.assign(pl, {recruiter: {"title": "Ocena rekrutera", "pro": "Pro", "lead":
 pl.pricing.proItems = ["{n} kredytów AI co miesiąc", "Ocena rekrutera: rekruter AI na twoim poziomie czyta twoją aplikację przed pracodawcą", "Zobacz, kto otworzył twój link z dowodami: kiedy i czy z TeamWork, LinkedIn lub e-maila", "Anuluj kiedy chcesz; Pro działa do końca miesiąca"];
 pl.pricing.cost.recruiter = "Ocena rekrutera dopasowanej aplikacji";
 pl.paid.pro = "Gotowe: masz Pro. 1000 kredytów AI miesięcznie, ocena rekrutera i otwarcia twojego linku, aż do anulowania.";
-// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
-Object.assign(pl.pricing, {"studentNote": "5 $ miesięcznie z e-mailem szkolnym (.edu).", "studentYou": "Cena studencka: z twoim e-mailem szkolnym Pro kosztuje 5 $ miesięcznie.", "noActivation": "Bez opłaty aktywacyjnej. Anuluj kiedy chcesz."});
+// Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
+Object.assign(pl.pricing, {"studentNote": "12 $ miesięcznie z e-mailem szkolnym (.edu).", "studentYou": "Cena studencka: z twoim e-mailem szkolnym Pro kosztuje 12 $ miesięcznie.", "noActivation": "Bez opłaty aktywacyjnej. Anuluj kiedy chcesz."});
 pl.views.totalOne = "Otwarty raz.";
-pl.paid.pro = "Gotowe: masz Pro. 500 kredytów AI miesięcznie, ocena rekrutera i otwarcia twojego linku, aż do anulowania.";
+pl.paid.pro = "Gotowe: masz Pro. 1000 kredytów AI miesięcznie, ocena rekrutera i otwarcia twojego linku, aż do anulowania.";
 export default pl;

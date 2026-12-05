@@ -70,7 +70,7 @@ export default async function Pricing({ searchParams }) {
         <div className="card price featured">
           <span className="badge badge-full">{t("pricing.mostAi")}</span>
           <h2>{t("pricing.proName")}</h2>
-          <p className="price-tag">{isStudentEmail(user) ? "$5" : "$9"} <small>{t("pricing.perMonth")}</small></p>
+          <p className="price-tag">{isStudentEmail(user) ? "$12" : "$19"} <small>{t("pricing.perMonth")}</small></p>
           <p className="muted"><small>{isStudentEmail(user) ? t("pricing.studentYou") : t("pricing.studentNote")} {t("pricing.noActivation")}</small></p>
           <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
