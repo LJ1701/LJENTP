@@ -791,3 +791,42 @@ h1 { font-weight: 800; letter-spacing: -0.02em; }
 .credit-table table { width: 100%; border-collapse: collapse; }
 .credit-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-soft); }
 .credit-table td.num { text-align: right; white-space: nowrap; }
+
+/* Passport stamps (5 Dec 2026): the header is a passport card with a gold stamp for each finished step;
+   the step bar under it sticks below the top bar; finished steps say so in one line; extras fold under "More".
+   Gold here is the screen's one gold element (design.md): the stamps, nothing else. */
+.passport-head { background: linear-gradient(180deg, #ffffff 0%, #fbfaf6 100%); border-color: #e6e0d2; }
+.pp-eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.pp-role { color: var(--text); }
+.pp-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pp-credits { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: none; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; }
+.pp-credits:hover { background: var(--tint); }
+.stamps { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px dashed #e0d8c4; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.stamp { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.stamp-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #c9cfd8; color: var(--muted); font-weight: 700; font-size: 15px; background: transparent; }
+.stamp-name { font-size: 12px; font-weight: 600; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stamp.done .stamp-mark { border: 3px double #a8741f; color: #7d5512; background: #fbf3e2; font-size: 20px; font-weight: 800; transform: rotate(var(--tilt, -6deg)); box-shadow: 0 0 0 3px #fbf6ec; animation: stamp-in 0.35s ease-out both; }
+.stamp.done .stamp-name { color: #7d5512; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+@keyframes stamp-in { from { transform: scale(1.5) rotate(0deg); opacity: 0; } to { transform: scale(1) rotate(var(--tilt, -6deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp.done .stamp-mark { animation: none; } }
+.sticky-steps { position: sticky; top: 68px; z-index: 15; margin-top: 10px; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.stepper .tab { color: var(--text); }
+.next-move .eyebrow { color: #7d5512; font-weight: 700; }
+.tab-head.next-move.is-done { background: var(--ok-bg); border-color: #b7dfc5; }
+.tab-head.next-move.is-done .next-move-num { background: var(--ok); }
+.tab-head.next-move.is-done .eyebrow { color: var(--ok); }
+.step-done { margin: 0; color: var(--text); font-weight: 600; font-size: 15px; }
+details.more, details.fold { margin-top: 14px; }
+details.more > summary, details.fold > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--accent); font-weight: 600; font-size: 14px; }
+details.more > summary::-webkit-details-marker, details.fold > summary::-webkit-details-marker { display: none; }
+details.more > summary::after, details.fold > summary::after { content: "▾"; font-size: 12px; transition: transform 0.15s; }
+details[open].more > summary::after, details[open].fold > summary::after { transform: rotate(180deg); }
+details.more > summary:hover, details.fold > summary:hover { background: var(--tint); }
+.more-body > .card:first-child, details.fold > .card { margin-top: 12px; }
+@media (max-width: 600px) {
+  .stamp-mark { width: 38px; height: 38px; font-size: 13px; }
+  .stamp.done .stamp-mark { font-size: 16px; }
+  .stamp-name, .stamp.done .stamp-name { font-size: 10px; letter-spacing: 0; }
+  .pp-side { flex-direction: row; align-items: center; order: 3; width: 100%; }
+  .sticky-steps { padding: 4px; }
+}
