@@ -1,7 +1,7 @@
 -- The Assist, part 20: AI credits (5 Dec 2026). Each AI action costs credits in line with what it costs us
 -- (lib/billing.js CREDIT_COST): a Goldie answer, resume read or resume bullets = 1, a tailored application = 3,
 -- skill-task feedback = 2 (Entry), 3 (Experienced) or 5 (Executive).
--- Free: 20 credits a month. Credit pack: $5 for 100 credits that never expire. Pro: $9 a month for 400 credits a
+-- Free: 20 credits a month. Credit pack: $5 for 100 credits (no monthly reset; they last until used up). Pro: $9 a month for 400 credits a
 -- month (Pro was "unlimited" before). School programs stay unlimited.
 -- Run once in Supabase: SQL Editor -> New query -> paste all of this -> Run. Safe to run again.
 -- Needs 004_payments.sql first. Until this runs, the app counts each credit with the old one-answer function.

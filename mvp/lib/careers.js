@@ -1,6 +1,6 @@
 // Career data and matching for the MVP, taken from the live The Assist site (script.js), English only.
 
-export const SPORTS = ["American football", "Basketball", "Baseball", "Soccer", "Hockey", "Volleyball", "Several sports", "Other"];
+export const SPORTS = ["American football", "Basketball", "Baseball", "Soccer", "Hockey", "Volleyball", "Esports", "Several sports", "Other"];
 
 export const ROLES = ["Student", "Player", "Former player", "Coach", "Content creator", "Fan", "Career changer", "Already work in sports", "Other"];
 

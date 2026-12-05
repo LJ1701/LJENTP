@@ -10,7 +10,7 @@ import { openSheetJobs, jobKey, matchKey } from "./sheet-jobs";
 //    which hire worldwide; their postings are filtered by the country in each posting's location.
 // Every search has a country: a two-letter code, or "ANY" for every country (employer boards only).
 // Results are cached for an hour, so repeated searches don't hit the sources again.
-const SPORTS_WORDS = ["sport", "athlet", "atlet", "team", "league", "liga", "stadium", "stadion", "stadio", "estadio", "est[aá]dio", "stade", "arena", "esports", "recreation", "fitness", "club", "clube", "verein", "coach", "tournament", "torneo", "torneio", "tournoi", "turnier", "ballpark", "deport", "esporte", "esportiv", "desport", "futbol", "f[uú]tbol", "futebol", "fu[sß]ball", "calcio", "voetbal", "pi[lł]k", "football", "nfl", "nba", "mlb", "nhl", "mls", "ncaa", "wnba", "nwsl", "fifa", "uefa", "olympic", "ol[ií]mpic"];
+const SPORTS_WORDS = ["sport", "athlet", "atlet", "team", "league", "liga", "stadium", "stadion", "stadio", "estadio", "est[aá]dio", "stade", "arena", "esports", "e-sports", "recreation", "fitness", "club", "clube", "verein", "coach", "tournament", "torneo", "torneio", "tournoi", "turnier", "ballpark", "deport", "esporte", "esportiv", "desport", "futbol", "f[uú]tbol", "futebol", "fu[sß]ball", "calcio", "voetbal", "pi[lł]k", "football", "nfl", "nba", "mlb", "nhl", "mls", "ncaa", "wnba", "nwsl", "fifa", "uefa", "olympic", "ol[ií]mpic"];
 const sportsRe = new RegExp(`(?<![\\p{L}])(${SPORTS_WORDS.join("|")})`, "iu");
 // Sent to Adzuna as "at least one of these words", in English and the local language.
 const ADZUNA_SPORTS = {
@@ -24,7 +24,7 @@ const ADZUNA_SPORTS = {
 // Clearly about sports: an Adzuna posting must use one of these somewhere. Words most job ads use ("team",
 // "club", "fitness", "coach") don't count on their own; they let in vets, ICU doctors and engineers.
 // Checked against live Adzuna results on 4 Nov 2026; local-language sports words added for other countries.
-const STRONG_SPORTS = ["sports?", "athletic", "athletics", "athletes?", "league", "stadium", "arena", "esports", "ballpark", "tournament", "nfl", "nba", "mlb", "nhl", "mls", "ncaa", "wnba", "nwsl", "fifa", "uefa", "olympic", "soccer", "football", "basketball", "baseball", "hockey", "volleyball", "tennis", "golf", "fans?", "season tickets?", "game ?days?", "ticketing",
+const STRONG_SPORTS = ["sports?", "athletic", "athletics", "athletes?", "league", "stadium", "arena", "e-?sports", "ballpark", "tournament", "nfl", "nba", "mlb", "nhl", "mls", "ncaa", "wnba", "nwsl", "fifa", "uefa", "olympic", "soccer", "football", "basketball", "baseball", "hockey", "volleyball", "tennis", "golf", "fans?", "season tickets?", "game ?days?", "ticketing",
   "deport\\p{L}*", "esport[ei]s?", "esportiv\\p{L}*", "desport\\p{L}*", "f[uú]tbol", "futebol", "fu[sß]ball", "calcio", "voetbal", "pi[lł]k\\p{L}*", "estadio", "est[aá]dio", "stade", "stadion", "stadio", "liga", "ligue", "torneo", "torneio", "tournoi", "turnier", "sportif", "sportive", "sportivo", "sportiva", "sportverein", "sportowy", "sportowa", "sportlich", "atleta", "atletas", "ol[ií]mpic\\p{L}*"];
 const strongRe = new RegExp(`(?<![\\p{L}])(${STRONG_SPORTS.join("|")})(?![\\p{L}])`, "iu");
 // Cleaning and janitorial roles at gyms and arenas pass the sports test but aren't sports careers (seen in
