@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
-import { getCheckout, periodEnd } from "@/lib/stripe";
+import { getCheckout, periodEnd, isSubscription } from "@/lib/stripe";
+import { PLANS } from "@/lib/billing";
 import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
@@ -25,14 +26,16 @@ export default async function PaymentDone({ searchParams }) {
     const db = adminClient();
     const s = /^cs_[A-Za-z0-9_]+$/.test(String(session_id)) && db ? await getCheckout(session_id) : null;
     const kind = s?.metadata?.kind;
-    if (s && s.client_reference_id === user.id && s.status === "complete" && (kind === "pack" || kind === "pro")) {
-      const paid = kind === "pack" ? s.payment_status === "paid" : ["active", "trialing"].includes(s.subscription?.status);
+    if (s && s.client_reference_id === user.id && s.status === "complete" && ["pack", "pro", "student", "quarter", "year"].includes(kind)) {
+      const sub = isSubscription(kind);
+      const paid = sub ? ["active", "trialing"].includes(s.subscription?.status) : s.payment_status === "paid";
       if (paid) {
         const customer = typeof s.customer === "string" ? s.customer : s.customer?.id || null;
+        // Passes (3 months, a year): the database adds this many days on top of any Pro time left.
+        const until = sub ? periodEnd(s.subscription) : PLANS[kind]?.days ? new Date(Date.now() + PLANS[kind].days * 86400000).toISOString() : null;
         const { error } = await db.rpc("apply_payment", {
-          p_session: s.id, p_user: user.id, p_kind: kind,
-          p_pro_until: kind === "pro" ? periodEnd(s.subscription) : null,
-          p_customer: customer, p_subscription: kind === "pro" ? s.subscription.id : null
+          p_session: s.id, p_user: user.id, p_kind: kind, p_pro_until: until,
+          p_customer: customer, p_subscription: sub ? s.subscription.id : null
         });
         if (!error) {
           ok = true;

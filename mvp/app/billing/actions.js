@@ -1,6 +1,6 @@
 "use server";
-import { isStudentEmail, PRO_PRICE_CENTS, STUDENT_PRICE_CENTS } from "@/lib/billing";
-import { randomInt } from "node:crypto";
+import { isStudentEmail, studentActive, PLANS } from "@/lib/billing";
+import { randomInt, randomBytes, createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -28,24 +28,46 @@ async function origin() {
   return `${proto}://${host}`;
 }
 
-// Buy a 25-answer pack or Pro: sends the user to Stripe's own checkout page (card details never touch our server).
+// Buy a credit pack or a Pro plan: sends the user to Stripe's own checkout page (card details never touch our
+// server). "pro" becomes the student price automatically for an active student (lib/billing.js studentActive).
 export async function buy(formData) {
-  const kind = formData.get("kind") === "pro" ? "pro" : "pack";
+  const asked = String(formData.get("kind") || "");
+  let kind = ["pack", "pro", "quarter", "year"].includes(asked) ? asked : "pack";
   const user = await signedIn("/pricing");
   // A guest account lives only in this browser, so a purchase could be lost. Ask for an email first.
   if (user.is_anonymous) back("/pricing", await m("saveFirst"));
   const db = adminClient();
   if (!db || !stripeEnabled()) back("/pricing", await m("notOn"));
-  const { data: row } = await db.from("billing").select("stripe_customer, pro_until").eq("user_id", user.id).maybeSingle();
-  if (kind === "pro" && row?.pro_until && new Date(row.pro_until) > new Date()) back("/pricing", await m("alreadyPro"));
+  const { data: row } = await db.from("billing").select("stripe_customer, pro_until, stripe_subscription, student_verified_at").eq("user_id", user.id).maybeSingle();
+  const proNow = row?.pro_until && new Date(row.pro_until) > new Date();
+  // A monthly plan can't stack on Pro time already paid for; a pass can (it adds its months on top).
+  if (kind === "pro" && proNow) back("/pricing", await m("alreadyPro"));
+  if (kind !== "pack" && proNow && row?.stripe_subscription) back("/pricing", await m("cancelFirst"));
+  if (kind === "pro" && studentActive(user, row)) kind = "student";
   let url;
   try {
-    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), proCents: isStudentEmail(user) ? STUDENT_PRICE_CENTS : PRO_PRICE_CENTS });
+    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), cents: PLANS[kind]?.cents });
     url = session.url;
   } catch {
     back("/pricing", await m("checkoutError"));
   }
   redirect(url);
+}
+
+// Student check (yearly): sends a one-time sign-in link to the user's school email. Opening it proves they
+// still have that inbox (lib/billing.js studentActive). Only the link carries the code; we keep its hash.
+export async function sendStudentCheck() {
+  const user = await signedIn("/pricing");
+  if (!isStudentEmail(user)) back("/pricing", await m("studentNoEmail"));
+  const db = adminClient();
+  if (!db) back("/pricing", await m("notOn"));
+  const code = randomBytes(16).toString("hex");
+  await db.from("student_checks").upsert({ user_id: user.id, code_hash: createHash("sha256").update(code).digest("hex"), expires_at: new Date(Date.now() + 3600000).toISOString() });
+  const supabase = await createClient();
+  const next = `/billing/student?c=${code}`;
+  const { error } = await supabase.auth.signInWithOtp({ email: user.email, options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` } });
+  if (error) back("/pricing", await m("studentSendError"));
+  back("/pricing", await m("studentSent", { email: user.email }), "ok");
 }
 
 // Cancel Pro at the end of the month already paid for (or undo that).

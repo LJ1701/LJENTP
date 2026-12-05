@@ -1,6 +1,6 @@
 import { stepsWithProof } from "@/lib/plan-proof";
 import { notFound } from "next/navigation";
-import { getPublicProfile, getPublicPortfolio, getPublicTrust, getPublicAssessments } from "@/lib/public-profile";
+import { getPublicProfile, getPublicPortfolio, getPublicTrust, getPublicAssessments, getPublicHires } from "@/lib/public-profile";
 import { ASSESSMENT_BY_ID, CATEGORIES } from "@/lib/assessments";
 import ReportForm from "../../report-form";
 import { labelIn, pathName, stepText } from "@/lib/careers";
@@ -33,7 +33,7 @@ export default async function PublicProfile({ params, searchParams }) {
   const { code } = await params;
   const { reported } = (await searchParams) || {};
   if (!/^[a-z0-9]{10}$/.test(code)) notFound();
-  const [p, { items, urls }, trust, samplesRaw] = await Promise.all([getPublicProfile(code), getPublicPortfolio(code), getPublicTrust(code), getPublicAssessments(code)]);
+  const [p, { items, urls }, trust, samplesRaw, hires] = await Promise.all([getPublicProfile(code), getPublicPortfolio(code), getPublicTrust(code), getPublicAssessments(code), getPublicHires(code)]);
   // Work samples whose task still exists in lib/assessments.js.
   const samples = samplesRaw.filter((s) => ASSESSMENT_BY_ID[s.task_id]);
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -103,6 +103,21 @@ export default async function PublicProfile({ params, searchParams }) {
             </ul>
           </div>
           <p><small>{t("evidence.publicNote", { name })}</small></p>
+        </section>
+      )}
+
+      {hires.length > 0 && (
+        <section id="hires">
+          <h2>{t("hires.title")}</h2>
+          <ul>
+            {hires.map((h, i) => (
+              <li key={i}>
+                <strong>{h.title}</strong>{h.company && <> · {h.company}</>} <small className="muted">· {new Date(h.hired_at).toLocaleDateString(lang, { month: "short", year: "numeric" })}</small>
+                {h.assisters?.length > 0 && <><br /><small>{t("hires.assisted", { names: h.assisters.map((a) => [a.name, [a.role, a.org].filter(Boolean).join(", ")].filter(Boolean).join(" (") + ([a.role, a.org].some(Boolean) ? ")" : "")).join("; ") })}</small></>}
+              </li>
+            ))}
+          </ul>
+          <p><small className="muted">{t("hires.note", { name })}</small></p>
         </section>
       )}
 
