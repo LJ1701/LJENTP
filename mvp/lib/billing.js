@@ -6,7 +6,10 @@ import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
 export const FREE_CREDITS = 20;   // every account, every month
 export const PACK_CREDITS = 100;  // $5 one time; no monthly reset, they last until used up
-export const PRO_CREDITS = 1000;  // Pro, $30 a month (5 Dec 2026; was $9 for 400), every month
+export const PRO_CREDITS = 500;   // Pro, every month (5 Dec 2026): $9, or $5 with a school email; no activation fee
+export const PRO_PRICE_CENTS = 900, STUDENT_PRICE_CENTS = 500;
+// A confirmed school email (.edu, .edu.xx, .ac.xx) gets the student price, like TeamWork U students do.
+export const isStudentEmail = (user) => !!(user && !user.is_anonymous && user.email_confirmed_at && /\.(edu|edu\.[a-z]{2}|ac\.[a-z]{2})$/i.test(String(user.email || "").split("@")[1] || ""));
 export const FREE_ANSWERS = FREE_CREDITS; // old name, still used in a few messages
 export { CREDIT_COST, skillCost } from "./credit-costs";
 export const month = () => new Date().toISOString().slice(0, 7); // e.g. "2026-11" (UTC)

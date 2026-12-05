@@ -692,4 +692,8 @@ Object.assign(ja, {recruiter: {"title": "採用担当チェック", "pro": "Pro"
 ja.pricing.proItems = ["毎月{n} AIクレジット", "採用担当チェック：あなたのレベルのAI採用担当者が、企業より先に応募書類を読みます", "証明リンクを開いた人：いつ、TeamWork・LinkedIn・メールのどこから開かれたか", "いつでも解約可能。月末までProを利用できます"];
 ja.pricing.cost.recruiter = "カスタマイズした応募書類の採用担当チェック";
 ja.paid.pro = "完了：Proになりました。解約するまで、毎月1,000 AIクレジット、採用担当チェック、リンクの閲覧記録が使えます。";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(ja.pricing, {"studentNote": "学校のメールアドレス（.edu）なら月額5ドル。", "studentYou": "学生価格：学校のメールアドレスでProが月額5ドルになります。", "noActivation": "初期費用なし。いつでも解約できます。"});
+ja.views.totalOne = "1回開かれました。";
+ja.paid.pro = "完了：Proになりました。解約するまで、毎月500 AIクレジット、採用担当チェック、リンクの閲覧記録が使えます。";
 export default ja;

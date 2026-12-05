@@ -119,7 +119,7 @@ function ProofViews({ views, pro, t, lang }) {
   return (
     <div className="proof-views">
       <h3>{t("views.title")} {!pro && <span className="badge">{t("recruiter.pro")}</span>}</h3>
-      <p>{views.total ? t("views.total", { n: views.total }) : t("views.none")}</p>
+      <p>{views.total === 1 ? t("views.totalOne") : views.total ? t("views.total", { n: views.total }) : t("views.none")}</p>
       {pro && views.recent.length > 0 && (
         <ul className="views-list">{views.recent.map((v, i) => <li key={i}>{when(v.viewed_at)} · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</li>)}</ul>
       )}

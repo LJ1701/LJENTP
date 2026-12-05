@@ -1,4 +1,5 @@
 "use server";
+import { isStudentEmail, PRO_PRICE_CENTS, STUDENT_PRICE_CENTS } from "@/lib/billing";
 import { randomInt } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -39,7 +40,7 @@ export async function buy(formData) {
   if (kind === "pro" && row?.pro_until && new Date(row.pro_until) > new Date()) back("/pricing", await m("alreadyPro"));
   let url;
   try {
-    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin() });
+    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), proCents: isStudentEmail(user) ? STUDENT_PRICE_CENTS : PRO_PRICE_CENTS });
     url = session.url;
   } catch {
     back("/pricing", await m("checkoutError"));

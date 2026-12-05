@@ -694,4 +694,8 @@ Object.assign(en, {recruiter: {"title": "Recruiter check", "pro": "Pro", "lead":
 en.pricing.proItems = ["{n} AI credits every month", "Recruiter check: an AI recruiter at your level reads your application before the employer does", "See who opened your proof link: when, and from TeamWork, LinkedIn or email", "Cancel any time; keep Pro to the end of the month"];
 en.pricing.cost.recruiter = "Recruiter check on a tailored application";
 en.paid.pro = "Done: you're on Pro. 1,000 AI credits a month, the recruiter check and proof link views, until you cancel.";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(en.pricing, {"studentNote": "$5 a month with a school email (.edu).", "studentYou": "Student price: your school email gets Pro for $5 a month.", "noActivation": "No activation fee. Cancel any time."});
+en.views.totalOne = "Opened once.";
+en.paid.pro = "Done: you're on Pro. 500 AI credits a month, the recruiter check and proof link views, until you cancel.";
 export default en;

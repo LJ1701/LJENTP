@@ -692,4 +692,8 @@ Object.assign(nl, {recruiter: {"title": "Recruitercheck", "pro": "Pro", "lead": 
 nl.pricing.proItems = ["{n} AI-credits per maand", "Recruitercheck: een AI-recruiter op jouw niveau leest je sollicitatie vóór de werkgever", "Zie wie je bewijslink opende: wanneer, en via TeamWork, LinkedIn of e-mail", "Altijd opzegbaar; Pro blijft tot het einde van de maand"];
 nl.pricing.cost.recruiter = "Recruitercheck van een aangepaste sollicitatie";
 nl.paid.pro = "Klaar: je hebt Pro. 1.000 AI-credits per maand, de recruitercheck en wie je link opende, tot je opzegt.";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(nl.pricing, {"studentNote": "$ 5 per maand met een school-e-mailadres (.edu).", "studentYou": "Studentenprijs: met je school-e-mail kost Pro $ 5 per maand.", "noActivation": "Geen activeringskosten. Altijd opzegbaar."});
+nl.views.totalOne = "Eén keer geopend.";
+nl.paid.pro = "Klaar: je hebt Pro. 500 AI-credits per maand, de recruitercheck en wie je link opende, tot je opzegt.";
 export default nl;

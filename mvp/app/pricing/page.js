@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS } from "@/lib/billing";
+import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, isStudentEmail } from "@/lib/billing";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
@@ -70,7 +70,8 @@ export default async function Pricing({ searchParams }) {
         <div className="card price featured">
           <span className="badge badge-full">{t("pricing.mostAi")}</span>
           <h2>{t("pricing.proName")}</h2>
-          <p className="price-tag">$30 <small>{t("pricing.perMonth")}</small></p>
+          <p className="price-tag">{isStudentEmail(user) ? "$5" : "$9"} <small>{t("pricing.perMonth")}</small></p>
+          <p className="muted"><small>{isStudentEmail(user) ? t("pricing.studentYou") : t("pricing.studentNote")} {t("pricing.noActivation")}</small></p>
           <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
         </div>

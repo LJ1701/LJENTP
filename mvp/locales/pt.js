@@ -673,4 +673,8 @@ Object.assign(pt, {recruiter: {"title": "Revisão de recrutador", "pro": "Pro", 
 pt.pricing.proItems = ["{n} créditos de IA por mês", "Revisão de recrutador: um recrutador de IA do seu nível lê a sua candidatura antes do empregador", "Veja quem abriu o seu link de prova: quando, e se veio do TeamWork, LinkedIn ou e-mail", "Cancele quando quiser; o Pro continua até o fim do mês"];
 pt.pricing.cost.recruiter = "Revisão de recrutador de uma candidatura adaptada";
 pt.paid.pro = "Pronto: você tem o Pro. 1.000 créditos de IA por mês, a revisão de recrutador e as visitas ao seu link, até cancelar.";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(pt.pricing, {"studentNote": "US$ 5 por mês com um e-mail escolar (.edu).", "studentYou": "Preço de estudante: com o seu e-mail escolar, o Pro custa US$ 5 por mês.", "noActivation": "Sem taxa de ativação. Cancele quando quiser."});
+pt.views.totalOne = "Aberto uma vez.";
+pt.paid.pro = "Pronto: você tem o Pro. 500 créditos de IA por mês, a revisão de recrutador e as visitas ao seu link, até cancelar.";
 export default pt;

@@ -692,4 +692,8 @@ Object.assign(hi, {recruiter: {"title": "रिक्रूटर जाँच",
 hi.pricing.proItems = ["हर महीने {n} AI क्रेडिट", "रिक्रूटर जाँच: आपके स्तर का AI रिक्रूटर नियोक्ता से पहले आपका आवेदन पढ़ता है", "देखें आपका प्रूफ़ लिंक किसने खोला: कब, और TeamWork, LinkedIn या ईमेल से", "कभी भी रद्द करें; Pro महीने के अंत तक रहता है"];
 hi.pricing.cost.recruiter = "अनुकूलित आवेदन की रिक्रूटर जाँच";
 hi.paid.pro = "हो गया: आप Pro पर हैं। हर महीने 1,000 AI क्रेडिट, रिक्रूटर जाँच और आपके लिंक की विज़िट, रद्द करने तक।";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(hi.pricing, {"studentNote": "स्कूल ईमेल (.edu) के साथ $5 प्रति माह।", "studentYou": "छात्र मूल्य: आपके स्कूल ईमेल से Pro $5 प्रति माह है।", "noActivation": "कोई एक्टिवेशन शुल्क नहीं। कभी भी रद्द करें।"});
+hi.views.totalOne = "एक बार खोला गया।";
+hi.paid.pro = "हो गया: आप Pro पर हैं। हर महीने 500 AI क्रेडिट, रिक्रूटर जाँच और आपके लिंक की विज़िट, रद्द करने तक।";
 export default hi;

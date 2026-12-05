@@ -673,4 +673,8 @@ Object.assign(fr, {recruiter: {"title": "Avis de recruteur", "pro": "Pro", "lead
 fr.pricing.proItems = ["{n} crédits IA par mois", "Avis de recruteur : un recruteur IA de votre niveau lit votre candidature avant l'employeur", "Voyez qui a ouvert votre lien de preuve : quand, et depuis TeamWork, LinkedIn ou un e-mail", "Annulez quand vous voulez ; Pro reste actif jusqu'à la fin du mois"];
 fr.pricing.cost.recruiter = "Avis de recruteur sur une candidature adaptée";
 fr.paid.pro = "C'est fait : vous avez Pro. 1 000 crédits IA par mois, l'avis de recruteur et les ouvertures de votre lien, jusqu'à l'annulation.";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(fr.pricing, {"studentNote": "5 $ par mois avec une adresse e-mail d'école (.edu).", "studentYou": "Tarif étudiant : avec votre e-mail d'école, Pro coûte 5 $ par mois.", "noActivation": "Aucuns frais d'activation. Annulez quand vous voulez."});
+fr.views.totalOne = "Ouvert une fois.";
+fr.paid.pro = "C'est fait : vous avez Pro. 500 crédits IA par mois, l'avis de recruteur et les ouvertures de votre lien, jusqu'à l'annulation.";
 export default fr;

@@ -692,4 +692,8 @@ Object.assign(de, {recruiter: {"title": "Recruiter-Check", "pro": "Pro", "lead":
 de.pricing.proItems = ["{n} KI-Credits jeden Monat", "Recruiter-Check: Ein KI-Recruiter auf deinem Level liest deine Bewerbung, bevor der Arbeitgeber es tut", "Sieh, wer deinen Nachweis-Link geöffnet hat: wann und ob über TeamWork, LinkedIn oder E-Mail", "Jederzeit kündbar; Pro bleibt bis Monatsende"];
 de.pricing.cost.recruiter = "Recruiter-Check einer angepassten Bewerbung";
 de.paid.pro = "Fertig: Du hast Pro. 1.000 KI-Credits im Monat, den Recruiter-Check und die Aufrufe deines Links, bis du kündigst.";
+// Pro $9, or $5 with a school email; no activation fee (5 Dec 2026).
+Object.assign(de.pricing, {"studentNote": "5 $ im Monat mit einer Hochschul-E-Mail (.edu).", "studentYou": "Studentenpreis: Mit deiner Hochschul-E-Mail kostet Pro 5 $ im Monat.", "noActivation": "Keine Aktivierungsgebühr. Jederzeit kündbar."});
+de.views.totalOne = "Einmal geöffnet.";
+de.paid.pro = "Fertig: Du hast Pro. 500 KI-Credits im Monat, den Recruiter-Check und die Aufrufe deines Links, bis du kündigst.";
 export default de;
