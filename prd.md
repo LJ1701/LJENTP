@@ -97,9 +97,9 @@
 - **TeamWork proves job seekers pay.** MVP Access is $5 a month plus a $59.99 activation fee, and they claim over 6,000 hired MVP users ⚠️. That supports our users-pay model, and it's a price anchor: our Pro has no activation fee.
 - **Don't say in the pitch** "TeamWork has no references" (false) or "nobody charges candidates" (false). Say: "TeamWork has recommendations anyone can write. We show the work itself, confirmed by the people who saw it, from a checked work email."
 
-## 5. The moat we will build: confirmed work
+## 5. The moat we will build: a network of proof
 
-**Our moat is confirmed work, and we're building it.** The AI, the job feed, the matching rules and the translations can all be copied. Real people confirming real work can't. *(Confirmations built 17 Nov 2026. The deck should give the real count, never imply a finished moat.)*
+**Our moat is a network of proof: real people confirming real work they saw, and we're building it.** (Named 5 Dec 2026; "proof" here means confirmations only. Uploaded files and links, and AI-marked skill tasks, can be copied and aren't the moat.) The AI, the job feed, the matching rules and the translations can all be copied. Real people confirming real work can't. *(Confirmations built 17 Nov 2026. The deck should give the real count, never imply a finished moat.)*
 
 **What we are: a talent network, not a job board** (professor's framing, 5 Dec 2026). Sports hiring already runs on a talent network: who has seen whose work. Today it's private and informal ("everything is who you know"), so people without connections are invisible. The Assist makes that network visible: every link in it is one person confirming one piece of work they saw.
 
@@ -111,7 +111,7 @@
 
 One line: *"TeamWork checks who you are. LinkedIn shows who you know. The Assist shows what you've done, and who saw you do it."*
 
-**Why the network is the moat:** the app can be copied in weeks; the network (confirmations, confirmers, and who assisted whose hire) can't, because a copycat starts at zero.
+**Why the network of proof is the moat:** the app can be copied in weeks; the network (confirmations, confirmers, and who assisted whose hire) can't, because a copycat starts at zero.
 
 **Why now** (each point is something we've checked; the network only works because all of these are true today):
 1. **AI made résumés and cover letters look the same.** Our own test wrote a strong, tailored cover letter in under a minute (5 Dec 2026). When everyone's text reads well, text stops telling employers anything; work and the people who saw it still do.
