@@ -19,7 +19,8 @@ import Goldie from "../goldie";
 import SaveAccount from "./save-account";
 import JobSearch, { SearchFor, PendingNote } from "./job-search";
 import CopyButton from "./copy-button";
-import { billingStatus, FREE_ANSWERS, creditsLeft } from "@/lib/billing";
+import { billingStatus, FREE_ANSWERS, creditsLeft, hasPro } from "@/lib/billing";
+import { listViews } from "@/lib/proof-views";
 import { joinProgram, leaveProgram } from "../billing/actions";
 import { getT, getCountry } from "@/lib/i18n-server";
 import { countryName, REGIONS } from "@/lib/countries";
@@ -111,6 +112,23 @@ const Pager = ({ tab, t }) => {
   );
 };
 
+// Who opened your proof link (lib/proof-views.js): everyone sees the total; Pro sees when and where from.
+function ProofViews({ views, pro, t, lang }) {
+  const when = (iso) => new Date(iso).toLocaleString(lang, { month: "short", day: "numeric", year: "numeric" });
+  const from = (v) => (v.source === "theassist" ? t("views.fromAssist") : v.source || t("views.direct"));
+  return (
+    <div className="proof-views">
+      <h3>{t("views.title")} {!pro && <span className="badge">{t("recruiter.pro")}</span>}</h3>
+      <p>{views.total ? t("views.total", { n: views.total }) : t("views.none")}</p>
+      {pro && views.recent.length > 0 && (
+        <ul className="views-list">{views.recent.map((v, i) => <li key={i}>{when(v.viewed_at)} · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</li>)}</ul>
+      )}
+      {!pro && views.total > 0 && <p><small>{t("views.upgrade")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
+      <p><small className="muted">{t("views.note")}</small></p>
+    </div>
+  );
+}
+
 export default async function ProfilePage({ searchParams }) {
   const { saved, error, ok, invited, added, sec, links: linksAdded, tab: askedTab } = await searchParams;
   const supabase = await createClient();
@@ -133,6 +151,7 @@ export default async function ProfilePage({ searchParams }) {
   const items = portfolioReady ? portfolioRes.data || [] : [];
   const urls = await signedUrls(supabase, items);
   const invite = await getInvite(user.id);
+  const views = await listViews(user.id);
   const inviteUrl = invite ? `https://theassist.vercel.app/?ref=${invite.code}` : "";
   const p = profile || {};
   const eff = effectiveProfile(profile, workTags(items));
@@ -438,6 +457,7 @@ export default async function ProfilePage({ searchParams }) {
                   <form action={setPublic}><input type="hidden" name="on" value="0" /><button type="submit" className="ghost">{t("profile.linkOff")}</button></form>
                 </div>
                 <ShareButtons url={proofUrl} text={t("share.proofText")} />
+                {views && <ProofViews views={views} pro={hasPro(billing)} t={t} lang={lang} />}
               </>
             ) : (
               <>

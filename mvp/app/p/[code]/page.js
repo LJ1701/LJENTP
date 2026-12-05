@@ -9,6 +9,8 @@ import { workTags } from "@/lib/work-tags";
 import { getT } from "@/lib/i18n-server";
 import PortfolioCards from "../../portfolio-cards";
 import { countryName } from "@/lib/countries";
+import { recordView } from "@/lib/proof-views";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 // Title and description for link previews (LinkedIn, iMessage, group chats); the image is opengraph-image.js.
@@ -36,6 +38,9 @@ export default async function PublicProfile({ params, searchParams }) {
   const samples = samplesRaw.filter((s) => ASSESSMENT_BY_ID[s.task_id]);
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   if (!p) notFound();
+  // Count this visit for the owner's "Who opened your link" (lib/proof-views.js); never the owner's own visits.
+  const { data: { user: viewer } } = await (await createClient()).auth.getUser();
+  await recordView(code, viewer?.id);
 
   const { t, lang, dict } = await getT();
   const eff = effectiveProfile(p, workTags(items));

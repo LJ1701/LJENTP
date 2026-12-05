@@ -2,8 +2,11 @@
 // which the owner adds in Vercel. Price IDs aren't secret; they're the test-mode prices made on 4 Nov 2026.
 export const PRICES = {
   pack: process.env.STRIPE_PRICE_PACK || "price_1UYDzGAYt2KEVvH17KpwB3Eq", // 25 AI answers, $5 one time
-  pro: process.env.STRIPE_PRICE_PRO || "price_1UYE0vAYt2KEVvH1b1FmUP8G"    // The Assist Pro, $9 a month
+  pro: process.env.STRIPE_PRICE_PRO || "price_1UYE0vAYt2KEVvH1b1FmUP8G"    // old Pro, $9 a month (no longer sold)
 };
+// Pro since 5 Dec 2026: $30 a month, priced inline so no new Stripe price has to be made by hand.
+// Anyone already on the old $9 price keeps it until they cancel.
+const PRO_PRICE = { currency: "usd", unit_amount: 3000, recurring: { interval: "month" }, product_data: { name: "The Assist Pro" } };
 
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
 export const testMode = () => String(process.env.STRIPE_SECRET_KEY || "").startsWith("sk_test_");
@@ -37,7 +40,7 @@ async function stripe(method, path, params) {
 export function createCheckout({ kind, userId, email, customer, origin }) {
   return stripe("POST", "checkout/sessions", {
     mode: kind === "pro" ? "subscription" : "payment",
-    line_items: { 0: { price: PRICES[kind], quantity: 1 } },
+    line_items: { 0: kind === "pro" ? { price_data: PRO_PRICE, quantity: 1 } : { price: PRICES[kind], quantity: 1 } },
     client_reference_id: userId,
     metadata: { kind, user_id: userId },
     ...(customer ? { customer } : { customer_email: email }),

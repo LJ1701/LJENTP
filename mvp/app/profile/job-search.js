@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
-import { findJobs, checkFit, addGapToPlan, tailorApplicationFor, markApplied } from "./actions";
+import { findJobs, checkFit, addGapToPlan, tailorApplicationFor, recruiterCheckFor, markApplied } from "./actions";
 import CopyButton from "./copy-button";
 import ShareButtons from "../share-buttons";
 import { PENDING_KEY, agoText } from "../home-search";
@@ -50,7 +50,45 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
             </>
           )}
           <p><small>{t("tailor.note")}</small></p>
+          <RecruiterCheck job={job} pasted={pasted} letter={letter} bullets={res.bullets} />
         </>
+      )}
+    </div>
+  );
+}
+
+// Recruiter check (Pro): an AI recruiter at the user's level reads the application above, as edited.
+function RecruiterCheck({ job, pasted, letter, bullets }) {
+  const { t } = useT();
+  const [res, setRes] = useState(null);
+  const [busy, start] = useTransition();
+  const run = () => start(async () => {
+    setRes(await recruiterCheckFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", letter, bullets));
+  });
+  const List = ({ title, items }) => items.length > 0 && <><h5>{title}</h5><ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul></>;
+  return (
+    <div className="recruiter-check">
+      <h4>{t("recruiter.title")} <span className="badge">{t("recruiter.pro")}</span></h4>
+      <p className="muted"><small>{t("recruiter.lead")}</small></p>
+      <button type="button" className={res && !res.error ? "ghost" : ""} onClick={run} disabled={busy}>
+        {busy ? t("recruiter.working") : <>{res && !res.error ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}
+      </button>
+      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+      {res && !res.error && (
+        <div className="recruiter-read">
+          <p><small>{t("recruiter.who", { level: t(`recruiter.level.${res.level}`), where: t(res.agency ? "recruiter.agency" : "recruiter.inhouse"), kind: t(res.tech ? "recruiter.specialist" : "recruiter.generalist") })}</small></p>
+          <p className={`keep keep-${res.keep}`}><strong>{t(`recruiter.keep.${res.keep}`)}</strong> {res.why}</p>
+          {res.scorecard.length > 0 && (
+            <table className="scorecard"><tbody>
+              {res.scorecard.map((r, i) => <tr key={i}><td>{r.must_have}</td><td className={`sc-${r.status}`}>{t(`recruiter.status.${r.status}`)}</td><td><small>{r.note}</small></td></tr>)}
+            </tbody></table>
+          )}
+          <List title={t("recruiter.fixes")} items={res.fixes} />
+          <List title={t("recruiter.skip")} items={res.skip} />
+          <List title={t("recruiter.unsupported")} items={res.unsupported} />
+          <List title={t("recruiter.questions")} items={res.questions} />
+          <p><small>{t("recruiter.note")}</small></p>
+        </div>
       )}
     </div>
   );

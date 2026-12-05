@@ -315,6 +315,50 @@ export async function tailorApplication({ achievements, skills, goal, job }) {
   }
 }
 
+// Recruiter check (Pro, 5 Dec 2026): an AI recruiter matched to the user's level (lib/recruiter.js) reads the
+// tailored application the way a first screen would, before the employer does. It reads; it doesn't rewrite.
+const STR = { type: "string" }, LIST = { type: "array", items: { type: "string" } };
+const RECRUITER_SCHEMA = {
+  type: "object",
+  properties: {
+    keep_reading: { type: "string", enum: ["yes", "maybe", "no"] }, why: STR,
+    scorecard: { type: "array", items: { type: "object", properties: { must_have: STR, status: { type: "string", enum: ["proven", "claimed", "missing"] }, note: STR }, required: ["must_have", "status", "note"] } },
+    skip_phrases: LIST, unsupported: LIST, fixes: LIST, questions: LIST
+  },
+  required: ["keep_reading", "why", "scorecard", "skip_phrases", "unsupported", "fixes", "questions"]
+};
+
+export async function recruiterRead({ system, achievements, job, letter, bullets, proofUrl, lang = "en" }) {
+  if (!String(letter || "").trim() && !(bullets || []).length) return { error: FALLBACK.empty };
+  if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
+  const posting = [`TITLE: ${job.title}`, `EMPLOYER: ${job.company || "(not given)"}`, `POSTING:\n${job.text}`].join("\n").slice(0, 8000);
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await generate(ai, { feature: "recruiter_check",
+      contents: `ACHIEVEMENTS:\n${String(achievements || "").slice(0, 4000)}\n\nJOB:\n${posting}\n\nPROOF LINK (the candidate's own page): ${proofUrl || "(none)"}\n\nAPPLICATION (cover letter):\n${String(letter || "").slice(0, 4000)}\n\nRESUME BULLETS:\n${(bullets || []).join("\n").slice(0, 2000)}`,
+      config: {
+        systemInstruction: `${system}\nWrite every text field in ${LANG_ENGLISH[lang] || "English"}.`, temperature: 0.3, maxOutputTokens: 2500,
+        responseMimeType: "application/json", responseSchema: RECRUITER_SCHEMA,
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(25000)
+      }
+    });
+    const out = JSON.parse(String(res.text || "{}"));
+    const clean = (a, n) => (Array.isArray(a) ? a.map((x) => String(x).trim()).filter(Boolean).slice(0, n) : []);
+    const scorecard = (Array.isArray(out.scorecard) ? out.scorecard : []).slice(0, 6)
+      .map((r) => ({ must_have: String(r.must_have || "").trim(), status: ["proven", "claimed", "missing"].includes(r.status) ? r.status : "missing", note: String(r.note || "").trim() }))
+      .filter((r) => r.must_have);
+    if (!scorecard.length && !out.why) return { error: FALLBACK.error };
+    return { keep: ["yes", "maybe", "no"].includes(out.keep_reading) ? out.keep_reading : "maybe", why: String(out.why || "").trim(), scorecard,
+      skip: clean(out.skip_phrases, 3), unsupported: clean(out.unsupported, 4), fixes: clean(out.fixes, 3), questions: clean(out.questions, 2) };
+  } catch (err) {
+    const msg = String((err && (err.status || err.message)) || "");
+    if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
+    if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
+    console.error("Gemini recruiter check failed:", msg.slice(0, 200));
+    return { error: FALLBACK.error };
+  }
+}
+
 // "Prove a skill" feedback (lib/assessments.js): private coaching on one timed work sample. Only the candidate
 // sees it; the public proof page shows the work itself, never a score. The model checks the answer against the
 // task's rubric and its data, and must flag facts that contradict the task data instead of inventing new ones.

@@ -6,7 +6,7 @@ import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
 export const FREE_CREDITS = 20;   // every account, every month
 export const PACK_CREDITS = 100;  // $5 one time; no monthly reset, they last until used up
-export const PRO_CREDITS = 400;   // Pro, $9 a month, every month
+export const PRO_CREDITS = 1000;  // Pro, $30 a month (5 Dec 2026; was $9 for 400), every month
 export const FREE_ANSWERS = FREE_CREDITS; // old name, still used in a few messages
 export { CREDIT_COST, skillCost } from "./credit-costs";
 export const month = () => new Date().toISOString().slice(0, 7); // e.g. "2026-11" (UTC)
@@ -49,6 +49,9 @@ export async function billingStatus(userId) {
     packLeft: row?.pack_credits || 0
   };
 }
+
+// Pro-only features (recruiter check, proof link views): Pro, or a school program. Before billing is set up, everyone.
+export const hasPro = (s) => !s?.ready || !!(s.pro || s.unlimited);
 
 // Credits left right now, from all sources (free this month + Pro this month + bought).
 export const creditsLeft = (s) => (s.freeLeft || 0) + (s.proLeft || 0) + (s.packLeft || 0);

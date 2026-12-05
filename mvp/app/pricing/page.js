@@ -70,7 +70,7 @@ export default async function Pricing({ searchParams }) {
         <div className="card price featured">
           <span className="badge badge-full">{t("pricing.mostAi")}</span>
           <h2>{t("pricing.proName")}</h2>
-          <p className="price-tag">$9 <small>{t("pricing.perMonth")}</small></p>
+          <p className="price-tag">$30 <small>{t("pricing.perMonth")}</small></p>
           <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
         </div>
@@ -87,6 +87,7 @@ export default async function Pricing({ searchParams }) {
               ["skillEntry", CREDIT_COST.skill_feedback.entry], ["skillExperienced", CREDIT_COST.skill_feedback.experienced], ["skillExecutive", CREDIT_COST.skill_feedback.executive]].map(([k, n]) => (
               <tr key={k}><td>{t(`pricing.cost.${k}`)}</td><td className="num">{t("billing.cost", { n })}</td></tr>
             ))}
+            <tr><td>{t("pricing.cost.recruiter")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.recruiter_check })} · {t("recruiter.pro")}</td></tr>
             <tr><td>{t("pricing.cost.free")}</td><td className="num"><strong>{t("pricing.cost.freeLabel")}</strong></td></tr>
           </tbody>
         </table>
