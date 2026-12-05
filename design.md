@@ -51,7 +51,7 @@
 **Logo gold gradient** (logo only): `#e9c77b` → `#c9974a` → `#9c6f2f`, top to bottom.
 
 **Rules:**
-- **At most one gold element per screen,** besides the logo.
+- **At most one gold element per screen,** besides the logo. On the Passport that element is the **stamps** (5 Dec 2026): a gold-ink double ring (`#a8741f`, text `#7d5512`, fill `#fbf3e2`) for each finished step, so the headline there has no gold word.
 - **Green means proven.** If something isn't confirmed, it isn't green.
 - **Red and amber only for problems.** Never use them for decoration.
 - **Keep body text contrast at WCAG AA** (4.5:1). `#5b6472` on `#f6f7f9` passes; don't go lighter.

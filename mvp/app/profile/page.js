@@ -19,7 +19,7 @@ import Goldie from "../goldie";
 import SaveAccount from "./save-account";
 import JobSearch, { SearchFor, PendingNote } from "./job-search";
 import CopyButton from "./copy-button";
-import { billingStatus, FREE_ANSWERS } from "@/lib/billing";
+import { billingStatus, FREE_ANSWERS, creditsLeft } from "@/lib/billing";
 import { joinProgram, leaveProgram } from "../billing/actions";
 import { getT, getCountry } from "@/lib/i18n-server";
 import { countryName, REGIONS } from "@/lib/countries";
@@ -74,17 +74,31 @@ const AiBar = ({ s, t }) => (
 
 // Tab heading: a short title and one line saying what this tab is for.
 // Each step opens with a "your next move" card: the step's title and one line on what to do here.
-const Head = ({ title, id, lead, step, t, todo }) => (
-  <div className="tab-head next-move" id={id}>
-    <span className="next-move-num" aria-hidden="true">{step}</span>
+// A finished step says so in one line ("Stamped · 3 pieces of proof") instead of the to-do.
+const Head = ({ title, id, lead, step, t, todo, doneLine }) => (
+  <div className={doneLine ? "tab-head next-move is-done" : "tab-head next-move"} id={id}>
+    <span className="next-move-num" aria-hidden="true">{doneLine ? "✓" : step}</span>
     <div>
-      <p className="eyebrow">{t("tabs.nextMove")}</p>
+      <p className="eyebrow">{doneLine ? t("tabs.stamped") : t("tabs.nextMove")}</p>
       <h2>{title}</h2>
-      {lead && <p className="muted">{lead}</p>}
-      {todo && <p className="step-todo"><small>{t("tabs.todo", { what: todo })}</small></p>}
+      {doneLine ? <p className="step-done">{doneLine}</p> : lead && <p className="muted">{lead}</p>}
+      {!doneLine && todo && <p className="step-todo"><small>{t("tabs.todo", { what: todo })}</small></p>}
     </div>
   </div>
 );
+
+// Extras that aren't the step's main job, folded away so each step has one clear action.
+const More = ({ t, children }) => (
+  <details className="more">
+    <summary>{t("tabs.more")}</summary>
+    <div className="more-body">{children}</div>
+  </details>
+);
+
+// A finished step's main form, folded to one line ("Edit your profile"); open while the step isn't done.
+const FoldWhen = ({ done, label, children }) => done ? (
+  <details className="fold"><summary>{label}</summary>{children}</details>
+) : children;
 
 // Previous / next tab buttons at the bottom of each tab.
 const Pager = ({ tab, t }) => {
@@ -160,31 +174,57 @@ export default async function ProfilePage({ searchParams }) {
     jobs: doneTabs.jobs ? "" : plan ? t("tabs.needApply") : t("tabs.needTarget")
   };
   const doneCount = DONEABLE.filter((k) => doneTabs[k]).length;
+  const doneLine = {
+    profile: doneTabs.profile ? [p.full_name || dict.roles?.[p.role] || p.role, t("tabs.doneSkills", { n: eff.skills.length + eff.interests.length })].filter(Boolean).join(" · ") : "",
+    prove: doneTabs.prove ? t("tabs.doneProve", { n: items.length + (skillRes.data || []).filter((a) => a.submitted_at).length }) : "",
+    path: doneTabs.path ? `${t("profile.target")}: ${pathName(dict, plan.role_idx)} · ${t("profile.planDone", { done, total: plan.steps.length })}` : "",
+    share: doneTabs.share ? t("tabs.doneShare") : "",
+    jobs: doneTabs.jobs ? t("tabs.doneJobs") : ""
+  };
+  const credits = billing.ready && !billing.program ? creditsLeft(billing) : null;
   const initials = String(p.full_name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
   return (
     <>
-      {/* Passport header: who this is, their target role, how many steps are done, then the 5 steps as a progress bar.
-          All 5 steps can be finished; Jobs is done once they say "I applied" to a job (or tick the plan's apply step). */}
+      {/* Passport card (5 Dec 2026): who this is, their target and level, and a gold stamp for each finished step.
+          The step bar under it stays at the top of the screen while scrolling. */}
       <div className="page-head passport-head">
         <div className="pp-id">
           <span className="pp-avatar" aria-hidden="true">{initials || "?"}</span>
           <div className="pp-who">
-            <h1>{p.full_name ? <>{p.full_name} · <span className="gold-text">{t("profile.passportWord")}</span></> : <>{t("profile.build")} <span className="gold-text">{t("profile.passportWord")}</span></>}</h1>
-            {plan && <p className="pp-role">{t("profile.target")}: <strong>{pathName(dict, plan.role_idx)}</strong></p>}
+            {p.full_name && <p className="pp-eyebrow">{t("profile.passportWord")}</p>}
+            <h1>{p.full_name || <>{t("profile.build")} {t("profile.passportWord")}</>}</h1>
+            {(plan || p.career_level) && (
+              <p className="pp-role">
+                {plan && <>{t("profile.target")}: <strong>{pathName(dict, plan.role_idx)}</strong></>}
+                {plan && p.career_level && " · "}
+                {p.career_level && t(`level.${p.career_level}`)}
+              </p>
+            )}
           </div>
-          <span className={doneCount === DONEABLE.length ? "pp-count all" : "pp-count"}>{t("tabs.progress", { n: doneCount, total: DONEABLE.length })}</span>
+          <div className="pp-side">
+            <span className={doneCount === DONEABLE.length ? "pp-count all" : "pp-count"}>{t("tabs.progress", { n: doneCount, total: DONEABLE.length })}</span>
+            {credits !== null && <a className="pp-credits" href="/pricing">{t("tabs.credits", { n: credits })}</a>}
+          </div>
         </div>
-        <div className="pp-bar" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / DONEABLE.length) * 100)}%` }} /></div>
-        <nav className="stepper" aria-label={t("tabs.label")}>
+        <ul className="stamps" aria-label={t("tabs.stampsLabel")}>
           {TABS.map((k, i) => (
-            <a key={k} href={href(k)} data-tab-link={k} className={[k === tab ? "tab on" : "tab", doneTabs[k] ? "done" : ""].join(" ").trim()} aria-current={k === tab ? "page" : undefined}>
-              <span className="tab-num" aria-label={doneTabs[k] ? "✓" : undefined}>{doneTabs[k] ? "✓" : i + 1}</span>
-              <span className="tab-label">{t(`tabs.${k}`)}</span>
-            </a>
+            <li key={k} className={doneTabs[k] ? "stamp done" : "stamp"} style={{ "--tilt": `${[-8, 5, -4, 7, -6][i]}deg` }}>
+              <span className="stamp-mark" aria-hidden="true">{doneTabs[k] ? "✓" : i + 1}</span>
+              <span className="stamp-name">{t(`tabs.${k}`)}</span>
+              {doneTabs[k] && <span className="visually-hidden"> · {t("tabs.stamped")}</span>}
+            </li>
           ))}
-        </nav>
+        </ul>
       </div>
+      <nav className="stepper sticky-steps" aria-label={t("tabs.label")}>
+        {TABS.map((k, i) => (
+          <a key={k} href={href(k)} data-tab-link={k} className={[k === tab ? "tab on" : "tab", doneTabs[k] ? "done" : ""].join(" ").trim()} aria-current={k === tab ? "page" : undefined}>
+            <span className="tab-num" aria-label={doneTabs[k] ? "✓" : undefined}>{doneTabs[k] ? "✓" : i + 1}</span>
+            <span className="tab-label">{t(`tabs.${k}`)}</span>
+          </a>
+        ))}
+      </nav>
       {saveStage && <SaveAccount stage={saveStage} pendingEmail={user.new_email} />}
       {profileError && <p className="error">{t("profile.dbMissing")}</p>}
       {saved === "target" ? (
@@ -199,7 +239,9 @@ export default async function ProfilePage({ searchParams }) {
       {billing.ready && ok && <AiBar s={billing} t={t} />}
 
       <div className="tab-panel" data-tab-panel="profile" hidden={tab !== "profile"}>
-          <Head id="passport" title={t("profile.step1")} lead={t("tabs.lead.profile")} step={1} t={t} todo={todo.profile} />
+          <Head id="passport" title={t("profile.step1")} lead={t("tabs.lead.profile")} step={1} t={t} todo={todo.profile} doneLine={doneLine.profile} />
+          {/* Once the step is done, the long form folds into one line; open it to edit. */}
+          <FoldWhen done={doneTabs.profile} label={t("tabs.editProfile")}>
           <form action={saveProfile} className="card" key={p.updated_at || "new"}>
             <input type="hidden" name="tab" value="profile" />
             {!profile && <PendingNote />}
@@ -265,6 +307,7 @@ export default async function ProfilePage({ searchParams }) {
             )}
             <button type="submit">{profile ? t("tabs.saveNext") : t("profile.savePassport")}</button>
           </form>
+          </FoldWhen>
           {/* Achievements live on this tab (moved from Portfolio, 3 Dec 2026), in their own form so Goldie's
               proof builder can save a line without reloading the main form and losing unsaved edits. */}
           {profile && (
@@ -277,6 +320,7 @@ export default async function ProfilePage({ searchParams }) {
                 <textarea id="achievements" name="achievements" rows={5} placeholder={t("profile.achievementsPh")} defaultValue={p.achievements} />
                 <button type="submit">{t("tabs.saveAchievements")}</button>
               </form>
+              <More t={t}>
               {eff.auto.size > 0 && (
                 <div className="card found">
                   <h3>{t("profile.found")}</h3>
@@ -286,13 +330,14 @@ export default async function ProfilePage({ searchParams }) {
                 </div>
               )}
               <ResumeBullets />
+              </More>
             </>
           )}
           <Pager tab="profile" t={t} />
         </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
-          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} todo={todo.path} />
+          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} todo={todo.path} doneLine={doneLine.path} />
           <div className="card">
             {!profile && <p>{t("profile.saveFirstMatches")}</p>}
             {profile && !matches.length && <p>{t("profile.tickSome")}</p>}
@@ -302,7 +347,8 @@ export default async function ProfilePage({ searchParams }) {
                 <PlanBlock plan={plan} done={done} t={t} dict={dict} />
               </div>
             )}
-            {[...matches].sort((x, y) => (y.idx === plan?.role_idx) - (x.idx === plan?.role_idx)).map((m) => {
+            {(() => {
+              const card = (m) => {
               const isTarget = plan?.role_idx === m.idx;
               return (
                 <div key={m.idx} className={isTarget ? "match target" : "match"}>
@@ -327,14 +373,19 @@ export default async function ProfilePage({ searchParams }) {
                   </div>
                 </div>
               );
-            })}
+              };
+              // With a target set, it leads and the other matches fold under "More".
+              const target = matches.find((m) => m.idx === plan?.role_idx);
+              const others = matches.filter((m) => m !== target);
+              return plan ? <>{target && card(target)}{others.length > 0 && <More t={t}>{others.map(card)}</More>}</> : matches.map(card);
+            })()}
           </div>
           <Pager tab="path" t={t} />
         </div>
 
       {/* Prove: evidence (portfolio) and skill tasks, one step with a switch between the two (3 Dec 2026). */}
       <div className="tab-panel" data-tab-panel="prove" hidden={tab !== "prove"}>
-        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} todo={todo.prove} />
+        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} todo={todo.prove} doneLine={doneLine.prove} />
         {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
           <>
             <ProveSwitch initial={proveSec} />
@@ -374,7 +425,7 @@ export default async function ProfilePage({ searchParams }) {
       </div>
 
       <div className="tab-panel" data-tab-panel="share" hidden={tab !== "share"}>
-          <Head id="share" title={t("tabs.shareTitle")} lead={t("tabs.lead.share")} step={4} t={t} todo={todo.share} />
+          <Head id="share" title={t("tabs.shareTitle")} lead={t("tabs.lead.share")} step={4} t={t} todo={todo.share} doneLine={doneLine.share} />
           <div className="card">
             {!profile ? (
               <p>{t("profile.proofFirst")}</p>
@@ -397,6 +448,7 @@ export default async function ProfilePage({ searchParams }) {
               </>
             )}
           </div>
+          <More t={t}>
           {profile && <TrustCard emailOk={emailOk} school={schoolDomain} linkedin={hasLinkedin} />}
           {user && !user.is_anonymous && (
             <div className="card story-invite">
@@ -415,12 +467,12 @@ export default async function ProfilePage({ searchParams }) {
               <p><small>{invite.count ? t("invite.count", { n: invite.count }) : t("invite.none")} {t("invite.cap")}</small></p>
             </div>
           )}
+          </More>
           <Pager tab="share" t={t} />
         </div>
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
-        <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} todo={todo.jobs} />
-        {billing.ready && !ok && <AiBar s={billing} t={t} />}
+        <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">
           {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}
@@ -433,6 +485,7 @@ export default async function ProfilePage({ searchParams }) {
             ]} />
           ) : <p>{t("profile.jobsFirst")}</p>}
         </div>
+        {billing.ready && !ok && <More t={t}><AiBar s={billing} t={t} /></More>}
         <Pager tab="jobs" t={t} />
       </div>
 
