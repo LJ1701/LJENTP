@@ -786,3 +786,8 @@ h1 { font-weight: 800; letter-spacing: -0.02em; }
 .counts-for h4 { margin: 0 0 6px; font-size: 14px; }
 .counts-for ul { margin: 0; padding-left: 18px; }
 .counts-for li { font-size: 13px; color: var(--muted); }
+/* AI credits: the cost shown on AI buttons, and the "What uses credits" table on /pricing. */
+.credit-cost { opacity: 0.8; font-weight: 500; margin-left: 4px; }
+.credit-table table { width: 100%; border-collapse: collapse; }
+.credit-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-soft); }
+.credit-table td.num { text-align: right; white-space: nowrap; }

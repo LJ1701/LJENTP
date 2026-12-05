@@ -6,6 +6,7 @@ import ShareButtons from "../share-buttons";
 import { PENDING_KEY, agoText } from "../home-search";
 import { useT, CountryPicker } from "../i18n-provider";
 import { labelIn } from "@/lib/careers";
+import { CREDIT_COST } from "@/lib/credit-costs";
 
 // Tailored resume bullets and cover letter for one job (job: a search posting; pasted: a pasted posting's text).
 // Written by AI only from the user's own achievements; the user edits and copies them. One AI answer each time.
@@ -24,9 +25,9 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
   if (!res && !busy && !startOpen) return null;
   return (
     <div className="tailor">
-      {!res && <button type="button" onClick={run} disabled={busy}>{busy ? t("tailor.working") : t("tailor.button")}</button>}
+      {!res && <button type="button" onClick={run} disabled={busy}>{busy ? t("tailor.working") : <>{t("tailor.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.tailor_application })}</small></>}</button>}
       {busy && <p className="muted"><small>{t("tailor.wait")}</small></p>}
-      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade ? null : <> <button type="button" className="ghost mini" onClick={run} disabled={busy}>{t("tailor.retry")}</button></>}</p>}
+      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade ? <> <a href="/pricing">{t("billing.seePlans")}</a></> : <> <button type="button" className="ghost mini" onClick={run} disabled={busy}>{t("tailor.retry")}</button></>}</p>}
       {res && !res.error && (
         <>
           {res.matched.length > 0 && <p><small><strong>{t("tailor.matched")}</strong> {res.matched.join(" · ")}</small></p>}

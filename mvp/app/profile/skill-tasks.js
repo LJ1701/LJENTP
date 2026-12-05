@@ -1,4 +1,5 @@
 "use client";
+import { skillCost } from "@/lib/credit-costs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "../i18n-provider";
@@ -72,7 +73,7 @@ function Runner({ task, open, t, onDone }) {
     return (
       <div className="skill-runner">
         <p className="ok">{t(result.overTime ? "prove.doneOver" : "prove.done", { time: fmt(result.seconds), limit: task.minutes })}</p>
-        {result.feedback ? <Feedback fb={result.feedback} t={t} /> : <p className="muted">{result.feedbackError || t("prove.noFeedback")}</p>}
+        {result.feedback ? <Feedback fb={result.feedback} t={t} /> : <p className="muted">{result.feedbackError || t("prove.noFeedback")}{result.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
         <p className="pf-meta"><small>{t("prove.showHint")}</small></p>
         <button type="button" className="ghost mini" onClick={onDone}>{t("prove.back")}</button>
       </div>
@@ -106,7 +107,7 @@ function Runner({ task, open, t, onDone }) {
             onPaste={(e) => { e.preventDefault(); setPastes((n) => n + 1); setMsg({ text: t("prove.noPaste") }); }}
             onDrop={(e) => e.preventDefault()} spellCheck />
           <p className="pf-meta"><small className={words < task.words[0] || words > task.words[1] ? "warn-text" : ""}>{t("prove.words", { n: words, from: task.words[0], to: task.words[1] })}</small></p>
-          <button type="button" disabled={busy || words < 10} onClick={submit}>{busy ? t("prove.checking") : t("prove.submit")}</button>
+          <button type="button" disabled={busy || words < 10} onClick={submit}>{busy ? t("prove.checking") : <>{t("prove.submit")} <small className="credit-cost">{t("billing.cost", { n: skillCost(task.level) })}</small></>}</button>
         </>
       )}
       {msg && <p className={msg.ok ? "ok" : "error"} role="status">{msg.text}</p>}

@@ -13,9 +13,9 @@ export default function ResumeBullets() {
     <section aria-label={t("bullets.title")}>
       <h3>{t("bullets.title")}</h3>
       <button type="button" disabled={pending} onClick={() => start(async () => setResult(await writeBullets()))}>
-        {pending ? t("bullets.writing") : t("bullets.write")}
+        {pending ? t("bullets.writing") : <>{t("bullets.write")} <small className="credit-cost">{t("billing.cost", { n: 1 })}</small></>}
       </button>
-      {result && result.error && <p className={result.upgrade ? "warn" : "error"}>{result.error}</p>}
+      {result && result.error && <p className={result.upgrade ? "warn" : "error"}>{result.error}{result.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
       {result && result.bullets && (
         <>
           <ul>{result.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>

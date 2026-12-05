@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { billingStatus, FREE_ANSWERS } from "@/lib/billing";
+import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS } from "@/lib/billing";
+import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
 import { fill } from "@/lib/i18n";
@@ -40,9 +41,9 @@ export default async function Pricing({ searchParams }) {
       {status?.ready && (
         <div className="card plan-status">
           <h2>{t("pricing.yourPlan")}</h2>
-          <p>{status.pro ? <><strong>{t("pricing.proLine")}</strong> · {cancelling ? t("pricing.cancelledUntil", { date: day(status.proUntil) }) : t("pricing.renewsOn", { date: day(status.proUntil) })}</>
+          <p>{status.pro ? <><strong>{t("pricing.proLine", { left: status.proLeft, n: PRO_CREDITS })}</strong> · {cancelling ? t("pricing.cancelledUntil", { date: day(status.proUntil) }) : t("pricing.renewsOn", { date: day(status.proUntil) })}</>
             : status.program ? <strong>{t("pricing.programLine", { name: status.program.name, date: day(status.program.until) })}</strong>
-            : <><strong>{t("pricing.freeLine", { left: status.freeLeft, n: FREE_ANSWERS })}</strong>{status.packLeft > 0 && <> · {t("pricing.packLine", { n: status.packLeft })}</>}</>}</p>
+            : <><strong>{t("pricing.freeLine", { left: status.freeLeft, n: FREE_CREDITS })}</strong>{status.packLeft > 0 && <> · {t("pricing.packLine", { n: status.packLeft })}</>}</>}</p>
           {status.pro && (
             <form action={setProRenewal}>
               <input type="hidden" name="renew" value={cancelling ? "1" : "0"} />
@@ -56,11 +57,42 @@ export default async function Pricing({ searchParams }) {
         <div className="card price">
           <h2>{t("pricing.freeName")}</h2>
           <p className="price-tag">$0</p>
-          <ul>{P.freeItems.map((x) => <li key={x}>{fill(x, { n: FREE_ANSWERS })}</li>)}</ul>
+          <ul>{P.freeItems.map((x) => <li key={x}>{fill(x, { n: FREE_CREDITS })}</li>)}</ul>
           <a className="cta small" href={user ? "/profile" : "/"}>{user ? t("pricing.openPassport") : t("pricing.startFree")}</a>
         </div>
-        {/* Candidates never pay (17 Nov 2026 decision: employers pay). The $5 pack and $9 Pro code stays in
-            billing/actions.js for anyone already subscribed, but isn't offered any more. */}
+        {/* AI credits (5 Dec 2026): proof stays free; extra AI is paid for, priced in line with what it costs us. */}
+        <div className="card price">
+          <h2>{t("pricing.packName")}</h2>
+          <p className="price-tag">$5 <small>{t("pricing.oneTime")}</small></p>
+          <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS })}</li>)}</ul>
+          <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPack", { n: PACK_CREDITS })}</button></form>
+        </div>
+        <div className="card price featured">
+          <span className="badge badge-full">{t("pricing.mostAi")}</span>
+          <h2>{t("pricing.proName")}</h2>
+          <p className="price-tag">$9 <small>{t("pricing.perMonth")}</small></p>
+          <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
+          <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
+        </div>
+      </div>
+      {!user && <p className="muted center"><small>{t("pricing.startFreeNote")}</small></p>}
+      {guest && <p className="muted center"><small>{t("pricing.guestNote")} <a href="/profile">{t("pricing.guestLink")}</a></small></p>}
+
+      {/* What each AI action costs in credits (lib/credit-costs.js). Everything else is free. */}
+      <div className="card credit-table">
+        <h2>{t("pricing.costTitle")}</h2>
+        <table>
+          <tbody>
+            {[["coach", CREDIT_COST.coach], ["resumeRead", CREDIT_COST.resume_read], ["bullets", CREDIT_COST.resume_bullets], ["tailor", CREDIT_COST.tailor_application],
+              ["skillEntry", CREDIT_COST.skill_feedback.entry], ["skillExperienced", CREDIT_COST.skill_feedback.experienced], ["skillExecutive", CREDIT_COST.skill_feedback.executive]].map(([k, n]) => (
+              <tr key={k}><td>{t(`pricing.cost.${k}`)}</td><td className="num">{t("billing.cost", { n })}</td></tr>
+            ))}
+            <tr><td>{t("pricing.cost.free")}</td><td className="num"><strong>{t("pricing.cost.freeLabel")}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="price-grid">
         <div className="card price featured">
           <span className="badge badge-full">{t("pricing.employerBadge")}</span>
           <h2>{t("pricing.employerName")}</h2>

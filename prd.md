@@ -133,12 +133,16 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 
 **Free for everyone, always:** the proof page, portfolio, one-click confirmations, Stories and job search. Keeping these free brings in the people that both paying sides want.
 
-**Users pay first, for people and help, not for the basics:**
+**Users pay for the AI they use (since 5 Dec 2026), and for people:**
+- **AI credits, priced by what each AI action costs us.** User income and AI cost now grow together: a user who uses more AI pays more, and one who uses none costs nothing.
+  - **Costs:** a Goldie answer, a resume read or resume bullets = 1 credit; a tailored application = 3; skill feedback = 2 (Entry), 3 (Experienced) or 5 (Executive). Job search, fit checks, matching, plans and Goldie's instant answers are free.
+  - **Free:** 20 credits a month for every account. **Credit pack:** $5 for 100 credits that never expire. **Pro:** $9 a month for 400 credits a month. School programs stay unlimited.
+  - **What a credit costs us:** about $0.002 today on the main Gemini model (estimate from `mvp/lib/ai-prices.js`; eval runs on the lighter model measured about $0.0007 an answer). Google's price doubles on 1 Jan 2027, so about $0.004.
+  - **What a credit sells for:** 5¢ in a pack, about 2.3¢ on Pro (if every Pro credit is used). Even after the price rise that is 6–12× what it costs us, so free users' 20 credits are paid for out of the margin.
 - **Paid feedback:** a user books a review of their proof from someone who got in.
   - **At least $60, for at least 30 minutes.** Longer sessions cost more, and the person giving feedback sets the price above the minimum.
   - **The Assist keeps 20%** (an assumption, to check with 1–2 coaches).
   - Demand is being tested with the "Ask for feedback" waitlist on each story.
-- **Pro subscription:** priority feedback booking and job alerts, $9–15 a month. The app had a $9/month Pro, switched off on 17 Nov (the code is still there).
 
 **Employers pay full price, with no cheap or free plan:**
 - $2,500–6,000 a year to search candidates by role and country, post jobs and contact candidates (a hypothesis from the price tiers in research).
@@ -147,17 +151,18 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Not sold, ever:** paying to show up first when employers search. Ranking stays about the proof.
 
 **Markets: Texas first, then national, then global.**
-- **Texas, year 3:** $97K / $464K / $2.0M a year (conservative / base / optimistic). Users bring in 54–58% of that.
-- **United States, year 5:** $1.1M / $5.0M / $21.8M, the Texas model scaled by population.
+- **Texas, year 3:** $113K / $483K / $2.18M a year (conservative / base / optimistic). Users bring in 56–61% of that.
+- **AI cost, year 3 (after Google's price rise):** $7K / $29K / $113K. Margin on AI credits: 88% / 85% / 87%. Revenue left after AI cost: $106K / $454K / $2.06M (before staff and hosting).
+- **United States, year 5:** $1.2M / $5.3M / $23.7M, the Texas model scaled by population.
 - **Global:** next. Job search already covers 19 countries.
-- **Every input is an assumption.** Users only lead if The Assist reaches about 3.4% or more of Texas sports job seekers by year 3.
+- **Every input is an assumption.** Users only lead if The Assist reaches about 3.1% or more of Texas sports job seekers by year 3.
 
 **Evidence, both ways (honest):**
 - **For users paying:** person-3 pays a talent coach for detailed feedback on his work, and says peers pay "like, 30 bucks a month" for a sportscaster job-lead list (second-hand, price unverified). What people pay for is **people and access**.
 - **Against:** neither interviewee paid anything *while job hunting*. person-1: "Time, for sure. Money, no." person-3 paid only once he was working in the industry.
 - **So:** the user side sells feedback from people who've done it, not software. The waitlist count, 1–2 coach interviews and the first paid sessions decide the prices.
 
-**History:** before 17 Nov the app charged extra AI answers ($5 for 25), Pro ($9 a month) and a school program (from $1,500 a year).
+**History:** before 17 Nov the app charged extra AI answers ($5 for 25), Pro ($9 a month, unlimited) and a school program (from $1,500 a year). Paid AI was switched off on 17 Nov and back on 5 Dec as credits (Pro is now 400 credits a month, not unlimited, so its AI cost has a ceiling).
 
 ## 8. Features and status
 
@@ -175,6 +180,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 | 6d | **Resume reading tested with 3 fictional resumes (4 Dec 2026):** `mvp/evals/files/test-resumes/`: Entry (Word file, links hidden behind words), Experienced (text file) and Executive (PDF with a clickable link). All three now give the right level, fill the name, find both work links, and add only real achievements. Fixes from the test: "team captain senior year" no longer counts as a "Senior" job title; contact details (email, phone, web address), "Portfolio: …" labels, degree lines and job-title headings in capitals are never added as achievements (achievements are public); the Name box is filled from the resume's first line; links without a readable page title get a plain name ("YouTube video", "GitHub"), and robot-check pages ("Client Challenge") are ignored. The app now writes "resume" instead of "résumé" (French keeps "résumé", which means "summary" there). | Live |
 | 6e | **Every step can be ticked (4 Dec 2026):** the Passport counts all 5 steps ("N of 5 done"). Jobs gets its tick when the user says "I applied" (a button that appears after they open a job's Apply link) or ticks the plan's "Apply to one opening" step; opening a link alone never ticks anything. A guest's Share step says to save the Passport with an email first (a public link needs a confirmed email). The resume reader finds the name in the top 3 lines even when it shares a line with contact details ("LUIS JUAREZ · Dallas · email"), skips headlines like "Sports Marketing Professional", and says so when it can't find one. | Live |
 | 6b | **Plan ticks itself from proof (3 Dec 2026):** no repeating work. A "get skill X" step is done when X is already in the user's skills or achievements; the path's "next" step is done when they already have proof for that path (an achievement line, a submitted skill task in that path, or a portfolio item). Done steps show what proved them ("Done by your proof: …") and count in "N of 2 done" on the Passport and the public page. "Apply to one opening" stays a manual tick. Nothing new is stored; it's worked out each time the page opens (`mvp/lib/plan-proof.js`). | Built (PR pending) |
+| 6f | **AI credits (5 Dec 2026):** each AI action costs credits in line with its AI cost (Goldie answer, resume read, resume bullets 1; tailored application 3; skill feedback 2 / 3 / 5 by level). 20 free a month; $5 for 100; Pro $9 a month for 400. Buttons show their cost ("3 cr"), the Passport shows credits left, and running out shows "Get more credits" (/pricing, which has a "What uses credits" table). Spending is all-or-nothing in the database (`mvp/supabase/020_credits.sql`). | Built (PR pending; SQL to run) |
 | 7 | **Job search:** live postings in 19 countries plus 29 employer feeds, with a **fit check** showing which asked-for skills you have proof for | Live |
 | 8 | **Goldie**, a guide that answers common requests instantly and uses AI (Google Gemini) for real questions | Live |
 | 9 | **10 languages** | Live |
