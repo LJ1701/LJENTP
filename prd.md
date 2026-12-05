@@ -67,23 +67,35 @@
 
 ## 4. Competition
 
-The competitor depends on the problem. For "employers can't see what a candidate can do", the closest is:
+*Redone 5 Dec 2026 from public pages, plus the founder's own signed-in TeamWork Online candidate account (checked 5 Dec 2026). Claims marked ⚠️ are the company's own.*
 
-| | **TeamWork Online** (main competitor) | **The Assist** |
+**The honest summary:** TeamWork Online already has references ("Recommendations") and already charges job seekers. What nobody in sports has is the **work itself** (files, links, timed work samples) next to **confirmations from a checked work email about that specific work**, on one public link. But each half exists somewhere, and one tiny general startup (Workproof) already does nearly the same thing outside sports.
+
+### Sports and esports hiring
+
+| | What it is | References? | Work samples? | Who pays | Size |
+|---|---|---|---|---|---|
+| **TeamWork Online** (main competitor) | The biggest sports and live-events job board and applicant tracking system; career fairs; an AI sourcing agent for employers | **Yes: "Recommendations".** A candidate copies a request link and sends it to former managers and peers; the recommendation shows the person's name, title and employer and a date, the candidate chooses which to display, and they appear on past and future applications. Nothing on the page says the recommender's identity or work email is checked, and a recommendation is about the person in general, not a specific piece of work | **No.** Profile sections are a PDF resume (with autofill), contact information, experience (text: "Description and Accomplishments"), education, clubs and certifications, recommendations. No place for files, links or work samples | Employers (licences, recruiter tools, events) **and candidates: "MVP Access" at $5 a month plus a $59.99 activation fee** (highlighted profile, how many applied to each job, "hidden gem" jobs, a profile analyzer that says which jobs fit, career sessions) | 8.5M+ candidates, 1,500+ organizations, 20K+ hires a year, 85% of NBA/NFL/MLB/MLS/NHL teams, "over 6,000 hired MVP Access users" ⚠️ |
+| **WorkInSports** | Sports job board with resume matching and coaching | Not documented publicly | Not documented | Not public | Not public |
+| **Prospect HQ** | Hiring network for current and former student-athletes; launched Jan 2026 | No | No; sells "soft skills" of athletes | Employers; free for athletes and schools | 500–700+ colleges ⚠️ |
+| **Free Agent** | Private career network for verified college, pro and Olympic athletes | Verifies the athlete's status, not their work | No | Employers and brands | $1.7M angel funding ⚠️ ([MarketScale](https://www.marketscale.com/industries/sports-entertainment/free-agent-launches-private-career-network-for-elite-athletes-with-17m-in-athlete-led-angel-funding)) |
+| **Hitmarker** | Biggest gaming and esports job board; new "Hitmarker Profiles" (2026) and Hitmarker Pro for studios | Not mentioned | Profile of "experience and skills"; no verification mentioned | Employers | 6.4k+ live jobs ⚠️ ([hitmarker.net](https://hitmarker.net/)) |
+| **LinkedIn** | Profiles, recommendations, jobs | Recommendations: written by any connection, not tied to a specific piece of work, no work-email check | Featured links, not checked | Employers and Premium users | Everyone |
+
+### General "verified career" tools (outside sports, closest to our idea)
+
+| | What it does | How close |
 |---|---|---|
-| What it is | The biggest sports and live-events job board: listings, applications, a candidate profile, career fairs | A proof page per candidate: portfolio files, links and references who confirm with one click |
-| Who pays | Employers (job posts, recruiting tools) | Employers (planned, section 7) |
-| What an employer sees | A résumé and an application | Proof: files, links, confirmed references with their comments |
-| Size | Claims millions of candidates and thousands of employers ([about](https://teamworkonline.com/pages/about-us), [employers](https://www.teamworkonline.com/pages/for-the-employers)) ⚠️ company's own claims | 0 employers so far |
+| **Workproof** (launched 2026) | One link with references "from clients at confirmed work addresses" and proof of sites a person worked on (DNS / meta tag checks), each dated. Free. Says it doesn't prove the person built the work. ([Product Hunt](https://www.producthunt.com/products/workproof)) | **Closest to ours.** Same mechanism (work-address confirmations + link checks). Tiny today (a handful of followers). Not sports, no jobs, no employers. |
+| **Xref.me** (June 2026) | Free "verified career profile": collect employment, academic, volunteer and character references; AI summaries; employers pay $26.99 to unlock a profile for 30 days. ([Xref](https://www.xref.com/blog/introducing-xref-me-verified-career-profile)) | References, but about the **person** in general, not a specific piece of work; no portfolio; backed by an established reference-check company. |
+| **Fueler, VERYFY** | Proof-of-work portfolios and skills checks | Work samples, no confirmations. |
 
-**Honest view:** TeamWork Online is far bigger and could add portfolios. Our bet is that **confirmed references** take years of real people confirming real work to build, and that can't be added with a software update.
+### What this means for us (critical)
 
-**Others to know:**
-- **WorkInSports** and **LinkedIn**: listings and résumés.
-- **Prospect HQ**: athlete-only hiring, free for athletes and schools, paid by employers. It's the closest business model, but it's limited to athletes.
-- **Free Agent**: a career network for verified college, pro and Olympic athletes, backed by about $17M in angel funding ([BetaKit](https://betakit.com/free-agent-is-building-a-linkedin-style-career-marketplace-for-athletes/)) ⚠️. Athletes only.
-- **Tropheo**: verifies sports *accomplishments* with QR codes and NFC tags ([App Store](https://apps.apple.com/us/app/tropheo/id6747730894)). Close to our proof idea, but for athletic records, not jobs.
-- **Teamworks**: software colleges use to run their teams. It's not a hiring tool, and is often confused with TeamWork Online.
+- **The idea is not unique on its own.** Workproof and Xref.me show that "confirmed references on one link" is something others are already building. The difference has to be **sports and esports**: confirmers who are future hirers, jobs from sports employers, and timed work samples for sports roles.
+- **TeamWork Online is the real threat, and closer than we said.** It owns the employers, has 8.5M candidates and AI, and **already has recommendations**. Our difference is narrower than "we have references": theirs aren't checked and aren't tied to a piece of work, and there's no place to show work. If TeamWork adds work samples and a work-email check, our gap mostly closes. Our only answer is to have the most confirmed work in sports and esports first.
+- **TeamWork proves job seekers pay.** MVP Access is $5 a month plus a $59.99 activation fee, and they claim over 6,000 hired MVP users ⚠️. That supports our users-pay model, and it's a price anchor: our Pro has no activation fee.
+- **Don't say in the pitch** "TeamWork has no references" (false) or "nobody charges candidates" (false). Say: "TeamWork has recommendations anyone can write. We show the work itself, confirmed by the people who saw it, from a checked work email."
 
 ## 5. The moat we will build: confirmed work
 
@@ -140,7 +152,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Users pay for the AI they use (since 5 Dec 2026), and for people:**
 - **AI credits, priced by what each AI action costs us.** User income and AI cost now grow together: a user who uses more AI pays more, and one who uses none costs nothing.
   - **Costs:** a Goldie answer, a resume read or resume bullets = 1 credit; a tailored application = 3; skill feedback = 2 (Entry), 3 (Experienced) or 5 (Executive). Job search, fit checks, matching, plans and Goldie's instant answers are free.
-  - **Free:** 20 credits a month for every account. **Credit pack:** $5 for 100 credits that never expire. **Pro:** $9 a month for 400 credits a month. School programs stay unlimited.
+  - **Free:** 20 credits a month for every account. **Credit pack:** $5 for 100 credits (no monthly reset; they last until used up). **Pro:** $9 a month for 400 credits a month. School programs stay unlimited.
   - **What a credit costs us:** about $0.002 today on the main Gemini model (estimate from `mvp/lib/ai-prices.js`; eval runs on the lighter model measured about $0.0007 an answer). Google's price doubles on 1 Jan 2027, so about $0.004.
   - **What a credit sells for:** 5¢ in a pack, about 2.3¢ on Pro (if every Pro credit is used). Even after the price rise that is 6–12× what it costs us, so free users' 20 credits are paid for out of the margin.
 - **Paid feedback:** a user books a review of their proof from someone who got in.

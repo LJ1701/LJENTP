@@ -5,7 +5,7 @@ import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
 // in Gemini fees (lib/ai-prices.js; about $0.002 per short answer today, about $0.004 from 1 Jan 2027).
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
 export const FREE_CREDITS = 20;   // every account, every month
-export const PACK_CREDITS = 100;  // $5 one time, never expire
+export const PACK_CREDITS = 100;  // $5 one time; no monthly reset, they last until used up
 export const PRO_CREDITS = 400;   // Pro, $9 a month, every month
 export const FREE_ANSWERS = FREE_CREDITS; // old name, still used in a few messages
 export { CREDIT_COST, skillCost } from "./credit-costs";
