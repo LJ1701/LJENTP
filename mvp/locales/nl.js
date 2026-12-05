@@ -695,5 +695,5 @@ nl.paid.pro = "Klaar: je hebt Pro. 1.000 AI-credits per maand, de recruitercheck
 // Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
 Object.assign(nl.pricing, {"studentNote": "$ 12 per maand met een school-e-mailadres (.edu).", "studentYou": "Studentenprijs: met je school-e-mail kost Pro $ 12 per maand.", "noActivation": "Geen activeringskosten. Altijd opzegbaar."});
 nl.views.totalOne = "Eén keer geopend.";
-nl.paid.pro = "Klaar: je hebt Pro. 1.000 AI-credits per maand, de recruitercheck en wie je link opende, tot je opzegt.";
+nl.paid.pro = "Klaar: je hebt Pro. 600 AI-credits per maand, de recruitercheck en wie je link opende, tot je opzegt.";
 export default nl;

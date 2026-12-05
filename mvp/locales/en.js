@@ -697,5 +697,5 @@ en.paid.pro = "Done: you're on Pro. 1,000 AI credits a month, the recruiter chec
 // Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
 Object.assign(en.pricing, {"studentNote": "$12 a month with a school email (.edu).", "studentYou": "Student price: your school email gets Pro for $12 a month.", "noActivation": "No activation fee. Cancel any time."});
 en.views.totalOne = "Opened once.";
-en.paid.pro = "Done: you're on Pro. 1,000 AI credits a month, the recruiter check and proof link views, until you cancel.";
+en.paid.pro = "Done: you're on Pro. 600 AI credits a month, the recruiter check and proof link views, until you cancel.";
 export default en;

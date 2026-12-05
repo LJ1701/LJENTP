@@ -695,5 +695,5 @@ de.paid.pro = "Fertig: Du hast Pro. 1.000 KI-Credits im Monat, den Recruiter-Che
 // Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
 Object.assign(de.pricing, {"studentNote": "12 $ im Monat mit einer Hochschul-E-Mail (.edu).", "studentYou": "Studentenpreis: Mit deiner Hochschul-E-Mail kostet Pro 12 $ im Monat.", "noActivation": "Keine Aktivierungsgebühr. Jederzeit kündbar."});
 de.views.totalOne = "Einmal geöffnet.";
-de.paid.pro = "Fertig: Du hast Pro. 1.000 KI-Credits im Monat, den Recruiter-Check und die Aufrufe deines Links, bis du kündigst.";
+de.paid.pro = "Fertig: Du hast Pro. 600 KI-Credits im Monat, den Recruiter-Check und die Aufrufe deines Links, bis du kündigst.";
 export default de;

@@ -695,5 +695,5 @@ ja.paid.pro = "完了：Proになりました。解約するまで、毎月1,000
 // Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
 Object.assign(ja.pricing, {"studentNote": "学校のメールアドレス（.edu）なら月額12ドル。", "studentYou": "学生価格：学校のメールアドレスでProが月額12ドルになります。", "noActivation": "初期費用なし。いつでも解約できます。"});
 ja.views.totalOne = "1回開かれました。";
-ja.paid.pro = "完了：Proになりました。解約するまで、毎月1,000 AIクレジット、採用担当チェック、リンクの閲覧記録が使えます。";
+ja.paid.pro = "完了：Proになりました。解約するまで、毎月600 AIクレジット、採用担当チェック、リンクの閲覧記録が使えます。";
 export default ja;

@@ -695,5 +695,5 @@ hi.paid.pro = "हो गया: आप Pro पर हैं। हर मही
 // Pro $19, or $12 with a school email; no activation fee (5 Dec 2026).
 Object.assign(hi.pricing, {"studentNote": "स्कूल ईमेल (.edu) के साथ $12 प्रति माह।", "studentYou": "छात्र मूल्य: आपके स्कूल ईमेल से Pro $12 प्रति माह है।", "noActivation": "कोई एक्टिवेशन शुल्क नहीं। कभी भी रद्द करें।"});
 hi.views.totalOne = "एक बार खोला गया।";
-hi.paid.pro = "हो गया: आप Pro पर हैं। हर महीने 1,000 AI क्रेडिट, रिक्रूटर जाँच और आपके लिंक की विज़िट, रद्द करने तक।";
+hi.paid.pro = "हो गया: आप Pro पर हैं। हर महीने 600 AI क्रेडिट, रिक्रूटर जाँच और आपके लिंक की विज़िट, रद्द करने तक।";
 export default hi;
