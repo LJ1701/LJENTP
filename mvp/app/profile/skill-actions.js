@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { getT } from "@/lib/i18n-server";
 import { skillFeedback } from "@/lib/gemini";
+import { canUseAi, spendAnswer } from "@/lib/billing";
+import { skillCost } from "@/lib/credit-costs";
 import { ASSESSMENT_BY_ID, MAX_ATTEMPTS, MAX_SUBMITS_PER_DAY, GRACE_SECONDS, MAX_ANSWER_CHARS } from "@/lib/assessments";
 
 // "Prove a skill" (supabase/017_assessments.sql). The server owns the clock: it stores the start time when the
@@ -62,7 +64,11 @@ export async function submitTask(attemptId, answer, pastes) {
   const now = new Date();
   const seconds = Math.max(0, Math.round((now - new Date(row.started_at)) / 1000));
   const overTime = seconds > row.limit_minutes * 60 + GRACE_SECONDS;
-  const feedback = await skillFeedback(task, text, lang);
+  // Feedback uses AI credits (2 Entry, 3 Experienced, 5 Executive). Out of credits: the timed answer is still
+  // saved (it's their proof); only the feedback is skipped, and they're told why.
+  const cost = skillCost(task.level);
+  const feedback = (await canUseAi(user.id, cost)) ? await skillFeedback(task, text, lang) : { error: "noCredits" };
+  if (!feedback.error) await spendAnswer(user.id, cost);
   const { error } = await db.from("assessment_attempts").update({
     submitted_at: now.toISOString(), seconds, over_time: overTime, answer: text,
     pastes: Math.max(0, Math.min(1000, Number(pastes) || 0)),
@@ -70,7 +76,7 @@ export async function submitTask(attemptId, answer, pastes) {
   }).eq("id", row.id).eq("user_id", user.id);
   if (error) return { error: t("prove.error") };
   revalidatePath("/profile");
-  return { ok: true, seconds, overTime, feedback: feedback.error ? null : feedback, feedbackError: feedback.error ? t(`ai.${feedback.error}`) : "" };
+  return { ok: true, seconds, overTime, feedback: feedback.error ? null : feedback, feedbackError: feedback.error === "noCredits" ? t("billing.noCreditsFeedback", { n: cost }) : feedback.error ? t(`ai.${feedback.error}`) : "", upgrade: feedback.error === "noCredits" };
 }
 
 // Shows or hides a finished attempt on the public proof page.

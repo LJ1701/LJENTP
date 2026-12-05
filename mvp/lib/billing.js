@@ -1,12 +1,15 @@
 import { adminClient } from "@/lib/supabase/admin";
 import { getSubscription, periodEnd, stripeEnabled } from "@/lib/stripe";
 
-// The AI allowance. Free accounts get FREE_ANSWERS AI answers a month (Goldie's AI replies, resume bullets,
-// PDF resume reads). Job search, fit checks and Goldie's instant (no-AI) answers stay free and unlimited.
-export const FREE_ANSWERS = 20;
+// AI credits (5 Dec 2026; supabase/020_credits.sql). Each AI action costs credits in line with what it costs us
+// in Gemini fees (lib/ai-prices.js; about $0.002 per short answer today, about $0.004 from 1 Jan 2027).
+// Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
+export const FREE_CREDITS = 20;   // every account, every month
+export const PACK_CREDITS = 100;  // $5 one time, never expire
+export const PRO_CREDITS = 400;   // Pro, $9 a month, every month
+export const FREE_ANSWERS = FREE_CREDITS; // old name, still used in a few messages
+export { CREDIT_COST, skillCost } from "./credit-costs";
 export const month = () => new Date().toISOString().slice(0, 7); // e.g. "2026-11" (UTC)
-
-export const OUT_OF_ANSWERS = `You've used your ${FREE_ANSWERS} free AI answers this month. They reset on the 1st. Your portfolio, proof link, job search and fit checks keep working.`;
 
 // Pro that has passed its end date: ask Stripe whether the subscription renewed, and move the date on if so.
 async function refreshPro(db, row) {
@@ -38,23 +41,29 @@ export async function billingStatus(userId) {
   const used = row && row.month === month() ? row.used : 0;
   return {
     ready: true,
-    unlimited: pro || !!program,
+    unlimited: !!program, // only school programs; Pro has PRO_CREDITS a month
     pro, proUntil: row?.pro_until || null, subscription: row?.stripe_subscription || null,
     program,
-    freeLeft: Math.max(0, FREE_ANSWERS - used),
+    freeLeft: Math.max(0, FREE_CREDITS - used),
+    proLeft: pro ? Math.max(0, PRO_CREDITS - (row && row.month === month() ? row.pro_used || 0 : 0)) : 0,
     packLeft: row?.pack_credits || 0
   };
 }
 
-// Before an AI call: is there an answer left? (Cheap read; the real count happens in spendAnswer.)
-export async function canUseAi(userId) {
+// Credits left right now, from all sources (free this month + Pro this month + bought).
+export const creditsLeft = (s) => (s.freeLeft || 0) + (s.proLeft || 0) + (s.packLeft || 0);
+
+// Before an AI call: are there enough credits? (Cheap read; the real spend happens in spendAnswer.)
+export async function canUseAi(userId, cost = 1) {
   const s = await billingStatus(userId);
-  return !s.ready || s.unlimited || s.freeLeft > 0 || s.packLeft > 0;
+  return !s.ready || s.unlimited || creditsLeft(s) >= cost;
 }
 
-// After a successful AI answer: count it (atomically, in the database).
-export async function spendAnswer(userId) {
+// After a successful AI answer: spend its credits (atomically, in the database). Before 020_credits.sql has
+// run, the old one-answer function is called once per credit instead.
+export async function spendAnswer(userId, cost = 1) {
   const db = adminClient();
   if (!db) return;
-  await db.rpc("spend_ai_answer", { p_user: userId, p_month: month(), p_free: FREE_ANSWERS });
+  const { error } = await db.rpc("spend_ai_credits", { p_user: userId, p_month: month(), p_free: FREE_CREDITS, p_cost: cost, p_pro: PRO_CREDITS });
+  if (error) for (let i = 0; i < cost; i++) await db.rpc("spend_ai_answer", { p_user: userId, p_month: month(), p_free: FREE_CREDITS });
 }

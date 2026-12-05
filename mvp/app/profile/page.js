@@ -50,12 +50,13 @@ const PlanBlock = ({ plan, done, t, dict }) => (
   </div>
 );
 
-// How many AI answers are left, with the ways to get more. Hidden until billing is set up.
+// How many AI credits are left, with the ways to get more. Hidden until billing is set up.
 const AiBar = ({ s, t }) => (
   <div className="card ai-bar">
     <p><strong>{t("billing.aiAnswers")}</strong>{" "}
-      {s.pro ? t("billing.unlimitedPro") : s.program ? t("billing.unlimitedProgram", { name: s.program.name }) : <>{t("billing.freeLeft", { left: s.freeLeft, n: FREE_ANSWERS })}{s.packLeft > 0 && ` · ${t("billing.bought", { n: s.packLeft })}`}</>}
+      {s.program ? t("billing.unlimitedProgram", { name: s.program.name }) : <>{t("billing.freeLeft", { left: s.freeLeft, n: FREE_ANSWERS })}{s.pro && ` · ${t("billing.proLeft", { n: s.proLeft })}`}{s.packLeft > 0 && ` · ${t("billing.bought", { n: s.packLeft })}`}</>}
       <br /><small>{t("billing.alwaysFree")}</small></p>
+    {!s.program && <a className="cta small" href="/pricing">{t("billing.getMore")}</a>}
     {s.program ? (
       <form action={leaveProgram}><button type="submit" className="ghost mini">{t("billing.leaveProgram")}</button></form>
     ) : (

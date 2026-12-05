@@ -12,6 +12,7 @@ import { quickIntent, parseJobs } from "@/lib/intent";
 import { cleanTurns, turnsProblem, buildCoachContext, MAX_TURNS } from "@/lib/coach-context";
 import { resumeFileText } from "@/lib/resume-file";
 import { canUseAi, spendAnswer, FREE_ANSWERS } from "@/lib/billing";
+import { CREDIT_COST } from "@/lib/credit-costs";
 import { getT, getCountry, dictFor } from "@/lib/i18n-server";
 import { adzunaFor, countryName, isCountry } from "@/lib/countries";
 import { cookies } from "next/headers";
@@ -466,7 +467,7 @@ export async function tailorApplicationFor(job, pasted) {
   const { data: profile } = await supabase.from("sports_profiles").select("skills, interests, goal, achievements").eq("user_id", user.id).maybeSingle();
   if (!profile) return { error: t("jobs.passportFirst") };
   if (!String(profile.achievements || "").trim()) return { error: t("ai.empty") };
-  if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: FREE_ANSWERS }), upgrade: true };
+  if (!(await canUseAi(user.id, CREDIT_COST.tailor_application))) return { error: t("billing.notEnough", { n: CREDIT_COST.tailor_application }), upgrade: true };
   const s = (v, n) => String(v || "").trim().slice(0, n);
   const target = pasted
     ? { title: s(pasted, 120).split("\n")[0], company: "", location: "", text: s(pasted, 8000) }
@@ -475,7 +476,7 @@ export async function tailorApplicationFor(job, pasted) {
   const eff = effectiveProfile(profile);
   const res = await tailorApplication({ achievements: profile.achievements, skills: eff.skills.map(label).join(", "), goal: profile.goal, job: target });
   if (res.error) return { error: t(`ai.${res.error}`) };
-  await spendAnswer(user.id);
+  await spendAnswer(user.id, CREDIT_COST.tailor_application);
   return res;
 }
 
