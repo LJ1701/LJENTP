@@ -101,6 +101,28 @@
 
 **Our moat is confirmed work, and we're building it.** The AI, the job feed, the matching rules and the translations can all be copied. Real people confirming real work can't. *(Confirmations built 17 Nov 2026. The deck should give the real count, never imply a finished moat.)*
 
+**What we are: a talent network, not a job board** (professor's framing, 5 Dec 2026). Sports hiring already runs on a talent network: who has seen whose work. Today it's private and informal ("everything is who you know"), so people without connections are invisible. The Assist makes that network visible: every link in it is one person confirming one piece of work they saw.
+
+| | Shows | Checked? | Example |
+|---|---|---|---|
+| Job board | Jobs and résumés | Identity only (TeamWork's Checkr badge) | TeamWork Online, Indeed |
+| Social network | Who you know | No (endorsements are one click) | LinkedIn |
+| **Talent network (us)** | **What you've done, and who saw you do it** | **The confirmer, from a work email, about a specific piece of work** | The Assist |
+
+One line: *"TeamWork checks who you are. LinkedIn shows who you know. The Assist shows what you've done, and who saw you do it."*
+
+**Why the network is the moat:** the app can be copied in weeks; the network (confirmations, confirmers, and who assisted whose hire) can't, because a copycat starts at zero.
+
+**Why now** (each point is something we've checked; the network only works because all of these are true today):
+1. **AI made résumés and cover letters look the same.** Our own test wrote a strong, tailored cover letter in under a minute (5 Dec 2026). When everyone's text reads well, text stops telling employers anything; work and the people who saw it still do.
+2. **Employers already ask for work, and the biggest sports job board has nowhere to put it.** A Frisco RoughRiders posting on TeamWork asked for audio and writing samples, pasted as links into a plain-text cover letter; TeamWork has no file uploads or portfolio field (checked 5 Dec 2026).
+3. **"Verified" is already normal.** TeamWork added a free identity badge (Checkr). The market has accepted checking *who you are*; nobody checks *what you did*. That's the next step, and the open one.
+4. **Confirming is cheap now.** One click from a work email, and our AI help costs about 0.2¢ per credit, so a free tier is affordable.
+
+**Why it can be used in this industry today:** employers don't have to change anything. A candidate pastes one proof link into the cover letter box TeamWork, LinkedIn or a team's careers page already has. The employer opens it like any link. No integration, no new software for the employer. It's live at theassist.vercel.app.
+
+**Honest limit:** a network is only a moat once it's big. Ours is small today (confirmations launched 17 Nov 2026); say the real number when asked.
+
 **The network effect:**
 1. **Users** ask **anyone they've worked with** (a supervisor, coach, teammate, client, teacher or event manager, in or outside sports) to **confirm** a specific piece of work, with one click from a work account.
 2. **Many of those confirmers work in sports and esports, so they're future hirers.** Each confirmation shows them what the platform does, at no cost to us. Confirmers from outside sports still make the record bigger and more believable.
