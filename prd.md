@@ -216,11 +216,11 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Not sold, ever:** paying to show up first when employers search. Ranking stays about the proof.
 
 **Markets: Texas first, then national, then global.**
-- **Texas, year 3:** $113K / $483K / $2.18M a year (conservative / base / optimistic). Users bring in 56–61% of that.
-- **AI cost, year 3 (after Google's price rise):** $7K / $29K / $113K. Margin on AI credits: 88% / 85% / 87%. Revenue left after AI cost: $106K / $454K / $2.06M (before staff and hosting).
-- **United States, year 5:** $1.2M / $5.3M / $23.7M, the Texas model scaled by population.
+- **Texas, year 3 (updated 6 Dec 2026 for Pro at $30 / $10 students, 600 credits, and $5 packs of 15):** $189K / $799K / $3.12M a year (conservative / base / optimistic). Users bring in 73–77% of that. The share of users on Pro (3% / 5% / 8%) was set when Pro was $9; at $30 fewer may pay. At 2.5% on Pro, base is about $552K.
+- **AI cost, year 3 (after Google's price rise):** $8K / $36K / $142K. Margin on AI credits: 94% / 93% / 92%. Revenue left after AI cost: $181K / $763K / $2.98M (before staff and hosting).
+- **United States, year 5:** $2.1M / $8.7M / $34.0M, the Texas model scaled by population.
 - **Global:** next. Job search already covers 19 countries.
-- **Every input is an assumption.** Users only lead if The Assist reaches about 3.1% or more of Texas sports job seekers by year 3.
+- **Every input is an assumption.** Users only lead if The Assist reaches about 1.4% or more of Texas sports job seekers by year 3 (base case).
 
 **Evidence, both ways (honest):**
 - **For users paying:** person-3 pays a talent coach for detailed feedback on his work, and says peers pay "like, 30 bucks a month" for a sportscaster job-lead list (second-hand, price unverified). What people pay for is **people and access**.
