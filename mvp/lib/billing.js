@@ -18,6 +18,19 @@ export const PLANS = {
   year: { cents: 28000, days: 366 }      // $280 for a year
 };
 export const STUDENT_YEAR_DAYS = 365;
+
+// Credit packs count toward Pro (owner, 6 Dec 2026): what someone spent on packs in the last 30 days, since
+// their last Pro payment, comes off their next Pro payment. At least $5 is always charged.
+export async function packSpend(userId) {
+  const db = adminClient();
+  if (!db || !userId) return 0;
+  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  const { data } = await db.from("payments").select("kind").eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: false });
+  let packs = 0;
+  for (const p of data || []) { if (p.kind !== "pack") break; packs++; }
+  return packs * PLANS.pack.cents;
+}
+export const packDiscount = (spent, kind) => Math.max(0, Math.min(spent, (PLANS[kind]?.cents || 0) - 500));
 // A school email (.edu, .edu.xx, .ac.xx) on the account.
 export const isStudentEmail = (user) => !!(user && !user.is_anonymous && user.email_confirmed_at && /\.(edu|edu\.[a-z]{2}|ac\.[a-z]{2})$/i.test(String(user.email || "").split("@")[1] || ""));
 // "Active" student: the school email was proven in the last year (confirmed at sign-up, or the yearly

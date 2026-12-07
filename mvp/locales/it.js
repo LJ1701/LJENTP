@@ -705,4 +705,6 @@ it.paid.pro = "Fatto: hai Pro. 600 crediti IA al mese e tutte le funzioni Pro.";
 it.paid.pack = "Fatto: 15 crediti IA sono stati aggiunti al tuo account. Non scadono e puoi comprare altri pacchetti quando vuoi.";
 Object.assign(it.pricing, {"perPack": "a pacchetto", "packItems": ["{n} crediti IA in più", "Compra un altro pacchetto quando vuoi, 5 $ ogni volta", "Usati quando finiscono quelli gratuiti"]});
 it.paid.pack = "Fatto: 15 crediti IA in più sono stati aggiunti al tuo account. Puoi comprare un altro pacchetto quando vuoi per 5 $.";
+Object.assign(it.pricing, {"packItems": ["Bastano per circa {apps} candidature personalizzate o {n} risposte di Goldie ({n} crediti)", "Compra un altro pacchetto quando vuoi, 5 $ ogni volta", "Usati quando finiscono quelli gratuiti"], "buyPackPlain": "Compra un pacchetto", "packCounts": "I tuoi {spent} in pacchetti di crediti questo mese contano per Pro: il primo pagamento è di {price} invece di {full}.", "packNudge": "Questo mese hai speso {spent} in pacchetti di crediti. Passa a Pro ora e contano: il primo pagamento è di {price} invece di {full}, con 600 crediti e tutte le funzioni Pro."});
+Object.assign(it.paid, {"packNudge": "Sono {spent} in pacchetti di crediti questo mese. Contano per Pro, che dà 600 crediti al mese e tutte le funzioni Pro.", "seePro": "Vedi Pro"});
 export default it;

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { getCheckout, periodEnd, isSubscription } from "@/lib/stripe";
-import { PLANS } from "@/lib/billing";
+import { PLANS, packSpend } from "@/lib/billing";
 import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ export default async function PaymentDone({ searchParams }) {
 
   let message = t("paid.failed");
   let ok = false;
+  let nudge = null;
   try {
     const db = adminClient();
     const s = /^cs_[A-Za-z0-9_]+$/.test(String(session_id)) && db ? await getCheckout(session_id) : null;
@@ -40,6 +41,10 @@ export default async function PaymentDone({ searchParams }) {
         if (!error) {
           ok = true;
           message = kind === "pack" ? t("paid.pack") : t("paid.pro");
+          if (kind === "pack") {
+            const spent = await packSpend(user.id);
+            if (spent >= 2 * PLANS.pack.cents) nudge = t("paid.packNudge", { spent: "$" + spent / 100 });
+          }
         }
       }
     }
@@ -49,6 +54,7 @@ export default async function PaymentDone({ searchParams }) {
     <div className="card" style={{ textAlign: "center", marginTop: 24 }}>
       <h1>{ok ? <span className="gold-text">{t("paid.thanks")}</span> : t("paid.title")}</h1>
       <p className={ok ? "ok" : "error"}>{message}</p>
+      {nudge && <p className="warn">{nudge} <a href="/pricing">{t("paid.seePro")}</a></p>}
       <a className="cta" href="/profile">{t("paid.back")}</a>
       <p><small><a href="/pricing">{t("paid.seePlan")}</a></small></p>
     </div>

@@ -705,4 +705,6 @@ nl.paid.pro = "Klaar: je hebt Pro. 600 AI-credits per maand en alle Pro-functies
 nl.paid.pack = "Klaar: er zijn 15 AI-credits aan je account toegevoegd. Ze verlopen niet, en je kunt altijd meer pakketten kopen.";
 Object.assign(nl.pricing, {"perPack": "per pakket", "packItems": ["{n} extra AI-credits", "Koop altijd een nieuw pakket, elke keer $ 5", "Gebruikt als je gratis credits op zijn"]});
 nl.paid.pack = "Klaar: er zijn 15 extra AI-credits aan je account toegevoegd. Je kunt altijd een nieuw pakket kopen voor $ 5.";
+Object.assign(nl.pricing, {"packItems": ["Genoeg voor ongeveer {apps} aangepaste sollicitaties of {n} antwoorden van Goldie ({n} credits)", "Koop altijd een nieuw pakket, elke keer $ 5", "Gebruikt als je gratis credits op zijn"], "buyPackPlain": "Koop een pakket", "packCounts": "Je {spent} aan creditpakketten deze maand telt mee voor Pro: je eerste betaling is {price} in plaats van {full}.", "packNudge": "Je hebt deze maand {spent} aan creditpakketten uitgegeven. Neem nu Pro en dat telt mee: je eerste betaling is {price} in plaats van {full}, voor 600 credits en alle Pro-functies."});
+Object.assign(nl.paid, {"packNudge": "Dat is {spent} aan creditpakketten deze maand. Het telt mee voor Pro: 600 credits per maand en alle Pro-functies.", "seePro": "Bekijk Pro"});
 export default nl;

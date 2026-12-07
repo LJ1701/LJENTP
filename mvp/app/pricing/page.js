@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, PLANS, isStudentEmail, studentActive, studentUntil } from "@/lib/billing";
+import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, PLANS, isStudentEmail, studentActive, studentUntil, packSpend, packDiscount } from "@/lib/billing";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
@@ -28,7 +28,11 @@ export default async function Pricing({ searchParams }) {
   const guest = user?.is_anonymous;
   const studentRow = { student_verified_at: status?.studentVerifiedAt };
   const student = studentActive(user, studentRow);
-  const usd = (cents) => "$" + cents / 100;
+  const usd = (cents) => "$" + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100);
+  const spent = user && !guest && !status?.pro ? await packSpend(user.id) : 0;
+  const proKind = student ? "student" : "pro";
+  const off = packDiscount(spent, proKind);
+  const packApps = Math.floor(PACK_CREDITS / CREDIT_COST.tailor_application);
 
   return (
     <>
@@ -67,8 +71,8 @@ export default async function Pricing({ searchParams }) {
         <div className="card price">
           <h2>{t("pricing.packName")}</h2>
           <p className="price-tag">{usd(PLANS.pack.cents)} <small>{t("pricing.perPack")}</small></p>
-          <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS })}</li>)}</ul>
-          <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPack", { n: PACK_CREDITS })}</button></form>
+          <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS, apps: packApps })}</li>)}</ul>
+          <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPackPlain")}</button></form>
         </div>
         {/* Pro (5 Dec 2026, owner's prices): $30 a month, $10 for an active student, or pay once for 3 months or a year. */}
         <div className="card price featured">
@@ -79,6 +83,7 @@ export default async function Pricing({ searchParams }) {
           {!student && isStudentEmail(user) && (
             <form action={sendStudentCheck}><button type="submit" className="ghost mini">{t("pricing.studentCheck")}</button></form>
           )}
+          {off > 0 && <p className={spent >= 2 * PLANS.pack.cents ? "warn" : "ok"}><small>{t(spent >= 2 * PLANS.pack.cents ? "pricing.packNudge" : "pricing.packCounts", { spent: usd(spent), price: usd(PLANS[proKind].cents - off), full: usd(PLANS[proKind].cents) })}</small></p>}
           <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
           <p className="muted"><small>{t("pricing.orOnce")}</small></p>

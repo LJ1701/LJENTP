@@ -39,8 +39,13 @@ async function stripe(method, path, params) {
 }
 
 // A Stripe-hosted checkout page for a pack (one payment) or Pro (monthly subscription).
-export function createCheckout({ kind, userId, email, customer, origin, cents }) {
+export async function createCheckout({ kind, userId, email, customer, origin, cents, discountCents = 0 }) {
+  // Packs bought this month count toward Pro: a one-use coupon for that amount, off the first payment only.
+  const coupon = discountCents > 0
+    ? await stripe("POST", "coupons", { amount_off: discountCents, currency: "usd", duration: "once", max_redemptions: 1, name: "Credit packs this month" })
+    : null;
   return stripe("POST", "checkout/sessions", {
+    ...(coupon ? { discounts: { 0: { coupon: coupon.id } } } : {}),
     mode: isSubscription(kind) ? "subscription" : "payment",
     line_items: { 0: { price_data: priceData(kind, cents), quantity: 1 } },
     client_reference_id: userId,

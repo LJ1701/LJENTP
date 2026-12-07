@@ -705,4 +705,6 @@ ja.paid.pro = "完了：Proになりました。毎月600 AIクレジットと�
 ja.paid.pack = "完了：アカウントに15 AIクレジットを追加しました。期限はなく、追加パックはいつでも購入できます。";
 Object.assign(ja.pricing, {"perPack": "1パック", "packItems": ["追加の{n} AIクレジット", "いつでも追加購入できます（毎回5ドル）", "無料分がなくなった後に使用"]});
 ja.paid.pack = "完了：アカウントに追加の15 AIクレジットを追加しました。追加パックはいつでも5ドルで購入できます。";
+Object.assign(ja.pricing, {"packItems": ["カスタマイズした応募書類 約{apps}件、またはGoldieの回答{n}回分（{n}クレジット）", "いつでも追加購入できます（毎回5ドル）", "無料分がなくなった後に使用"], "buyPackPlain": "パックを購入", "packCounts": "今月クレジットパックに使った{spent}はProに充当されます：初回のお支払いは{full}ではなく{price}です。", "packNudge": "今月はクレジットパックに{spent}使っています。今Proにすると充当されます：初回のお支払いは{full}ではなく{price}で、毎月600クレジットとすべてのPro機能が使えます。"});
+Object.assign(ja.paid, {"packNudge": "今月のクレジットパックは{spent}になりました。これはProに充当されます（毎月600クレジットとすべてのPro機能）。", "seePro": "Proを見る"});
 export default ja;

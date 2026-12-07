@@ -707,4 +707,6 @@ en.paid.pro = "Done: you're on Pro. 600 AI credits a month and every Pro feature
 en.paid.pack = "Done: 15 AI credits were added to your account. They don't expire, and you can buy more packs any time.";
 Object.assign(en.pricing, {"perPack": "per pack", "packItems": ["{n} extra AI credits", "Buy another pack any time, $5 each time", "Used after your free credits run out"]});
 en.paid.pack = "Done: 15 extra AI credits were added to your account. You can buy another pack any time for $5.";
+Object.assign(en.pricing, {"packItems": ["Enough for about {apps} tailored applications or {n} Goldie answers ({n} credits)", "Buy another pack any time, $5 each time", "Used after your free credits run out"], "buyPackPlain": "Buy a pack", "packCounts": "Your {spent} on credit packs this month counts toward Pro: your first payment is {price} instead of {full}.", "packNudge": "You've spent {spent} on credit packs this month. Go Pro now and it counts: your first payment is {price} instead of {full}, for 600 credits and every Pro feature."});
+Object.assign(en.paid, {"packNudge": "That's {spent} on credit packs this month. It counts toward Pro, which gives 600 credits a month and every Pro feature.", "seePro": "See Pro"});
 export default en;
