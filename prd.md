@@ -174,7 +174,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Users pay for the AI they use (since 5 Dec 2026), and for people:**
 - **AI credits, priced by what each AI action costs us.** User income and AI cost now grow together: a user who uses more AI pays more, and one who uses none costs nothing.
   - **Costs:** a Goldie answer, a resume read or resume bullets = 1 credit; a tailored application = 3; skill feedback = 2 (Entry), 3 (Experienced) or 5 (Executive). Job search, fit checks, matching, plans and Goldie's instant answers are free.
-  - **Free:** 20 credits a month for every account. **Credit pack:** $5 for 100 credits (no monthly reset; they last until used up). **Pro (owner's decision, 5 Dec 2026), no activation fee, 600 credits a month on every plan:**
+  - **Free:** 20 credits a month for every account. **Credit pack (owner, 6 Dec 2026):** $5 for 15 credits, buy as many as you like (no monthly reset; they last until used up). It was $5 for 100 until 6 Dec; at about 33¢ a credit against 5¢ on Pro, anyone who needs more than a few answers is better off on Pro. A pack costs us at most about 6¢ of AI plus about 45¢ in card fees, so about $4.49 of $5 is left (`mvp/supabase/023_pack_15.sql`). **Pro (owner's decision, 5 Dec 2026), no activation fee, 600 credits a month on every plan:**
     - **$30 a month**, or **$10 a month for an active student**: a school email (.edu, .edu.xx, .ac.xx) proven in the last year (confirmed at sign-up, or a yearly one-time link sent to that inbox). When it lapses, the next month is charged $30 automatically.
     - **Or pay once, no renewal:** a **3-month search for $75** ($25 a month) or **a year for $280** ($23.33 a month). Each longer plan is cheaper per month, so the ladder makes sense. (The owner first proposed $55 / $280; $55 would have made the year the worse deal, so 3 months moved to $75.)
     - Margin, worst case (all 600 credits used): about $2.40 of AI after Google's January price rise plus card fees, so about $26 of $30 and $7 of $10 is left.
@@ -201,13 +201,15 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
     - **Still cheaper than TeamWork during a normal search** for non-students ($57 vs $74.99), and 3.4× cheaper to start. Long-stayers and TeamWork U students pay more with us: that's deliberate, because they're the few, and they get AI and proof TeamWork doesn't have.
     - **Margin:** worst case, a user spends all 1,000 credits: about $4 of AI after Google's January price rise plus about $0.85 Stripe fee, so about $14 of $19 left (74%); students about $7 of $12. Most users won't spend all their credits.
     - **The honest catch:** price alone won't move people who already paid TeamWork's activation fee. The reason to switch has to be the proof link and the recruiter check. Students are detected by a confirmed school email (.edu, .edu.xx, .ac.xx), the same check as the school badge.
-  - **What a credit sells for:** 5¢ in a pack; on Pro 5¢ ($30 a month) or about 1.7¢ (students), if every Pro credit is used. Even after the price rise that is 6–12× what it costs us, so free users' 20 credits are paid for out of the margin.
+  - **What a credit sells for:** about 33¢ in a pack ($5 for 15); on Pro 5¢ ($30 a month) or about 1.7¢ (students), if every Pro credit is used. Even after the price rise that is 6–12× what it costs us, so free users' 20 credits are paid for out of the margin.
 - **Paid feedback:** a user books a review of their proof from someone who got in.
   - **At least $60, for at least 30 minutes.** Longer sessions cost more, and the person giving feedback sets the price above the minimum.
   - **The Assist keeps 20%** (an assumption, to check with 1–2 coaches).
   - Demand is being tested with the "Ask for feedback" waitlist on each story.
 
 **Employers pay full price, with no cheap or free plan:**
+- **Owner's decision, 6 Dec 2026: employers stay free until candidates have proof, then get a paid plan.** The pricing page already says "Free for now". Charging before there are enough candidates with confirmed proof would slow how many employers join, and employers joining is step 3 of the network of proof. When the paid plan starts, the price below applies.
+- **Pro stays $30 a month** (6 Dec 2026; $40 was considered). At $30 Pro is cheaper than TeamWork MVP Access ($59.99 activation + $5 a month) for the first 2 months only; at $40, for month 1 only. **The Assist competes with TeamWork Online and the other competitors; it is not a companion to them** (owner, 6 Dec 2026). Pasting the proof link into TeamWork's cover letter box is only how candidates can use it today; the goal is employers posting and hiring on The Assist directly, where the confirmations live. So the moat is built here, never handed to a competitor. Schools and employers are the main revenue; Pro and packs are steady extras.
 - $2,500–6,000 a year to search candidates by role and country, post jobs and contact candidates (a hypothesis from the price tiers in research).
 - Schools and athletic departments hire too, so they count as employers.
 

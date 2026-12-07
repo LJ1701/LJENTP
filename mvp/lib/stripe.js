@@ -1,12 +1,12 @@
 // Stripe through its plain web API (no extra package). Runs on the server only: it uses STRIPE_SECRET_KEY,
 // which the owner adds in Vercel. Price IDs aren't secret; they're the test-mode prices made on 4 Nov 2026.
 export const PRICES = {
-  pack: process.env.STRIPE_PRICE_PACK || "price_1UYDzGAYt2KEVvH17KpwB3Eq", // 25 AI answers, $5 one time
+  pack: process.env.STRIPE_PRICE_PACK || "price_1UYDzGAYt2KEVvH17KpwB3Eq", // old pack (25 answers, then 100 credits), no longer sold: packs are priced inline since 6 Dec 2026
   pro: process.env.STRIPE_PRICE_PRO || "price_1UYE0vAYt2KEVvH1b1FmUP8G"    // old Pro, $9 a month (no longer sold)
 };
 // Pro plans since 5 Dec 2026 (lib/billing.js PLANS), priced inline so no Stripe price has to be made by hand.
 // Anyone already on an older price keeps it until they cancel.
-const NAMES = { pro: "The Assist Pro (monthly)", student: "The Assist Pro (student, monthly)", quarter: "The Assist Pro: 3-month search", year: "The Assist Pro: 1 year" };
+const NAMES = { pack: "The Assist: 15 AI credits", pro: "The Assist Pro (monthly)", student: "The Assist Pro (student, monthly)", quarter: "The Assist Pro: 3-month search", year: "The Assist Pro: 1 year" };
 const priceData = (kind, cents) => ({ currency: "usd", unit_amount: cents, product_data: { name: NAMES[kind] }, ...(kind === "pro" || kind === "student" ? { recurring: { interval: "month" } } : {}) });
 export const isSubscription = (kind) => kind === "pro" || kind === "student";
 
@@ -42,7 +42,7 @@ async function stripe(method, path, params) {
 export function createCheckout({ kind, userId, email, customer, origin, cents }) {
   return stripe("POST", "checkout/sessions", {
     mode: isSubscription(kind) ? "subscription" : "payment",
-    line_items: { 0: kind === "pack" ? { price: PRICES.pack, quantity: 1 } : { price_data: priceData(kind, cents), quantity: 1 } },
+    line_items: { 0: { price_data: priceData(kind, cents), quantity: 1 } },
     client_reference_id: userId,
     metadata: { kind, user_id: userId },
     ...(customer ? { customer } : { customer_email: email }),

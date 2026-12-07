@@ -66,7 +66,7 @@ export default async function Pricing({ searchParams }) {
         {/* AI credits (5 Dec 2026): proof stays free; extra AI is paid for, priced in line with what it costs us. */}
         <div className="card price">
           <h2>{t("pricing.packName")}</h2>
-          <p className="price-tag">$5 <small>{t("pricing.oneTime")}</small></p>
+          <p className="price-tag">{usd(PLANS.pack.cents)} <small>{t("pricing.oneTime")}</small></p>
           <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPack", { n: PACK_CREDITS })}</button></form>
         </div>
