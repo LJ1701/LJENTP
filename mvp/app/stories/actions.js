@@ -49,20 +49,3 @@ export async function deleteStory() {
   if (user) await db.from("stories").delete().eq("user_id", user.id);
   redirect("/stories/new?deleted=1#form");
 }
-
-// "Ask for feedback" demand test: joins a waitlist for paid feedback from this story's author.
-// Nothing is charged and nothing is sent to the author.
-export async function joinWaitlist(formData) {
-  const id = clean(formData.get("story_id"), 40);
-  if (!/^[0-9a-f-]{36}$/.test(id)) redirect("/stories");
-  if (clean(formData.get("website"), 50)) redirect(`/stories/${id}?asked=1#ask`); // hidden field: bots fill it in
-  const email = clean(formData.get("email"), 200);
-  const db = await createClient();
-  const { data: { user } } = await db.auth.getUser();
-  await db.from("feedback_waitlist").insert({
-    story_id: id,
-    user_id: user ? user.id : null,
-    email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : ""
-  }); // a second click by the same person is ignored by the database
-  redirect(`/stories/${id}?asked=1#ask`);
-}

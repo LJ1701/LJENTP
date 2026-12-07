@@ -4,7 +4,6 @@ import { getT } from "@/lib/i18n-server";
 import { countryName } from "@/lib/countries";
 import { approvedStories } from "@/lib/stories";
 import { StoryHead, StoryPath, FactsLine, unquote } from "../story-parts";
-import { joinWaitlist } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +19,11 @@ export async function generateMetadata({ params }) {
 }
 
 // One story, told personally: who they are, their advice up front, the turning points (when someone opened
-// a door), then the full path. The "Ask for feedback" box is a waitlist that tests demand for paid feedback:
-// nothing is charged and the author isn't contacted.
+// a door), then the full path. (The "Ask for feedback" waitlist was removed 7 Dec 2026: paid feedback is
+// out of the plan; critical feedback will come from AI reviewers instead.)
 export default async function Story({ params, searchParams }) {
   const { id } = await params;
-  const { asked, reported } = await searchParams;
+  const { reported } = await searchParams;
   const [{ t, lang }, s] = await Promise.all([getT(), find(id)]);
   if (!s) notFound();
   const steps = Array.isArray(s.steps) ? s.steps : [];
@@ -74,19 +73,6 @@ export default async function Story({ params, searchParams }) {
 
       {s.pay_range && <p className="muted center"><small>{t("stories.payShown", { range: t(`stories.pay.${s.pay_range}`) })}</small></p>}
 
-      <div className="card story-ask" id="ask">
-        <h2>{t("stories.askTitle", { name: s.display_name })}</h2>
-        {asked ? <p className="ok">{t("stories.askThanks")}</p> : (
-          <form action={joinWaitlist}>
-            <p className="muted">{t("stories.askText", { name: s.display_name })}</p>
-            <input type="hidden" name="story_id" value={s.id} />
-            <label htmlFor="ask-email">{t("stories.askEmail")} <small>({t("evidence.optional")})</small></label>
-            <input id="ask-email" name="email" type="email" maxLength={200} />
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
-            <button type="submit">{t("stories.askBtn")}</button>
-          </form>
-        )}
-      </div>
       <p className="muted center"><small>{t("stories.disclaimer")}</small></p>
       {reported ? <p className="ok center"><small>{t("trust.report.thanks")}</small></p> : <ReportForm kind="story" target={id} t={t} />}
     </>
