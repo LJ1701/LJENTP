@@ -209,7 +209,7 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 
 **Employers pay full price, with no cheap or free plan:**
 - **Owner's decision, 6 Dec 2026: employers stay free until candidates have proof, then get a paid plan.** The pricing page already says "Free for now". Charging before there are enough candidates with confirmed proof would slow how many employers join, and employers joining is step 3 of the network of proof. When the paid plan starts, the price below applies.
-- **Pro stays $30 a month** (6 Dec 2026; $40 was considered). At $30 Pro is cheaper than TeamWork MVP Access ($59.99 activation + $5 a month) for the first 2 months only; at $40, for month 1 only. Pro is sold as a companion to TeamWork (the proof link goes into its cover letter box), not a cheaper replacement. Schools and employers are the main revenue; Pro and packs are steady extras.
+- **Pro stays $30 a month** (6 Dec 2026; $40 was considered). At $30 Pro is cheaper than TeamWork MVP Access ($59.99 activation + $5 a month) for the first 2 months only; at $40, for month 1 only. **The Assist competes with TeamWork Online and the other competitors; it is not a companion to them** (owner, 6 Dec 2026). Pasting the proof link into TeamWork's cover letter box is only how candidates can use it today; the goal is employers posting and hiring on The Assist directly, where the confirmations live. So the moat is built here, never handed to a competitor. Schools and employers are the main revenue; Pro and packs are steady extras.
 - $2,500–6,000 a year to search candidates by role and country, post jobs and contact candidates (a hypothesis from the price tiers in research).
 - Schools and athletic departments hire too, so they count as employers.
 
