@@ -1,5 +1,5 @@
 "use server";
-import { isStudentEmail, studentActive, PLANS } from "@/lib/billing";
+import { isStudentEmail, studentActive, PLANS, packSpend, packDiscount } from "@/lib/billing";
 import { randomInt, randomBytes, createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -44,9 +44,10 @@ export async function buy(formData) {
   if (kind === "pro" && proNow) back("/pricing", await m("alreadyPro"));
   if (kind !== "pack" && proNow && row?.stripe_subscription) back("/pricing", await m("cancelFirst"));
   if (kind === "pro" && studentActive(user, row)) kind = "student";
+  const discountCents = kind === "pack" ? 0 : packDiscount(await packSpend(user.id), kind);
   let url;
   try {
-    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), cents: PLANS[kind]?.cents });
+    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), cents: PLANS[kind]?.cents, discountCents });
     url = session.url;
   } catch {
     back("/pricing", await m("checkoutError"));
