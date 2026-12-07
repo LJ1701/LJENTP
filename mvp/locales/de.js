@@ -711,4 +711,10 @@ Object.assign(de.pricing, {"packCounts": "Wenn du jetzt zu Pro wechselst, werden
 de.paid.packNudge = "Das sind {spent} für Credit-Pakete diesen Monat. Wenn du zu Pro wechselst, wird das von deiner ersten Zahlung abgezogen.";
 de.review = {"title": "Goldies Einschätzung", "lead": "Goldie liest deine Nachweise so, wie es drei Menschen tun würden: eine einstellende Person, ein Skeptiker und jemand, der den Job schon macht. Nur für dich sichtbar. Goldie liest Titel und Beschreibungen, nicht deine Dateien oder Links.", "btn": "Goldies Einschätzung holen", "again": "Erneut einschätzen", "working": "Goldie liest deine Nachweise…", "hiring": "Die einstellende Person", "skeptic": "Der Skeptiker", "peer": "Jemand im Job", "next": "Dein nächster Schritt", "goConfirm": "Zu diesem Eintrag und um Bestätigung bitten", "goItem": "Zu diesem Eintrag", "note": "Das ist Feedback, kein Nachweis: Nichts hier bestätigt deine Arbeit oder erscheint auf deiner öffentlichen Seite. Nur Menschen, die deine Arbeit gesehen haben, können sie bestätigen.", "noItems": "Füge zuerst mindestens eine Arbeit hinzu, dann kann Goldie sie einschätzen."};
 de.pricing.cost.review = "Goldies Einschätzung deiner Nachweisseite (3 Sichtweisen)";
+de.level.opt = {"entry": "Einstieg (0–2 Jahre)", "experienced": "Erfahren (3–7 Jahre oder Führung)", "executive": "Führungsebene (Direktor, VP, C-Level)"};
+de.tabs.shareTip = "Dein Portfolio ist leer.";
+de.review.note = "Privat. Feedback, kein Nachweis.";
+de.pricing.sub = "Nachweise sind kostenlos. KI nutzt Credits: 20 gratis jeden Monat.";
+de.careers.indexSub = "Beliebte Wege in den Sport, die Fähigkeiten dafür und offene Jobs. Kostenlos, ohne Konto.";
+de.stories.sub = "Echte Wege in den Sport, Schritt für Schritt.";
 export default de;

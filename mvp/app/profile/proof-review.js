@@ -20,7 +20,6 @@ export default function ProofReview({ cost }) {
   return (
     <section aria-label={t("review.title")} className="proof-review">
       <h3>{t("review.title")}</h3>
-      <p className="muted">{t("review.lead")}</p>
       <button type="button" disabled={pending} onClick={run}>
         {pending ? t("review.working") : <>{t(r && !r.error ? "review.again" : "review.btn")} <small className="credit-cost">{t("billing.cost", { n: cost })}</small></>}
       </button>

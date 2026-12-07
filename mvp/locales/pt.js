@@ -692,4 +692,10 @@ Object.assign(pt.pricing, {"packCounts": "Se você mudar para o Pro agora, os {s
 pt.paid.packNudge = "São {spent} em pacotes de créditos este mês. Se você mudar para o Pro, isso sai do seu primeiro pagamento.";
 pt.review = {"title": "A revisão da Goldie", "lead": "A Goldie lê suas provas como três pessoas leriam: quem contrata, um cético e alguém que já faz esse trabalho. Só você vê. A Goldie lê seus títulos e descrições, não seus arquivos ou links.", "btn": "Pedir a revisão da Goldie", "again": "Revisar de novo", "working": "A Goldie está lendo suas provas…", "hiring": "Quem contrata", "skeptic": "O cético", "peer": "Alguém nessa função", "next": "Seu próximo passo", "goConfirm": "Ir para este item e pedir confirmação", "goItem": "Ir para este item", "note": "Isto é uma opinião, não uma prova: nada aqui confirma seu trabalho nem aparece na sua página pública. Só quem viu seu trabalho pode confirmá-lo.", "noItems": "Adicione pelo menos um trabalho primeiro; depois a Goldie pode revisá-lo."};
 pt.pricing.cost.review = "Revisão da Goldie da sua página de provas (3 pontos de vista)";
+pt.level.opt = {"entry": "Inicial (0–2 anos)", "experienced": "Experiente (3–7 anos ou gestão)", "executive": "Executivo (Diretor, VP, alta direção)"};
+pt.tabs.shareTip = "Seu portfólio está vazio.";
+pt.review.note = "Privado. Uma opinião, não uma prova.";
+pt.pricing.sub = "As provas são grátis. A IA usa créditos: 20 grátis todo mês.";
+pt.careers.indexSub = "Caminhos populares no esporte, as habilidades de cada um e vagas abertas agora. Grátis, sem conta.";
+pt.stories.sub = "Caminhos reais no esporte, passo a passo.";
 export default pt;

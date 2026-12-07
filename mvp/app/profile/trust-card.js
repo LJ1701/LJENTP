@@ -23,7 +23,6 @@ export default function TrustCard({ linkedin, school, emailOk }) {
   return (
     <div className="card trust-card">
       <h3>{t("trust.cardTitle")}</h3>
-      <p className="muted"><small>{t("trust.cardSub")}</small></p>
       <ul className="trust-list">
         <li>{emailOk ? `✓ ${t("trust.badgeEmail")}` : `○ ${t("trust.badgeEmailMissing")}`}</li>
         <li>{school ? `✓ ${t("trust.badgeSchool", { domain: school })}` : `○ ${t("trust.schoolTip")}`}</li>

@@ -711,4 +711,10 @@ Object.assign(nl.pricing, {"packCounts": "Als je nu overstapt naar Pro, gaat de 
 nl.paid.packNudge = "Dat is {spent} aan creditpakketten deze maand. Als je overstapt naar Pro, gaat het van je eerste betaling af.";
 nl.review = {"title": "Goldies beoordeling", "lead": "Goldie leest je bewijs zoals drie mensen dat zouden doen: iemand die aanneemt, een scepticus en iemand die de baan al doet. Alleen voor jou. Goldie leest je titels en beschrijvingen, niet je bestanden of links.", "btn": "Vraag Goldies beoordeling", "again": "Opnieuw beoordelen", "working": "Goldie leest je bewijs…", "hiring": "Wie aanneemt", "skeptic": "De scepticus", "peer": "Iemand in de baan", "next": "Je volgende stap", "goConfirm": "Ga naar dit item en vraag om bevestiging", "goItem": "Ga naar dit item", "note": "Dit is feedback, geen bewijs: niets hier bevestigt je werk of verschijnt op je openbare pagina. Alleen mensen die je werk zagen, kunnen het bevestigen.", "noItems": "Voeg eerst minstens één stuk werk toe, dan kan Goldie het beoordelen."};
 nl.pricing.cost.review = "Goldies beoordeling van je bewijspagina (3 standpunten)";
+nl.level.opt = {"entry": "Starter (0–2 jaar)", "experienced": "Ervaren (3–7 jaar of leidinggevend)", "executive": "Directie (Directeur, VP, C-level)"};
+nl.tabs.shareTip = "Je portfolio is leeg.";
+nl.review.note = "Privé. Feedback, geen bewijs.";
+nl.pricing.sub = "Bewijs is gratis. AI gebruikt credits: elke maand 20 gratis.";
+nl.careers.indexSub = "Populaire wegen naar de sport, de vaardigheden per weg en vacatures die nu open zijn. Gratis, geen account nodig.";
+nl.stories.sub = "Echte wegen naar de sport, stap voor stap.";
 export default nl;

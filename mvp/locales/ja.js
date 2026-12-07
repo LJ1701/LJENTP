@@ -711,4 +711,10 @@ Object.assign(ja.pricing, {"packCounts": "今Proに切り替えると、今月�
 ja.paid.packNudge = "今月のクレジットパックは{spent}になりました。Proに切り替えると、初回のお支払いから差し引かれます。";
 ja.review = {"title": "Goldieのレビュー", "lead": "Goldieがあなたの実績を3人の視点で読みます：採用担当者、懐疑的な人、すでにその仕事をしている人。あなただけに表示されます。Goldieが読むのはタイトルと説明で、ファイルやリンクの中身は読みません。", "btn": "Goldieにレビューしてもらう", "again": "もう一度レビュー", "working": "Goldieが実績を読んでいます…", "hiring": "採用担当者", "skeptic": "懐疑的な人", "peer": "その仕事をしている人", "next": "次の一歩", "goConfirm": "この項目へ移動して確認を依頼する", "goItem": "この項目へ移動", "note": "これはフィードバックで、証明ではありません。ここにある内容があなたの仕事を確認したり、公開ページに表示されたりすることはありません。確認できるのは、あなたの仕事を見た人だけです。", "noItems": "まず実績を1つ以上追加してください。その後Goldieがレビューできます。"};
 ja.pricing.cost.review = "Goldieによる実績ページのレビュー（3つの視点）";
+ja.level.opt = {"entry": "エントリー（0〜2年）", "experienced": "経験者（3〜7年または管理職）", "executive": "エグゼクティブ（部長、VP、経営層）"};
+ja.tabs.shareTip = "ポートフォリオはまだ空です。";
+ja.review.note = "非公開。フィードバックであり、証明ではありません。";
+ja.pricing.sub = "証明は無料。AIはクレジットを使います：毎月20回分無料。";
+ja.careers.indexSub = "スポーツ業界への代表的な道、それぞれに必要なスキル、いま募集中の求人。無料、アカウント不要。";
+ja.stories.sub = "スポーツ業界への実際の道のり、一歩ずつ。";
 export default ja;

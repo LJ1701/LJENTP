@@ -77,15 +77,15 @@ const AiBar = ({ s, t }) => (
 );
 
 // Tab heading: a short title and one line saying what this tab is for.
-// Each step opens with a "your next move" card: the step's title and one line on what to do here.
+// Each step opens with a "your next move" card: the step's title and what finishes it (no intro line: 7 Dec 2026).
 // A finished step says so in one line ("Stamped · 3 pieces of proof") instead of the to-do.
-const Head = ({ title, id, lead, step, t, todo, doneLine }) => (
+const Head = ({ title, id, step, t, todo, doneLine }) => (
   <div className={doneLine ? "tab-head next-move is-done" : "tab-head next-move"} id={id}>
     <span className="next-move-num" aria-hidden="true">{doneLine ? "✓" : step}</span>
     <div>
       <p className="eyebrow">{doneLine ? t("tabs.stamped") : t("tabs.nextMove")}</p>
       <h2>{title}</h2>
-      {doneLine ? <p className="step-done">{doneLine}</p> : lead && <p className="muted">{lead}</p>}
+      {doneLine && <p className="step-done">{doneLine}</p>}
       {!doneLine && todo && <p className="step-todo"><small>{t("tabs.todo", { what: todo })}</small></p>}
     </div>
   </div>
@@ -263,7 +263,7 @@ export default async function ProfilePage({ searchParams }) {
       {billing.ready && ok && <AiBar s={billing} t={t} />}
 
       <div className="tab-panel" data-tab-panel="profile" hidden={tab !== "profile"}>
-          <Head id="passport" title={t("profile.step1")} lead={t("tabs.lead.profile")} step={1} t={t} todo={todo.profile} doneLine={doneLine.profile} />
+          <Head id="passport" title={t("profile.step1")} step={1} t={t} todo={todo.profile} doneLine={doneLine.profile} />
           {/* Once the step is done, the long form folds into one line; open it to edit. */}
           <FoldWhen done={doneTabs.profile} label={t("tabs.editProfile")}>
           <form action={saveProfile} className="card" key={p.updated_at || "new"}>
@@ -295,9 +295,9 @@ export default async function ProfilePage({ searchParams }) {
               <label htmlFor="career_level">{t("level.label")}</label>
               <select id="career_level" name="career_level" defaultValue={p.career_level || ""}>
                 <option value="">{t("profile.choose")}</option>
-                {LEVELS.map((l) => <option key={l} value={l}>{t(`level.${l}`)}</option>)}
+                {LEVELS.map((l) => <option key={l} value={l}>{t(`level.opt.${l}`)}</option>)}
               </select>
-              <p className="pf-meta"><small id="career_level_note">{t("level.hint")}</small></p>
+              <p className="pf-meta"><small id="career_level_note"></small></p>
             </div>
             <h3 className="form-group-title">{t("profile.groupSkills")}</h3>
             <fieldset>
@@ -361,7 +361,7 @@ export default async function ProfilePage({ searchParams }) {
         </div>
 
       <div className="tab-panel" data-tab-panel="path" hidden={tab !== "path"}>
-          <Head id="path" title={t("profile.step2")} lead={t("tabs.lead.path")} step={3} t={t} todo={todo.path} doneLine={doneLine.path} />
+          <Head id="path" title={t("profile.step2")} step={3} t={t} todo={todo.path} doneLine={doneLine.path} />
           <div className="card">
             {!profile && <p>{t("profile.saveFirstMatches")}</p>}
             {profile && !matches.length && <p>{t("profile.tickSome")}</p>}
@@ -409,7 +409,7 @@ export default async function ProfilePage({ searchParams }) {
 
       {/* Prove: evidence (portfolio) and skill tasks, one step with a switch between the two (3 Dec 2026). */}
       <div className="tab-panel" data-tab-panel="prove" hidden={tab !== "prove"}>
-        <Head id="prove" title={t("tabs.proveTitle")} lead={t("tabs.lead.prove")} step={2} t={t} todo={todo.prove} doneLine={doneLine.prove} />
+        <Head id="prove" title={t("tabs.proveTitle")} step={2} t={t} todo={todo.prove} doneLine={doneLine.prove} />
         {!profile ? <div className="card"><p>{t("profile.proofFirst")}</p><a className="cta small" data-tab-link="profile" href={href("profile")}>{t("tabs.goProfile")}</a></div> : (
           <>
             <ProveSwitch initial={proveSec} />
@@ -454,7 +454,7 @@ export default async function ProfilePage({ searchParams }) {
       </div>
 
       <div className="tab-panel" data-tab-panel="share" hidden={tab !== "share"}>
-          <Head id="share" title={t("tabs.shareTitle")} lead={t("tabs.lead.share")} step={4} t={t} todo={todo.share} doneLine={doneLine.share} />
+          <Head id="share" title={t("tabs.shareTitle")} step={4} t={t} todo={todo.share} doneLine={doneLine.share} />
           <div className="card">
             {!profile ? (
               <p>{t("profile.proofFirst")}</p>
@@ -502,7 +502,7 @@ export default async function ProfilePage({ searchParams }) {
         </div>
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
-        <Head id="jobs" title={t("profile.step3")} lead={t("tabs.lead.jobs")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
+        <Head id="jobs" title={t("profile.step3")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
         {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={hasPro(billing)} />}
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">
