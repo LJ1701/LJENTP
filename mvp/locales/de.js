@@ -716,5 +716,4 @@ de.tabs.shareTip = "Dein Portfolio ist leer.";
 de.review.note = "Privat. Feedback, kein Nachweis.";
 de.pricing.sub = "Nachweise sind kostenlos. KI nutzt Credits: 20 gratis jeden Monat.";
 de.careers.indexSub = "Beliebte Wege in den Sport, die Fähigkeiten dafür und offene Jobs. Kostenlos, ohne Konto.";
-de.stories.sub = "Echte Wege in den Sport, Schritt für Schritt.";
 export default de;

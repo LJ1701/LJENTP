@@ -716,5 +716,4 @@ it.tabs.shareTip = "Il tuo portfolio è vuoto.";
 it.review.note = "Privato. Un parere, non una prova.";
 it.pricing.sub = "Le prove sono gratis. L'IA usa crediti: 20 gratis ogni mese.";
 it.careers.indexSub = "Percorsi comuni nello sport, le competenze di ognuno e offerte aperte ora. Gratis, senza account.";
-it.stories.sub = "Percorsi reali nello sport, passo dopo passo.";
 export default it;

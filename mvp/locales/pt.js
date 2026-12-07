@@ -697,5 +697,4 @@ pt.tabs.shareTip = "Seu portfólio está vazio.";
 pt.review.note = "Privado. Uma opinião, não uma prova.";
 pt.pricing.sub = "As provas são grátis. A IA usa créditos: 20 grátis todo mês.";
 pt.careers.indexSub = "Caminhos populares no esporte, as habilidades de cada um e vagas abertas agora. Grátis, sem conta.";
-pt.stories.sub = "Caminhos reais no esporte, passo a passo.";
 export default pt;

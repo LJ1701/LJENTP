@@ -718,5 +718,4 @@ en.tabs.shareTip = "Your portfolio is empty.";
 en.review.note = "Private. Feedback, not proof.";
 en.pricing.sub = "Proof is free. AI help uses credits: 20 free every month.";
 en.careers.indexSub = "Popular paths into sports, the skills each one needs, and jobs open now. Free, no account needed.";
-en.stories.sub = "Real paths into sports, step by step.";
 export default en;

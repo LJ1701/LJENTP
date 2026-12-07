@@ -716,5 +716,4 @@ ja.tabs.shareTip = "ポートフォリオはまだ空です。";
 ja.review.note = "非公開。フィードバックであり、証明ではありません。";
 ja.pricing.sub = "証明は無料。AIはクレジットを使います：毎月20回分無料。";
 ja.careers.indexSub = "スポーツ業界への代表的な道、それぞれに必要なスキル、いま募集中の求人。無料、アカウント不要。";
-ja.stories.sub = "スポーツ業界への実際の道のり、一歩ずつ。";
 export default ja;

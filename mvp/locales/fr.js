@@ -697,5 +697,4 @@ fr.tabs.shareTip = "Ton portfolio est vide.";
 fr.review.note = "Privé. Un avis, pas une preuve.";
 fr.pricing.sub = "Les preuves sont gratuites. L'IA utilise des crédits : 20 gratuits chaque mois.";
 fr.careers.indexSub = "Des parcours courants dans le sport, les compétences de chacun et des offres ouvertes maintenant. Gratuit, sans compte.";
-fr.stories.sub = "De vrais parcours dans le sport, étape par étape.";
 export default fr;

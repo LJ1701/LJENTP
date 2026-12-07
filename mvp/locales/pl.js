@@ -716,5 +716,4 @@ pl.tabs.shareTip = "Twoje portfolio jest puste.";
 pl.review.note = "Prywatne. Opinia, nie dowód.";
 pl.pricing.sub = "Dowody są darmowe. AI używa kredytów: 20 za darmo co miesiąc.";
 pl.careers.indexSub = "Popularne ścieżki do sportu, potrzebne umiejętności i otwarte oferty pracy. Za darmo, bez konta.";
-pl.stories.sub = "Prawdziwe ścieżki do sportu, krok po kroku.";
 export default pl;

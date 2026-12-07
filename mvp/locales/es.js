@@ -697,5 +697,4 @@ es.tabs.shareTip = "Tu portafolio está vacío.";
 es.review.note = "Privado. Una opinión, no una prueba.";
 es.pricing.sub = "Las pruebas son gratis. La IA usa créditos: 20 gratis cada mes.";
 es.careers.indexSub = "Caminos populares en el deporte, las habilidades que pide cada uno y empleos abiertos ahora. Gratis, sin cuenta.";
-es.stories.sub = "Caminos reales en el deporte, paso a paso.";
 export default es;

@@ -716,5 +716,4 @@ nl.tabs.shareTip = "Je portfolio is leeg.";
 nl.review.note = "Privé. Feedback, geen bewijs.";
 nl.pricing.sub = "Bewijs is gratis. AI gebruikt credits: elke maand 20 gratis.";
 nl.careers.indexSub = "Populaire wegen naar de sport, de vaardigheden per weg en vacatures die nu open zijn. Gratis, geen account nodig.";
-nl.stories.sub = "Echte wegen naar de sport, stap voor stap.";
 export default nl;
