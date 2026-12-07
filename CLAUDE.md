@@ -41,7 +41,7 @@ A fixed set of test questions for Goldie, each with pass/fail checks. Run it aft
 
 ## AI costs
 
-Every Gemini call is logged (`mvp/lib/ai-log.js`): time, feature (coach, resume_read, resume_bullets, tailor_application, skill_feedback), model asked for, model that answered, and input/output/thinking/cached tokens. **Never the user's text.**
+Every Gemini call is logged (`mvp/lib/ai-log.js`): time, feature (coach, resume_read, resume_bullets, tailor_application, skill_feedback, proof_review), model asked for, model that answered, and input/output/thinking/cached tokens. **Never the user's text.**
 
 - **Live app:** rows go to the `ai_calls` table (run `mvp/supabase/014_ai_calls.sql` once). Only the server's service key can read or write it.
 - **Report:** from `mvp/`, run `npm run ai-costs` (needs `SUPABASE_SERVICE_ROLE_KEY` in `mvp/.env.local`), or `npm run ai-costs -- --file evals/results/<date>-<model>-calls.jsonl` for an eval run. Add `--days 7` for the last week.

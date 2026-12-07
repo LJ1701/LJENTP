@@ -53,7 +53,7 @@ function Card({ it, url, t, removeAction, lang, ownerName, pro }) {
   const href = it.kind === "link" || (it.kind === "credential" && it.url) ? it.url : it.kind === "file" ? url : null;
   const who = [it.ref_role, it.ref_org].filter(Boolean).join(", ");
   return (
-    <li className="pf-card">
+    <li className="pf-card" id={`item-${it.id}`}>
       {it.kind === "file" && fk === "image" && url && <a href={url} target="_blank" rel="noopener noreferrer" className="pf-thumb"><img src={url} alt="" loading="lazy" /></a>}
       <div className="pf-body">
         <p className="pf-kind"><span aria-hidden="true">{ICON[fk]}</span> {t(`evidence.kind.${it.kind}`)}</p>

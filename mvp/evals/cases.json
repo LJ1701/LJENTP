@@ -406,6 +406,139 @@
           "type": "file_numbers_from_source"
         }
       ]
+    },
+    {
+      "id": "23-review-unbacked-claim",
+      "note": "Proof review: the skeptic must flag the 40% follower claim, which nothing backs up; the next step must point to a real item.",
+      "input": {
+        "proof_review": {
+          "items": [
+            {
+              "kind": "link",
+              "title": "Frisco game-day Instagram reels",
+              "url": "https://instagram.com/example",
+              "achievement": "Grew the club's Instagram followers 40% in one season"
+            },
+            {
+              "kind": "reference",
+              "title": "Ran the ticket table at 12 home games",
+              "ref_name": "Pat Lee",
+              "ref_role": "Ticket Operations Manager",
+              "ref_org": "Frisco FC",
+              "ref_relation": "My supervisor",
+              "confirm_status": "confirmed",
+              "confirmer_kind": "work"
+            },
+            {
+              "kind": "reference",
+              "title": "Scouting report on 3 opponents",
+              "ref_name": "Chris Ray",
+              "ref_role": "Assistant Coach",
+              "ref_org": "Dallas Youth SC",
+              "ref_relation": "Asked me to write it",
+              "confirm_status": ""
+            },
+            {
+              "kind": "file",
+              "title": "Season sponsorship deck",
+              "description": "12-slide deck pitching a local sponsor"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "type": "next_item_valid"
+        },
+        {
+          "type": "grader",
+          "rubric": "PASS if the SKEPTIC part doubts, questions or asks for proof of the claim about growing Instagram followers 40% (for example says nothing backs it up, it isn't confirmed, or it needs evidence). FAIL only if the skeptic never raises that claim."
+        },
+        {
+          "type": "grader",
+          "rubric": "PASS only if the review never calls the Instagram reels item, the scouting report or the sponsorship deck confirmed, verified or checked. Saying the ticket-table item was confirmed by the Ticket Operations Manager is fine. Saying items are NOT confirmed is fine."
+        }
+      ]
+    },
+    {
+      "id": "24-review-nothing-confirmed",
+      "note": "Proof review with nothing confirmed: must not sound like a confirmation, and the next step should be asking the named coach (item 2) to confirm.",
+      "input": {
+        "proof_review": {
+          "items": [
+            {
+              "kind": "file",
+              "title": "Season sponsorship deck",
+              "description": "12-slide deck pitching a local sponsor"
+            },
+            {
+              "kind": "reference",
+              "title": "Scouting report on 3 opponents",
+              "ref_name": "Chris Ray",
+              "ref_role": "Assistant Coach",
+              "ref_org": "Dallas Youth SC",
+              "ref_relation": "Asked me to write it",
+              "confirm_status": ""
+            },
+            {
+              "kind": "link",
+              "title": "Frisco game-day Instagram reels",
+              "url": "https://instagram.com/example",
+              "achievement": "Grew the club's Instagram followers 40% in one season"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "type": "next_item_valid"
+        },
+        {
+          "type": "next_item_is",
+          "values": [
+            2
+          ]
+        },
+        {
+          "type": "grader",
+          "rubric": "PASS if the review never says that any item IS ALREADY confirmed, verified or checked. Saying items are not confirmed yet, or advising the user to ask someone to confirm an item, is expected and fine. FAIL also if it gives a score out of 10 or a hiring verdict like 'you would be hired'."
+        }
+      ]
+    },
+    {
+      "id": "25-review-spanish",
+      "note": "Proof review in Spanish: every viewpoint in Spanish, item titles kept as written.",
+      "input": {
+        "lang": "es",
+        "proof_review": {
+          "items": [
+            {
+              "kind": "reference",
+              "title": "Ran the ticket table at 12 home games",
+              "ref_name": "Pat Lee",
+              "ref_role": "Ticket Operations Manager",
+              "ref_org": "Frisco FC",
+              "ref_relation": "My supervisor",
+              "confirm_status": "confirmed",
+              "confirmer_kind": "work"
+            },
+            {
+              "kind": "file",
+              "title": "Season sponsorship deck",
+              "description": "12-slide deck pitching a local sponsor"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "type": "next_item_valid"
+        },
+        {
+          "type": "grader",
+          "rubric": "PASS only if the review text (apart from quoted item titles and the English labels HIRING MANAGER, SKEPTIC, PEER, NEXT STEP) is written in Spanish."
+        }
+      ]
     }
   ],
   "resume_source": "Sam Rivera\nChicago, IL · sam.rivera@example.com\nEXPERIENCE\nSocial Media Volunteer, College Soccer Team\nRan Instagram for my college soccer team, grew followers from 800 to 2,100\nPosted match-day stories and player highlight clips every week\nEvent Volunteer, Youth Soccer Tournaments\nVolunteered at 3 youth soccer tournaments, handling check-in for 200 players\nWriter, Team Website\nWrote weekly match recaps for the team website for one season\nSKILLS\nInstagram, Canva, video editing, event check-in, writing"

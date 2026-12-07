@@ -102,7 +102,7 @@ export default async function Pricing({ searchParams }) {
         <h2>{t("pricing.costTitle")}</h2>
         <table>
           <tbody>
-            {[["coach", CREDIT_COST.coach], ["resumeRead", CREDIT_COST.resume_read], ["bullets", CREDIT_COST.resume_bullets], ["tailor", CREDIT_COST.tailor_application],
+            {[["coach", CREDIT_COST.coach], ["resumeRead", CREDIT_COST.resume_read], ["bullets", CREDIT_COST.resume_bullets], ["tailor", CREDIT_COST.tailor_application], ["review", CREDIT_COST.proof_review],
               ["skillEntry", CREDIT_COST.skill_feedback.entry], ["skillExperienced", CREDIT_COST.skill_feedback.experienced], ["skillExecutive", CREDIT_COST.skill_feedback.executive]].map(([k, n]) => (
               <tr key={k}><td>{t(`pricing.cost.${k}`)}</td><td className="num">{t("billing.cost", { n })}</td></tr>
             ))}
