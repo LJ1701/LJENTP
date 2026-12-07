@@ -9,6 +9,8 @@ import { workTags, itemPaths } from "@/lib/work-tags";
 import ResumeFill from "./resume-fill";
 import ResumeBullets from "./resume-bullets";
 import ProofBuilder from "./proof-builder";
+import ProofReview from "./proof-review";
+import { CREDIT_COST } from "@/lib/credit-costs";
 import PortfolioForm from "./portfolio-form";
 import Tabs from "./tabs";
 import PortfolioCards from "../portfolio-cards";
@@ -433,6 +435,11 @@ export default async function ProfilePage({ searchParams }) {
                     </div>
                   )}
                 </div>
+                {items.length > 0 && (
+                  <div className="card" id="proof-review">
+                    <ProofReview cost={CREDIT_COST.proof_review} />
+                  </div>
+                )}
               </>
             )}
             </div>

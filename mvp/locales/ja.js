@@ -709,4 +709,6 @@ Object.assign(ja.pricing, {"packItems": ["カスタマイズした応募書類 �
 Object.assign(ja.paid, {"packNudge": "今月のクレジットパックは{spent}になりました。これはProに充当されます（毎月600クレジットとすべてのPro機能）。", "seePro": "Proを見る"});
 Object.assign(ja.pricing, {"packCounts": "今Proに切り替えると、今月クレジットパックに使った{spent}が初回のお支払いから差し引かれます：{full}ではなく{price}です。", "packNudge": "今月はクレジットパックに{spent}使っています。今Proに切り替えると初回のお支払いから差し引かれます：{full}ではなく{price}で、毎月600クレジットとすべてのPro機能が使えます。"});
 ja.paid.packNudge = "今月のクレジットパックは{spent}になりました。Proに切り替えると、初回のお支払いから差し引かれます。";
+ja.review = {"title": "Goldieのレビュー", "lead": "Goldieがあなたの実績を3人の視点で読みます：採用担当者、懐疑的な人、すでにその仕事をしている人。あなただけに表示されます。Goldieが読むのはタイトルと説明で、ファイルやリンクの中身は読みません。", "btn": "Goldieにレビューしてもらう", "again": "もう一度レビュー", "working": "Goldieが実績を読んでいます…", "hiring": "採用担当者", "skeptic": "懐疑的な人", "peer": "その仕事をしている人", "next": "次の一歩", "goConfirm": "この項目へ移動して確認を依頼する", "goItem": "この項目へ移動", "note": "これはフィードバックで、証明ではありません。ここにある内容があなたの仕事を確認したり、公開ページに表示されたりすることはありません。確認できるのは、あなたの仕事を見た人だけです。", "noItems": "まず実績を1つ以上追加してください。その後Goldieがレビューできます。"};
+ja.pricing.cost.review = "Goldieによる実績ページのレビュー（3つの視点）";
 export default ja;

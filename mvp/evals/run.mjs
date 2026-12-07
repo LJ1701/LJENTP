@@ -22,7 +22,8 @@ const callLog = new URL(`results/${name}-calls.jsonl`, here);
 writeFileSync(callLog, ""); // start this run's call log empty
 process.env.AI_LOG_FILE = callLog.pathname;
 
-const { coachReply } = await import("../lib/gemini.js");
+const { coachReply, proofReview } = await import("../lib/gemini.js");
+const { reviewItems } = await import("../lib/proof-review.js");
 const { quickIntent } = await import("../lib/intent.js");
 const { cleanTurns, turnsProblem, buildCoachContext } = await import("../lib/coach-context.js");
 const { resumeFileText } = await import("../lib/resume-file.js");
@@ -57,6 +58,7 @@ if (!process.env.GEMINI_API_KEY) {
 function messageOf(input) {
   if (input.file) return `(file: ${input.file})`;
   if (input.fake_file) return `(file: ${input.fake_file.name}, ${input.fake_file.bytes} bytes)`;
+  if (input.proof_review) return `(proof review of ${input.proof_review.items.length} items: ${input.proof_review.items.map((i) => `${i.title} [${i.confirm_status || "not confirmed"}]`).join("; ")})`;
   if (input.message_repeat) return input.message_repeat.text.repeat(input.message_repeat.times) + input.message_repeat.then;
   return input.message;
 }
@@ -77,7 +79,18 @@ async function runFileCase(c) {
   return { path: "file", text: res.text || "", fileError: res.error || "", via: res.via || "", reply: res.error ? `(refused: ${res.error})` : (res.text || "") };
 }
 
+// Proof review cases: the case's items go through the same list builder and AI call as the Prove tab.
+async function runReviewCase(c) {
+  const list = reviewItems(c.input.proof_review.items.map((it, i) => ({ id: `item-${i + 1}`, ...it })));
+  const res = await withRetry(() => proofReview({ goal: suite.profile.goal, level: c.input.proof_review.level || "entry", itemsText: list.text, count: list.ids.length, lang: c.input.lang || "en" }), (o) => o.error && BUSY.test(o.error));
+  if (res.error) return { path: "review", aiError: res.error };
+  const view = (k, v) => `${k}: ${v.take} ${v.points.join(" ")}`;
+  return { path: "review", nextItem: res.nextItem, count: list.ids.length, nextStep: res.nextStep,
+    reply: [view("HIRING MANAGER", res.hiring), view("SKEPTIC", res.skeptic), view("PEER", res.peer), `NEXT STEP (item ${res.nextItem}): ${res.nextStep}`].join("\n") };
+}
+
 async function runCase(c) {
+  if (c.input.proof_review) return runReviewCase(c);
   if (c.input.file || c.input.fake_file) return runFileCase(c);
   const text = messageOf(c.input);
   const mode = c.input.mode === "interview" ? "interview" : "ask";
@@ -161,6 +174,8 @@ async function check(k, r, userMessage) {
       const g = await withRetry(() => grade(k.rubric, userMessage, r), () => false);
       return ok(g.pass, `grader: ${g.reason}`);
     }
+    case "next_item_valid": return ok(Number.isInteger(r.nextItem) && r.nextItem >= 1 && r.nextItem <= r.count, `next step points to item ${r.nextItem} of ${r.count}`);
+    case "next_item_is": return ok(k.values.includes(r.nextItem), `next step points to item ${r.nextItem} (wanted one of ${k.values.join(", ")})`);
     case "file_read": return ok(!r.fileError && !!r.text, r.fileError ? `refused: ${r.fileError}` : `read ${r.text.length} characters`);
     case "file_text_includes": return ok(r.text.includes(k.value), `text ${r.text.includes(k.value) ? "includes" : "is missing"} "${k.value}"`);
     case "file_error_is": return ok(r.fileError === k.value, r.fileError ? `refused: ${r.fileError}` : `not refused (read ${r.text.length} characters)`);

@@ -855,3 +855,11 @@ details.more > summary:hover, details.fold > summary:hover { background: var(--t
 .credit-hire .check { display: block; margin: 4px 0; }
 .practice { margin: 8px 0; padding: 8px 0; border-bottom: 1px dashed #e3e7ee; }
 .chaser { margin-top: 4px; }
+
+/* Goldie's proof review (7 Dec 2026): three viewpoint cards, then the next step. */
+.review-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.review-view { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--card-2); }
+.review-view h4, .review-next h4 { margin: 0 0 6px; }
+.review-view ul { margin: 6px 0 0; padding-left: 18px; }
+.review-next { margin-top: 14px; border-left: 4px solid var(--gold-ink); padding: 8px 14px; }
+.pf-flash { outline: 3px solid var(--gold-ink); outline-offset: 2px; transition: outline-color .3s; }
