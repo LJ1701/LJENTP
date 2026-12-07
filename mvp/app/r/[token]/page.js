@@ -4,6 +4,8 @@ import { getT } from "@/lib/i18n-server";
 import { emailDomain, isPersonalDomain } from "@/lib/trust";
 import { answerReference, withdrawReference } from "./actions";
 import EmailStep from "./email-step";
+import { adminClient } from "@/lib/supabase/admin";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Confirm a reference · The Assist", robots: { index: false } };
@@ -19,6 +21,11 @@ export default async function ReferenceRequest({ params, searchParams }) {
   const [{ data }, { data: { user } }] = await Promise.all([supabase.rpc("reference_request", { token }), supabase.auth.getUser()]);
   const r = data && data[0];
   if (!r) notFound();
+  // Confirmation chaser: the first time someone other than the owner opens the request (robots don't count).
+  if (!/bot|crawl|spider|preview|facebookexternalhit|slack|whatsapp|telegram|discord|linkedin|twitter|skype/i.test((await headers()).get("user-agent") || "")) {
+    const db = adminClient();
+    if (db) await db.from("portfolio_items").update({ confirm_opened_at: new Date().toISOString() }).eq("confirm_token", token).is("confirm_opened_at", null).neq("user_id", user?.id || "00000000-0000-0000-0000-000000000000");
+  }
   const { t, lang } = await getT();
   const who = [r.ref_role, r.ref_org].filter(Boolean).join(", ");
   const answered = r.confirm_status === "confirmed" || r.confirm_status === "declined";

@@ -5,13 +5,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SKILLS, INTERESTS, SPORTS, CAREER_PATHS, buildPlanSteps, topMatches, label, gapStepIn, pathName } from "@/lib/careers";
 import { effectiveProfile } from "@/lib/detect";
-import { honestBullets, coachReply, tailorApplication } from "@/lib/gemini";
+import { honestBullets, coachReply, tailorApplication, recruiterRead, interviewFeedback } from "@/lib/gemini";
+import { pickRecruiter } from "@/lib/recruiter";
 import { searchJobs, searchLinks, jobsEnabled, postingText } from "@/lib/jobs";
 import { fitCheck } from "@/lib/fit";
 import { quickIntent, parseJobs } from "@/lib/intent";
 import { cleanTurns, turnsProblem, buildCoachContext, MAX_TURNS } from "@/lib/coach-context";
 import { resumeFileText } from "@/lib/resume-file";
-import { canUseAi, spendAnswer, FREE_ANSWERS } from "@/lib/billing";
+import { canUseAi, spendAnswer, FREE_ANSWERS, billingStatus, hasPro } from "@/lib/billing";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getT, getCountry, dictFor } from "@/lib/i18n-server";
 import { adzunaFor, countryName, isCountry } from "@/lib/countries";
@@ -336,8 +337,12 @@ export async function setPublic(formData) {
 
 // "I applied" on a job (Jobs tab): ticks the plan's "Apply to one opening" step, which is also what gives the
 // Jobs step its tick. Only the user says they applied; opening a job's link alone never ticks anything.
-export async function markApplied() {
+export async function markApplied(job) {
   const { supabase, user } = await currentUser();
+  // Application tracker (022_pro_plans.sql): "I applied" on a job card also adds it to the tracker.
+  if (job && clean(job.title, 200)) {
+    await supabase.from("applications").insert({ user_id: user.id, title: clean(job.title, 200), company: clean(job.company, 120), url: /^https?:\/\//.test(String(job.url || "")) ? clean(job.url, 500) : "", follow_up_on: plusDays(7) });
+  }
   const { data: plan } = await supabase.from("plans").select("steps").eq("user_id", user.id).maybeSingle();
   if (!plan) return { error: (await getT()).t("tabs.needTarget") };
   if (!plan.steps.some((s) => s.kind === "apply" && !s.done)) return { ok: true };
@@ -459,6 +464,14 @@ export async function checkFit(text) {
   return { fit };
 }
 
+// One job as the AI sees it: a posting from the search (its full text fetched) or a pasted one.
+async function jobTarget(job, pasted) {
+  const s = (v, n) => String(v || "").trim().slice(0, n);
+  return pasted
+    ? { title: s(pasted, 120).split("\n")[0], company: "", location: "", text: s(pasted, 8000) }
+    : { title: s(job && job.title, 200), company: s(job && job.company, 120), location: s(job && job.location, 120), text: await postingText({ id: s(job && job.id, 60), company: s(job && job.company, 120), snippet: s(job && job.snippet, 2000) }) };
+}
+
 // Tailored resume bullets and cover letter for one job: a posting from the search (job) or a pasted one
 // (pasted text). Written by AI only from the user's saved achievements; counts as one AI answer.
 export async function tailorApplicationFor(job, pasted) {
@@ -468,16 +481,112 @@ export async function tailorApplicationFor(job, pasted) {
   if (!profile) return { error: t("jobs.passportFirst") };
   if (!String(profile.achievements || "").trim()) return { error: t("ai.empty") };
   if (!(await canUseAi(user.id, CREDIT_COST.tailor_application))) return { error: t("billing.notEnough", { n: CREDIT_COST.tailor_application }), upgrade: true };
-  const s = (v, n) => String(v || "").trim().slice(0, n);
-  const target = pasted
-    ? { title: s(pasted, 120).split("\n")[0], company: "", location: "", text: s(pasted, 8000) }
-    : { title: s(job && job.title, 200), company: s(job && job.company, 120), location: s(job && job.location, 120), text: await postingText({ id: s(job && job.id, 60), company: s(job && job.company, 120), snippet: s(job && job.snippet, 2000) }) };
+  const target = await jobTarget(job, pasted);
   if (!target.title) return { error: t("jobs.pasteShort") };
   const eff = effectiveProfile(profile);
-  const res = await tailorApplication({ achievements: profile.achievements, skills: eff.skills.map(label).join(", "), goal: profile.goal, job: target });
+  // Proof-first application (Pro): confirmed references and the proof link go into the letter.
+  let confirmed = [], proofUrl = "";
+  if (hasPro(await billingStatus(user.id))) {
+    const [{ data: refs }, { data: pub }] = await Promise.all([
+      supabase.from("portfolio_items").select("ref_name, ref_role, ref_org, achievement, title").eq("kind", "reference").eq("confirm_status", "confirmed").limit(6),
+      supabase.from("sports_profiles").select("is_public, public_code").eq("user_id", user.id).maybeSingle()
+    ]);
+    confirmed = (refs || []).filter((r) => r.ref_name).map((r) => ({ name: clean(r.ref_name, 80), role: clean(r.ref_role, 80), org: clean(r.ref_org, 80), achievement: clean(r.achievement || r.title, 300) }));
+    proofUrl = pub?.is_public && pub.public_code ? `https://theassist.vercel.app/p/${pub.public_code}` : "";
+  }
+  const res = await tailorApplication({ achievements: profile.achievements, skills: eff.skills.map(label).join(", "), goal: profile.goal, job: target, confirmed, proofUrl });
   if (res.error) return { error: t(`ai.${res.error}`) };
   await spendAnswer(user.id, CREDIT_COST.tailor_application);
   return res;
+}
+
+// Recruiter check (Pro only, 5 Dec 2026): an AI recruiter matched to the user's level reads the tailored
+// application (the version the user edited) the way a first screen would. It reads; the user decides what to change.
+export async function recruiterCheckFor(job, pasted, letter, bullets) {
+  const { supabase, user } = await currentUser();
+  const { t, lang } = await getT();
+  const status = await billingStatus(user.id);
+  if (!hasPro(status)) return { error: t("recruiter.proOnly"), upgrade: true };
+  if (!(await canUseAi(user.id, CREDIT_COST.recruiter_check))) return { error: t("billing.notEnough", { n: CREDIT_COST.recruiter_check }), upgrade: true };
+  const { data: profile } = await supabase.from("sports_profiles").select("achievements, career_level, is_public, public_code").eq("user_id", user.id).maybeSingle();
+  if (!profile || !String(profile.achievements || "").trim()) return { error: t("ai.empty") };
+  const target = await jobTarget(job, pasted);
+  if (!target.title) return { error: t("jobs.pasteShort") };
+  const rec = pickRecruiter(profile.achievements, `${target.title}\n${target.text}`, profile.career_level);
+  const proofUrl = profile.is_public && profile.public_code ? `https://theassist.vercel.app/p/${profile.public_code}` : "";
+  const res = await recruiterRead({ system: rec.system, achievements: profile.achievements, job: target, letter: clean(letter, 4000),
+    bullets: (Array.isArray(bullets) ? bullets : []).map((b) => clean(b, 300)).filter(Boolean).slice(0, 6), proofUrl, lang });
+  if (res.error) return { error: t(`ai.${res.error}`) };
+  await spendAnswer(user.id, CREDIT_COST.recruiter_check);
+  return { ...res, level: rec.level, agency: rec.agency, tech: rec.tech };
+}
+
+// Interview practice (Pro only): feedback on a written answer to one of the recruiter check's questions,
+// from the same recruiter.
+export async function practiceAnswerFor(job, pasted, question, answer) {
+  const { supabase, user } = await currentUser();
+  const { t, lang } = await getT();
+  if (!hasPro(await billingStatus(user.id))) return { error: t("recruiter.proOnly"), upgrade: true };
+  if (!clean(answer, 10)) return { error: t("interview.empty") };
+  if (!(await canUseAi(user.id, CREDIT_COST.interview_feedback))) return { error: t("billing.notEnough", { n: CREDIT_COST.interview_feedback }), upgrade: true };
+  const { data: profile } = await supabase.from("sports_profiles").select("achievements, career_level").eq("user_id", user.id).maybeSingle();
+  if (!profile) return { error: t("jobs.passportFirst") };
+  const target = await jobTarget(job, pasted);
+  const rec = pickRecruiter(profile.achievements, `${target.title}\n${target.text}`, profile.career_level);
+  const res = await interviewFeedback({ system: rec.system, achievements: profile.achievements, job: target, question: clean(question, 400), answer: clean(answer, 3000), lang });
+  if (res.error) return { error: t(`ai.${res.error}`) };
+  await spendAnswer(user.id, CREDIT_COST.interview_feedback);
+  return res;
+}
+
+// Application tracker and hire report (5 Dec 2026). Adding and "hired" are for everyone; the other statuses
+// and follow-up dates are Pro.
+const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const STATUSES = ["applied", "interview", "offer", "hired", "rejected"];
+const isId = (id) => /^[0-9a-f-]{36}$/i.test(String(id || ""));
+
+export async function addApplication(title, company, url) {
+  const { supabase, user } = await currentUser();
+  const { t } = await getT();
+  if (!clean(title, 200)) return { error: t("tracker.needTitle") };
+  const row = { user_id: user.id, title: clean(title, 200), company: clean(company, 120), url: /^https?:\/\//.test(String(url || "")) ? clean(url, 500) : "", follow_up_on: plusDays(7) };
+  const { data, error } = await supabase.from("applications").insert(row).select("id, title, company, url, status, applied_at, follow_up_on, credited").single();
+  if (error) return { error: t("tracker.error") };
+  revalidatePath("/profile");
+  return { app: data };
+}
+
+export async function setApplicationStatus(id, status) {
+  const { supabase, user } = await currentUser();
+  const { t } = await getT();
+  if (!isId(id) || !STATUSES.includes(status)) return { error: t("tracker.error") };
+  if (status !== "hired" && !hasPro(await billingStatus(user.id))) return { error: t("tracker.proOnly") };
+  const { error } = await supabase.from("applications").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) return { error: t("tracker.error") };
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
+export async function setFollowUp(id, date) {
+  const { supabase, user } = await currentUser();
+  const { t } = await getT();
+  if (!isId(id) || (date && !/^\d{4}-\d{2}-\d{2}$/.test(date))) return { error: t("tracker.error") };
+  if (!hasPro(await billingStatus(user.id))) return { error: t("tracker.proOnly") };
+  const { error } = await supabase.from("applications").update({ follow_up_on: date || null, updated_at: new Date().toISOString() }).eq("id", id);
+  return error ? { error: t("tracker.error") } : { ok: true };
+}
+
+// Hire report: credit the confirmed references who helped (only the user's own confirmed references count).
+export async function creditHire(id, refIds) {
+  const { supabase } = await currentUser();
+  const { t } = await getT();
+  if (!isId(id)) return { error: t("tracker.error") };
+  const ids = (Array.isArray(refIds) ? refIds : []).filter(isId).slice(0, 20);
+  const { data: refs } = ids.length ? await supabase.from("portfolio_items").select("id").in("id", ids).eq("kind", "reference").eq("confirm_status", "confirmed") : { data: [] };
+  const { error } = await supabase.from("applications").update({ credited: (refs || []).map((r) => r.id), updated_at: new Date().toISOString() }).eq("id", id).eq("status", "hired");
+  if (error) return { error: t("tracker.error") };
+  revalidatePath("/profile");
+  return { ok: true };
 }
 
 // Adds the 1-week "close the gap" step for a skill to the saved plan, from a gap found by the fit check.
@@ -505,8 +614,23 @@ export async function referenceConfirmLink(id) {
   if (!/^[0-9a-f-]{36}$/i.test(String(id || ""))) return { error: t("confirm.linkError") };
   const { data, error } = await supabase.rpc("reference_confirm_link", { item: id });
   if (error || !data) return { error: t("confirm.linkError") };
+  // Confirmation chaser (022_pro_plans.sql): remember when the request was first made.
+  const db = adminClient();
+  if (db) await db.from("portfolio_items").update({ confirm_requested_at: new Date().toISOString() }).eq("id", id).is("confirm_requested_at", null);
   revalidatePath("/profile");
   return { url: `https://theassist.vercel.app/r/${data}` };
+}
+
+// Confirmation chaser (Pro): the owner sent a reminder (from their own email or phone); remember when.
+export async function markReminded(id) {
+  const { supabase, user } = await currentUser();
+  if (!/^[0-9a-f-]{36}$/i.test(String(id || ""))) return { error: true };
+  if (!hasPro(await billingStatus(user.id))) return { error: true };
+  const { data: own } = await supabase.from("portfolio_items").select("id").eq("id", id).maybeSingle();
+  const db = adminClient();
+  if (!own || !db) return { error: true };
+  await db.from("portfolio_items").update({ reminded_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
+  return { ok: true };
 }
 
 // Link ownership, step 1: a short code the owner pastes into the page they linked to (video description, bio, post).

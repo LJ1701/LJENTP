@@ -282,17 +282,28 @@ const TAILOR_SCHEMA = {
   required: ["bullets", "cover_letter", "matched", "gaps"]
 };
 
-export async function tailorApplication({ achievements, skills, goal, job }) {
+// Proof-first application (Pro, 5 Dec 2026): the letter may cite work a named person confirmed, word for word,
+// and end with the user's proof link, so the employer sees confirmations, not just claims.
+const PROOF_FIRST = `
+5. CONFIRMED WORK is work a named person confirmed from their work account. In the cover letter, cite the 1 or 2
+   confirmations most relevant to this job, using the name, role and organisation exactly as given, for example:
+   "...which Jordan Rivera, Operations Manager at the Texas Legends, confirmed." Never change or add to them.
+6. End the letter with one plain line that gives the PROOF LINK, the candidate's own page, for example:
+   "My work, and who confirmed it: <link>". Use the link exactly as given.`;
+
+export async function tailorApplication({ achievements, skills, goal, job, confirmed = [], proofUrl = "" }) {
   const text = String(achievements || "").trim();
   if (!text) return { error: FALLBACK.empty };
   if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
   const posting = [`TITLE: ${job.title}`, `EMPLOYER: ${job.company || "(not given)"}`, job.location ? `LOCATION: ${job.location}` : "", `POSTING:\n${job.text}`].filter(Boolean).join("\n").slice(0, 8000);
+  const proofFirst = confirmed.length > 0 || !!proofUrl;
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const res = await generate(ai, { feature: "tailor_application",
-      contents: `ACHIEVEMENTS:\n${text.slice(0, 4000)}\n\nSKILLS: ${skills || "(none ticked)"}\nGOAL: ${goal || "(not given)"}\n\nJOB POSTING:\n${posting}`,
+      contents: `ACHIEVEMENTS:\n${text.slice(0, 4000)}\n\nSKILLS: ${skills || "(none ticked)"}\nGOAL: ${goal || "(not given)"}\n\nJOB POSTING:\n${posting}`
+        + (proofFirst ? `\n\nCONFIRMED WORK:\n${confirmed.map((c) => `- "${c.achievement}" confirmed by ${c.name}${c.role ? `, ${c.role}` : ""}${c.org ? ` at ${c.org}` : ""}`).join("\n")}\n\nPROOF LINK: ${proofUrl || "(none)"}` : ""),
       config: {
-        systemInstruction: TAILOR_RULES, temperature: 0.3, maxOutputTokens: 2500,
+        systemInstruction: TAILOR_RULES + (proofFirst ? PROOF_FIRST : ""), temperature: 0.3, maxOutputTokens: 2500,
         responseMimeType: "application/json", responseSchema: TAILOR_SCHEMA,
         thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(25000)
       }
@@ -302,15 +313,98 @@ export async function tailorApplication({ achievements, skills, goal, job }) {
     const bullets = all.filter((b) => !inventsNumbers(b, text)).slice(0, 5);
     const letter = String(out.cover_letter || "").trim();
     if (!bullets.length && !letter) return { error: FALLBACK.error };
-    const known = `${text} ${posting}`.replace(/,/g, "");
-    const unverified = [...new Set((letter.replace(/,/g, "").match(/\d+(\.\d+)?/g) || []).filter((n) => !known.includes(n)))];
+    const known = `${text} ${posting} ${confirmed.map((c) => c.achievement).join(" ")}`.replace(/,/g, "");
+    const unverified = [...new Set((letter.replace(/https?:\/\/\S+/g, "").replace(/,/g, "").match(/\d+(\.\d+)?/g) || []).filter((n) => !known.includes(n)))];
     const clean = (a) => (Array.isArray(a) ? a.map((x) => String(x).trim()).filter(Boolean).slice(0, 6) : []);
-    return { bullets, dropped: all.length - bullets.length, letter, unverified, matched: clean(out.matched), gaps: clean(out.gaps) };
+    const cited = confirmed.filter((c) => c.name && letter.includes(c.name)).map((c) => c.name);
+    return { bullets, dropped: all.length - bullets.length, letter, unverified, matched: clean(out.matched), gaps: clean(out.gaps), proofFirst, cited };
   } catch (err) {
     const msg = String((err && (err.status || err.message)) || "");
     if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
     if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
     console.error("Gemini tailor failed:", msg.slice(0, 200));
+    return { error: FALLBACK.error };
+  }
+}
+
+// Recruiter check (Pro, 5 Dec 2026): an AI recruiter matched to the user's level (lib/recruiter.js) reads the
+// tailored application the way a first screen would, before the employer does. It reads; it doesn't rewrite.
+const STR = { type: "string" }, LIST = { type: "array", items: { type: "string" } };
+const RECRUITER_SCHEMA = {
+  type: "object",
+  properties: {
+    keep_reading: { type: "string", enum: ["yes", "maybe", "no"] }, why: STR,
+    scorecard: { type: "array", items: { type: "object", properties: { must_have: STR, status: { type: "string", enum: ["proven", "claimed", "missing"] }, note: STR }, required: ["must_have", "status", "note"] } },
+    skip_phrases: LIST, unsupported: LIST, fixes: LIST, questions: LIST
+  },
+  required: ["keep_reading", "why", "scorecard", "skip_phrases", "unsupported", "fixes", "questions"]
+};
+
+export async function recruiterRead({ system, achievements, job, letter, bullets, proofUrl, lang = "en" }) {
+  if (!String(letter || "").trim() && !(bullets || []).length) return { error: FALLBACK.empty };
+  if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
+  const posting = [`TITLE: ${job.title}`, `EMPLOYER: ${job.company || "(not given)"}`, `POSTING:\n${job.text}`].join("\n").slice(0, 8000);
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await generate(ai, { feature: "recruiter_check",
+      contents: `ACHIEVEMENTS:\n${String(achievements || "").slice(0, 4000)}\n\nJOB:\n${posting}\n\nPROOF LINK (the candidate's own page): ${proofUrl || "(none)"}\n\nAPPLICATION (cover letter):\n${String(letter || "").slice(0, 4000)}\n\nRESUME BULLETS:\n${(bullets || []).join("\n").slice(0, 2000)}`,
+      config: {
+        systemInstruction: `${system}\nWrite every text field in ${LANG_ENGLISH[lang] || "English"}.`, temperature: 0.3, maxOutputTokens: 2500,
+        responseMimeType: "application/json", responseSchema: RECRUITER_SCHEMA,
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(25000)
+      }
+    });
+    const out = JSON.parse(String(res.text || "{}"));
+    const clean = (a, n) => (Array.isArray(a) ? a.map((x) => String(x).trim()).filter(Boolean).slice(0, n) : []);
+    const scorecard = (Array.isArray(out.scorecard) ? out.scorecard : []).slice(0, 6)
+      .map((r) => ({ must_have: String(r.must_have || "").trim(), status: ["proven", "claimed", "missing"].includes(r.status) ? r.status : "missing", note: String(r.note || "").trim() }))
+      .filter((r) => r.must_have);
+    if (!scorecard.length && !out.why) return { error: FALLBACK.error };
+    return { keep: ["yes", "maybe", "no"].includes(out.keep_reading) ? out.keep_reading : "maybe", why: String(out.why || "").trim(), scorecard,
+      skip: clean(out.skip_phrases, 3), unsupported: clean(out.unsupported, 4), fixes: clean(out.fixes, 3), questions: clean(out.questions, 2) };
+  } catch (err) {
+    const msg = String((err && (err.status || err.message)) || "");
+    if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
+    if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
+    console.error("Gemini recruiter check failed:", msg.slice(0, 200));
+    return { error: FALLBACK.error };
+  }
+}
+
+// Interview practice (Pro, 5 Dec 2026): the same recruiter who read the application asks one of their
+// questions; the user answers in writing; this gives feedback the way that recruiter would.
+const INTERVIEW_SCHEMA = {
+  type: "object",
+  properties: {
+    verdict: { type: "string", enum: ["strong", "okay", "weak"] }, why: STR,
+    good: LIST, improve: LIST, outline: LIST
+  },
+  required: ["verdict", "why", "good", "improve", "outline"]
+};
+
+export async function interviewFeedback({ system, achievements, job, question, answer, lang = "en" }) {
+  if (!String(answer || "").trim()) return { error: FALLBACK.empty };
+  if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await generate(ai, { feature: "interview_feedback",
+      contents: `ACHIEVEMENTS:\n${String(achievements || "").slice(0, 4000)}\n\nJOB: ${job.title}${job.company ? ` at ${job.company}` : ""}\n${String(job.text || "").slice(0, 3000)}\n\nYOUR QUESTION:\n${question}\n\nTHEIR ANSWER:\n${String(answer).slice(0, 3000)}`,
+      config: {
+        systemInstruction: `${system}\nThis is now a practice interview. You asked YOUR QUESTION; judge THEIR ANSWER like you would in a real screen: is it specific, does it use a real example with a result (situation, action, result), does it answer what you asked, is it the right length. verdict strong/okay/weak with one sentence why; up to 2 things that worked; up to 3 concrete improvements; and an outline (3 to 5 short points) of a stronger answer built ONLY from their ACHIEVEMENTS and their answer. Never invent experience, numbers or results. Write every text field in ${LANG_ENGLISH[lang] || "English"}.`,
+        temperature: 0.3, maxOutputTokens: 1500,
+        responseMimeType: "application/json", responseSchema: INTERVIEW_SCHEMA,
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(20000)
+      }
+    });
+    const out = JSON.parse(String(res.text || "{}"));
+    const clean = (a, n) => (Array.isArray(a) ? a.map((x) => String(x).trim()).filter(Boolean).slice(0, n) : []);
+    if (!out.why) return { error: FALLBACK.error };
+    return { verdict: ["strong", "okay", "weak"].includes(out.verdict) ? out.verdict : "okay", why: String(out.why).trim(), good: clean(out.good, 2), improve: clean(out.improve, 3), outline: clean(out.outline, 5) };
+  } catch (err) {
+    const msg = String((err && (err.status || err.message)) || "");
+    if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
+    if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
+    console.error("Gemini interview feedback failed:", msg.slice(0, 200));
     return { error: FALLBACK.error };
   }
 }

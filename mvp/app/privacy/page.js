@@ -22,6 +22,7 @@ export default function Privacy() {
 
       <h2>What is public</h2>
       <p>Nothing is public until you turn on your public proof link. Then the items you chose, their trust labels and your badges are visible to anyone with the link. You can turn it off at any time.</p>
+      <p>When someone else opens your public proof link, we record the date, the website they came from (for example teamworkonline.com) and their country, so you can see that your link was opened. We never record who they are or their IP address. Your own visits and link-preview robots aren't counted.</p>
 
       <h2>Who else handles your data</h2>
       <ul>

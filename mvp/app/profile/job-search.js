@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition, useEffect } from "react";
-import { findJobs, checkFit, addGapToPlan, tailorApplicationFor, markApplied } from "./actions";
+import { findJobs, checkFit, addGapToPlan, tailorApplicationFor, recruiterCheckFor, practiceAnswerFor, markApplied } from "./actions";
 import CopyButton from "./copy-button";
 import ShareButtons from "../share-buttons";
 import { PENDING_KEY, agoText } from "../home-search";
@@ -30,6 +30,7 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
       {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade ? <> <a href="/pricing">{t("billing.seePlans")}</a></> : <> <button type="button" className="ghost mini" onClick={run} disabled={busy}>{t("tailor.retry")}</button></>}</p>}
       {res && !res.error && (
         <>
+          <p><small>{res.proofFirst ? <><span className="badge">{t("recruiter.pro")}</span> {res.cited?.length ? t("proofFirst.cited", { names: res.cited.join(", ") }) : t("proofFirst.linkOnly")}</> : t("proofFirst.teaser")}</small></p>
           {res.matched.length > 0 && <p><small><strong>{t("tailor.matched")}</strong> {res.matched.join(" · ")}</small></p>}
           {res.gaps.length > 0 && <p><small><strong>{t("tailor.gaps")}</strong> {res.gaps.join(" · ")}</small></p>}
           {res.bullets.length > 0 && (
@@ -50,7 +51,82 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
             </>
           )}
           <p><small>{t("tailor.note")}</small></p>
+          <RecruiterCheck job={job} pasted={pasted} letter={letter} bullets={res.bullets} />
         </>
+      )}
+    </div>
+  );
+}
+
+// Interview practice (Pro): answer one of the recruiter's questions in writing, get that recruiter's feedback.
+function Practice({ q, job, pasted }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [res, setRes] = useState(null);
+  const [busy, start] = useTransition();
+  const run = () => start(async () => {
+    setRes(await practiceAnswerFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", q, answer));
+  });
+  return (
+    <div className="practice">
+      <p>{q} {!open && <button type="button" className="ghost mini" onClick={() => setOpen(true)}>{t("interview.practice")}</button>}</p>
+      {open && (
+        <>
+          <textarea rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t("interview.placeholder")} aria-label={t("interview.placeholder")} maxLength={3000} />
+          <button type="button" onClick={run} disabled={busy || answer.trim().length < 10}>{busy ? t("interview.working") : <>{t("interview.feedback")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.interview_feedback })}</small></>}</button>
+          {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+          {res && !res.error && (
+            <div className="recruiter-read">
+              <p className={`keep keep-${res.verdict === "strong" ? "yes" : res.verdict === "okay" ? "maybe" : "no"}`}><strong>{t(`interview.verdict.${res.verdict}`)}</strong> {res.why}</p>
+              {res.good.length > 0 && <><h5>{t("interview.good")}</h5><ul>{res.good.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+              {res.improve.length > 0 && <><h5>{t("interview.improve")}</h5><ul>{res.improve.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+              {res.outline.length > 0 && <><h5>{t("interview.outline")}</h5><ol>{res.outline.map((x, i) => <li key={i}>{x}</li>)}</ol></>}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Recruiter check (Pro): an AI recruiter at the user's level reads the application above, as edited.
+function RecruiterCheck({ job, pasted, letter, bullets }) {
+  const { t } = useT();
+  const [res, setRes] = useState(null);
+  const [busy, start] = useTransition();
+  const run = () => start(async () => {
+    setRes(await recruiterCheckFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", letter, bullets));
+  });
+  const List = ({ title, items }) => items.length > 0 && <><h5>{title}</h5><ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul></>;
+  return (
+    <div className="recruiter-check">
+      <h4>{t("recruiter.title")} <span className="badge">{t("recruiter.pro")}</span></h4>
+      <p className="muted"><small>{t("recruiter.lead")}</small></p>
+      <button type="button" className={res && !res.error ? "ghost" : ""} onClick={run} disabled={busy}>
+        {busy ? t("recruiter.working") : <>{res && !res.error ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}
+      </button>
+      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+      {res && !res.error && (
+        <div className="recruiter-read">
+          <p><small>{t("recruiter.who", { level: t(`recruiter.level.${res.level}`), where: t(res.agency ? "recruiter.agency" : "recruiter.inhouse"), kind: t(res.tech ? "recruiter.specialist" : "recruiter.generalist") })}</small></p>
+          <p className={`keep keep-${res.keep}`}><strong>{t(`recruiter.keep.${res.keep}`)}</strong> {res.why}</p>
+          {res.scorecard.length > 0 && (
+            <table className="scorecard"><tbody>
+              {res.scorecard.map((r, i) => <tr key={i}><td>{r.must_have}</td><td className={`sc-${r.status}`}>{t(`recruiter.status.${r.status}`)}</td><td><small>{r.note}</small></td></tr>)}
+            </tbody></table>
+          )}
+          <List title={t("recruiter.fixes")} items={res.fixes} />
+          <List title={t("recruiter.skip")} items={res.skip} />
+          <List title={t("recruiter.unsupported")} items={res.unsupported} />
+          {res.questions.length > 0 && (
+            <>
+              <h5>{t("recruiter.questions")}</h5>
+              {res.questions.map((q, i) => <Practice key={i} q={q} job={job} pasted={pasted} />)}
+            </>
+          )}
+          <p><small>{t("recruiter.note")}</small></p>
+        </div>
       )}
     </div>
   );
@@ -118,7 +194,7 @@ export function JobResults({ result, compact = false }) {
   // After "Apply" opens a posting, ask once: "I applied" ticks the plan's apply step (and the Jobs step).
   const [applied, setApplied] = useState({});
   const [, startApplied] = useTransition();
-  const sayApplied = (id) => startApplied(async () => { const r = await markApplied(); setApplied((a) => ({ ...a, [id]: r.error ? r.error : "done" })); });
+  const sayApplied = (j) => startApplied(async () => { const r = await markApplied({ title: j.title, company: j.company, url: j.url }); setApplied((a) => ({ ...a, [j.id]: r.error ? r.error : "done" })); });
   const links = (list) => list.map(([site, url], i) => <span key={site}>{i > 0 && " · "}<a href={url} target="_blank" rel="noopener noreferrer">{site}</a></span>);
   return (
     <div className={compact ? "job-results compact" : "job-results"} aria-live="polite">
@@ -147,7 +223,7 @@ export function JobResults({ result, compact = false }) {
               </div>
               <div className="job-actions">
                 <a className="cta small" href={j.url} target="_blank" rel="noopener noreferrer" onClick={() => setApplied((a) => ({ ...a, [j.id]: a[j.id] || "ask" }))}>{t("jobs.apply")}</a>
-                {applied[j.id] === "ask" && <button type="button" className="ghost" onClick={() => sayApplied(j.id)}>{t("jobs.iApplied")}</button>}
+                {applied[j.id] === "ask" && <button type="button" className="ghost" onClick={() => sayApplied(j)}>{t("jobs.iApplied")}</button>}
                 {applied[j.id] === "done" && <small className="ok">{t("jobs.appliedSaved")}</small>}
                 {applied[j.id] && !["ask", "done"].includes(applied[j.id]) && <small className="warn">{applied[j.id]}</small>}
                 <button type="button" className="ghost" aria-expanded={open === j.id} onClick={() => setOpen(open === j.id ? null : j.id)}>{open === j.id ? t("jobs.hideFit") : t("jobs.fitCheck")}</button>
