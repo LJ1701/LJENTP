@@ -210,17 +210,17 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Employers pay full price, with no cheap or free plan:**
 - **Owner's decision, 6 Dec 2026: employers stay free until candidates have proof, then get a paid plan.** The pricing page already says "Free for now". Charging before there are enough candidates with confirmed proof would slow how many employers join, and employers joining is step 3 of the network of proof. When the paid plan starts, the price below applies.
 - **Pro stays $30 a month** (6 Dec 2026; $40 was considered). At $30 Pro is cheaper than TeamWork MVP Access ($59.99 activation + $5 a month) for the first 2 months only; at $40, for month 1 only. **The Assist competes with TeamWork Online and the other competitors; it is not a companion to them** (owner, 6 Dec 2026). Pasting the proof link into TeamWork's cover letter box is only how candidates can use it today; the goal is employers posting and hiring on The Assist directly, where the confirmations live. So the moat is built here, never handed to a competitor. Schools and employers are the main revenue; Pro and packs are steady extras.
-- $2,500–6,000 a year to search candidates by role and country, post jobs and contact candidates (a hypothesis from the price tiers in research).
+- **At least $5,000 a year** (owner's minimum, 6 Dec 2026; was $2,500–6,000) to search candidates by role and country, post jobs and contact candidates. Untested: no hiring manager has been asked yet. Schools' student programs (from $1,500 a year) are a separate product.
 - Schools and athletic departments hire too, so they count as employers.
 
 **Not sold, ever:** paying to show up first when employers search. Ranking stays about the proof.
 
 **Markets: Texas first, then national, then global.**
-- **Texas, year 3 (updated 6 Dec 2026 for Pro at $30 / $10 students, 600 credits, and $5 packs of 15):** $189K / $799K / $3.12M a year (conservative / base / optimistic). Users bring in 73–77% of that. The share of users on Pro (3% / 5% / 8%) was set when Pro was $9; at $30 fewer may pay. At 2.5% on Pro, base is about $552K.
-- **AI cost, year 3 (after Google's price rise):** $8K / $36K / $142K. Margin on AI credits: 94% / 93% / 92%. Revenue left after AI cost: $181K / $763K / $2.98M (before staff and hosting).
-- **United States, year 5:** $2.1M / $8.7M / $34.0M, the Texas model scaled by population.
+- **Texas, year 3 (updated 6 Dec 2026 for Pro at $30 / $10 students, 600 credits, and $5 packs of 15):** $234K / $852K / $3.12M a year (conservative / base / optimistic; employers at $5,000 / $5,000 / $6,000 a year). Users bring in 62–73% of that. Paid feedback ($74K of the base) isn't built yet; without it the base is about $778K. The share of users on Pro (3% / 5% / 8%) was set when Pro was $9; at $30 fewer may pay. At 2.5% on Pro, base is about $605K.
+- **AI cost, year 3 (after Google's price rise):** $8K / $36K / $142K. Margin on AI credits: 94% / 93% / 92%. Revenue left after AI cost: $225K / $816K / $2.98M (before staff and hosting).
+- **United States, year 5:** $2.5M / $9.3M / $34.0M, the Texas model scaled by population.
 - **Global:** next. Job search already covers 19 countries.
-- **Every input is an assumption.** Users only lead if The Assist reaches about 1.4% or more of Texas sports job seekers by year 3 (base case).
+- **Every input is an assumption.** Users only lead if The Assist reaches about 1.8% or more of Texas sports job seekers by year 3 (base case).
 
 **Evidence, both ways (honest):**
 - **For users paying:** person-3 pays a talent coach for detailed feedback on his work, and says peers pay "like, 30 bucks a month" for a sportscaster job-lead list (second-hand, price unverified). What people pay for is **people and access**.
