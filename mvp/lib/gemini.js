@@ -409,6 +409,61 @@ export async function interviewFeedback({ system, achievements, job, question, a
   }
 }
 
+// Goldie's proof review (7 Dec 2026): one AI call, three viewpoints (hiring manager, skeptic, peer) on the
+// user's whole proof page, then ONE next step that serves the network of proof: usually "ask the person who saw
+// X to confirm it". Private to the user. It is feedback, never a confirmation: the status of each item comes
+// from the database (lib/proof-review.js) and Goldie may not call anything confirmed or verified that isn't.
+const REVIEW_RULES = `You are Goldie, the career coach in The Assist, reviewing someone's proof page for a job in the sports industry.
+Read their target role, level and numbered PROOF ITEMS. Each item has a status set by the app: trust it exactly.
+Give three short, honest, specific viewpoints. Be critical but kind; never flatter.
+- hiring: a hiring manager for their target role. Would this page get them an interview? What stands out, what is vague?
+- skeptic: someone hunting for claims they would doubt. Quote each specific claim (a number, a result) whose item is NOT confirmed, say plainly that nothing backs it up yet, and say what would.
+- peer: someone already doing that job. What do people in this role usually show that is missing here?
+Each viewpoint: "take" (one or two sentences) and up to 3 "points". Refer to items by their title, never by number.
+Then next_item and next_step: the ONE action that would most strengthen the page.
+Prefer asking the person who saw the user's strongest unconfirmed work to confirm it (next_item = that item's number).
+If no item names a person, next_step says which item to add a person who saw the work to, and next_item = that item's number.
+If there are no useful items, next_item = 0 and next_step says what single piece of work to add first.
+Rules: Never say an item is confirmed, verified or checked unless its status says CONFIRMED (or link ownership checked, for that check only).
+You are not confirming anything yourself and must not sound like you are. Never invent experience, employers, numbers or results.
+No score, no rating out of 10, no hiring verdict. No markdown.`;
+
+const VIEW = { type: "object", properties: { take: { type: "string" }, points: { type: "array", items: { type: "string" } } }, required: ["take", "points"] };
+const REVIEW_SCHEMA = {
+  type: "object",
+  properties: { hiring: VIEW, skeptic: VIEW, peer: VIEW, next_item: { type: "integer" }, next_step: { type: "string" } },
+  required: ["hiring", "skeptic", "peer", "next_item", "next_step"]
+};
+
+export async function proofReview({ goal, level, itemsText, count, lang = "en" }) {
+  if (!String(itemsText || "").trim()) return { error: FALLBACK.empty };
+  if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
+  try {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const res = await generate(ai, { feature: "proof_review",
+      contents: `TARGET ROLE: ${String(goal || "not given").slice(0, 200)}\nLEVEL: ${String(level || "not given").slice(0, 40)}\n\nPROOF ITEMS:\n${String(itemsText).slice(0, 6000)}`,
+      config: {
+        systemInstruction: `${REVIEW_RULES}\nWrite every text field in ${LANG_ENGLISH[lang] || "English"}. Keep item titles exactly as written.`,
+        temperature: 0.3, maxOutputTokens: 1800,
+        responseMimeType: "application/json", responseSchema: REVIEW_SCHEMA,
+        thinkingConfig: { thinkingLevel: "minimal" }, abortSignal: AbortSignal.timeout(20000)
+      }
+    });
+    const out = JSON.parse(String(res.text || "{}"));
+    const view = (v) => ({ take: String(v?.take || "").trim(), points: (Array.isArray(v?.points) ? v.points : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 3) });
+    const r = { hiring: view(out.hiring), skeptic: view(out.skeptic), peer: view(out.peer) };
+    if (!r.hiring.take || !r.skeptic.take || !r.peer.take) return { error: FALLBACK.error };
+    const n = Number.isInteger(out.next_item) && out.next_item >= 1 && out.next_item <= count ? out.next_item : 0;
+    return { ...r, nextItem: n, nextStep: String(out.next_step || "").trim() };
+  } catch (err) {
+    const msg = String((err && (err.status || err.message)) || "");
+    if (/429|quota|exhaust|rate/i.test(msg)) return { error: FALLBACK.limit };
+    if (/abort|timeout/i.test(msg) || (err && err.name === "AbortError")) return { error: FALLBACK.slow };
+    console.error("Gemini proof review failed:", msg.slice(0, 200));
+    return { error: FALLBACK.error };
+  }
+}
+
 // "Prove a skill" feedback (lib/assessments.js): private coaching on one timed work sample. Only the candidate
 // sees it; the public proof page shows the work itself, never a score. The model checks the answer against the
 // task's rubric and its data, and must flag facts that contradict the task data instead of inventing new ones.

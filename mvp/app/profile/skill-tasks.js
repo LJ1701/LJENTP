@@ -193,7 +193,6 @@ export default function SkillTasks({ attempts = [], matchIdx = [], ready = true,
           </button>
         ))}
       </div>
-      <p className="pf-meta"><small>{t(`level.about.${lvl}`)}{!level ? ` ${t("level.setHint")}` : ""}</small></p>
       {!levelTasks.length && <p className="muted">{t("level.soon")}</p>}
       {levelTasks.length > 0 && (
         <>

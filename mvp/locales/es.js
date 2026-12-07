@@ -690,4 +690,11 @@ Object.assign(es.pricing, {"packItems": ["Alcanza para unas {apps} candidaturas 
 Object.assign(es.paid, {"packNudge": "Llevas {spent} en paquetes de créditos este mes. Cuentan para Pro, que da 600 créditos al mes y todas las funciones Pro.", "seePro": "Ver Pro"});
 Object.assign(es.pricing, {"packCounts": "Si te pasas a Pro ahora, los {spent} que gastaste en paquetes de créditos este mes se descuentan de tu primer pago: {price} en vez de {full}.", "packNudge": "Llevas {spent} en paquetes de créditos este mes. Pásate a Pro ahora y se descuentan de tu primer pago: {price} en vez de {full}, con 600 créditos al mes y todas las funciones Pro."});
 es.paid.packNudge = "Llevas {spent} en paquetes de créditos este mes. Si te pasas a Pro, se descuentan de tu primer pago.";
+es.review = {"title": "La revisión de Goldie", "lead": "Goldie lee tus pruebas como lo harían tres personas: quien contrata, un escéptico y alguien que ya tiene ese trabajo. Solo tú lo ves. Goldie lee tus títulos y descripciones, no tus archivos ni enlaces.", "btn": "Pedir la revisión de Goldie", "again": "Revisar de nuevo", "working": "Goldie está leyendo tus pruebas…", "hiring": "Quien contrata", "skeptic": "El escéptico", "peer": "Alguien en ese trabajo", "next": "Tu siguiente paso", "goConfirm": "Ir a este elemento y pedir confirmación", "goItem": "Ir a este elemento", "note": "Esto es una opinión, no una prueba: nada de esto confirma tu trabajo ni aparece en tu página pública. Solo quien vio tu trabajo puede confirmarlo.", "noItems": "Añade primero al menos un trabajo; luego Goldie podrá revisarlo."};
+es.pricing.cost.review = "Revisión de Goldie de tu página de pruebas (3 puntos de vista)";
+es.level.opt = {"entry": "Inicial (0–2 años)", "experienced": "Con experiencia (3–7 años o mando)", "executive": "Directivo (Director, VP, alta dirección)"};
+es.tabs.shareTip = "Tu portafolio está vacío.";
+es.review.note = "Privado. Una opinión, no una prueba.";
+es.pricing.sub = "Las pruebas son gratis. La IA usa créditos: 20 gratis cada mes.";
+es.careers.indexSub = "Caminos populares en el deporte, las habilidades que pide cada uno y empleos abiertos ahora. Gratis, sin cuenta.";
 export default es;

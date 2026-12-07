@@ -49,6 +49,8 @@ export default async function RootLayout({ children }) {
             <p>
               <a href="/careers">{t("footer.careers")}</a>
               <span aria-hidden="true"> · </span>
+              <a href="/stories">{t("nav.stories")}</a>
+              <span aria-hidden="true"> · </span>
               <a href="/employers">{t("nav.employers")}</a>
               <span aria-hidden="true"> · </span>
               <a href="/privacy">{t("footer.privacy")}</a>

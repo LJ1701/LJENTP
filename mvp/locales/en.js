@@ -711,4 +711,11 @@ Object.assign(en.pricing, {"packItems": ["Enough for about {apps} tailored appli
 Object.assign(en.paid, {"packNudge": "That's {spent} on credit packs this month. It counts toward Pro, which gives 600 credits a month and every Pro feature.", "seePro": "See Pro"});
 Object.assign(en.pricing, {"packCounts": "If you switch to Pro now, the {spent} you spent on credit packs this month comes off your first payment: {price} instead of {full}.", "packNudge": "You've spent {spent} on credit packs this month. Switch to Pro now and it comes off your first payment: {price} instead of {full}, for 600 credits a month and every Pro feature."});
 en.paid.packNudge = "That's {spent} on credit packs this month. If you switch to Pro, it comes off your first payment.";
+en.review = {"title": "Goldie's review", "lead": "Goldie reads your proof the way three people would: a hiring manager, a skeptic and someone already in the job. Private to you. Goldie reads your titles and descriptions, not your files or links.", "btn": "Get Goldie's review", "again": "Review again", "working": "Goldie is reading your proof…", "hiring": "The hiring manager", "skeptic": "The skeptic", "peer": "Someone in the job", "next": "Your next step", "goConfirm": "Go to this item and ask for confirmation", "goItem": "Go to this item", "note": "This is feedback, not proof: nothing here confirms your work or appears on your public page. Only people who saw your work can confirm it.", "noItems": "Add at least one piece of work first, then Goldie can review it."};
+en.pricing.cost.review = "Goldie's review of your proof page (3 viewpoints)";
+en.level.opt = {"entry": "Entry (0–2 years)", "experienced": "Experienced (3–7 years or manager)", "executive": "Executive (Director, VP, C-level)"};
+en.tabs.shareTip = "Your portfolio is empty.";
+en.review.note = "Private. Feedback, not proof.";
+en.pricing.sub = "Proof is free. AI help uses credits: 20 free every month.";
+en.careers.indexSub = "Popular paths into sports, the skills each one needs, and jobs open now. Free, no account needed.";
 export default en;

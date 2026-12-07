@@ -7,6 +7,7 @@ export const CREDIT_COST = {
   tailor_application: 3, // bullets + cover letter for one job (a long answer)
   recruiter_check: 2,    // Pro only: an AI recruiter reads the tailored application
   interview_feedback: 1, // Pro only: feedback on one practice interview answer
+  proof_review: 2,       // Goldie reviews the whole proof page from 3 viewpoints (one call)
   skill_feedback: { entry: 2, experienced: 3, executive: 5 } // longer tasks, longer feedback
 };
 export const skillCost = (level) => CREDIT_COST.skill_feedback[level] || CREDIT_COST.skill_feedback.entry;

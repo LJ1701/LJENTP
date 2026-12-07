@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SKILLS, INTERESTS, SPORTS, CAREER_PATHS, buildPlanSteps, topMatches, label, gapStepIn, pathName } from "@/lib/careers";
 import { effectiveProfile } from "@/lib/detect";
-import { honestBullets, coachReply, tailorApplication, recruiterRead, interviewFeedback } from "@/lib/gemini";
+import { honestBullets, coachReply, tailorApplication, recruiterRead, interviewFeedback, proofReview } from "@/lib/gemini";
+import { reviewItems } from "@/lib/proof-review";
 import { pickRecruiter } from "@/lib/recruiter";
 import { searchJobs, searchLinks, jobsEnabled, postingText } from "@/lib/jobs";
 import { fitCheck } from "@/lib/fit";
@@ -537,6 +538,29 @@ export async function practiceAnswerFor(job, pasted, question, answer) {
   if (res.error) return { error: t(`ai.${res.error}`) };
   await spendAnswer(user.id, CREDIT_COST.interview_feedback);
   return res;
+}
+
+// Goldie's proof review (7 Dec 2026, everyone, 2 credits): three viewpoints on the whole proof page and one next
+// step. Private; never stored, never shown on the public page. Credits are spent only when a review comes back.
+export async function proofReviewFor() {
+  const { supabase, user } = await currentUser();
+  const { t, lang } = await getT();
+  if (!(await canUseAi(user.id, CREDIT_COST.proof_review))) return { error: t("billing.notEnough", { n: CREDIT_COST.proof_review }), upgrade: true };
+  const [{ data: profile }, { data: plan }, { data: items }] = await Promise.all([
+    supabase.from("sports_profiles").select("goal, career_level").eq("user_id", user.id).maybeSingle(),
+    supabase.from("plans").select("role_idx").eq("user_id", user.id).maybeSingle(),
+    supabase.from("portfolio_items").select("*").eq("user_id", user.id).order("created_at", { ascending: false })
+  ]);
+  if (!items || !items.length) return { error: t("review.noItems") };
+  const list = reviewItems(items);
+  // Target role: the Passport's chosen path (the "Your target" line), plus the user's own goal if they wrote one.
+  const target = [Number.isInteger(plan?.role_idx) && CAREER_PATHS[plan.role_idx] ? CAREER_PATHS[plan.role_idx].name : "", clean(profile?.goal, 200)].filter(Boolean).join("; goal in their words: ");
+  const res = await proofReview({ goal: target, level: profile?.career_level, itemsText: list.text, count: list.ids.length, lang });
+  if (res.error) return { error: t(`ai.${res.error}`) };
+  await spendAnswer(user.id, CREDIT_COST.proof_review);
+  const i = res.nextItem - 1;
+  return { hiring: res.hiring, skeptic: res.skeptic, peer: res.peer, nextStep: res.nextStep,
+    nextId: i >= 0 ? list.ids[i] : "", nextKind: i >= 0 ? list.kinds[i] : "", nextConfirmed: i >= 0 ? list.confirmed[i] : false };
 }
 
 // Application tracker and hire report (5 Dec 2026). Adding and "hired" are for everyone; the other statuses
