@@ -216,11 +216,11 @@ A copycat can copy the code but starts with **zero confirmations and zero confir
 **Not sold, ever:** paying to show up first when employers search. Ranking stays about the proof.
 
 **Markets: Texas first, then national, then global.**
-- **Texas, year 3 (updated 6 Dec 2026 for Pro at $30 / $10 students, 600 credits, and $5 packs of 15):** $234K / $852K / $3.12M a year (conservative / base / optimistic; employers at $5,000 / $5,000 / $6,000 a year). Users bring in 62–73% of that. Paid feedback ($74K of the base) isn't built yet; without it the base is about $778K. The share of users on Pro (3% / 5% / 8%) was set when Pro was $9; at $30 fewer may pay. At 2.5% on Pro, base is about $605K.
-- **AI cost, year 3 (after Google's price rise):** $8K / $36K / $142K. Margin on AI credits: 94% / 93% / 92%. Revenue left after AI cost: $225K / $816K / $2.98M (before staff and hosting).
-- **United States, year 5:** $2.5M / $9.3M / $34.0M, the Texas model scaled by population.
+- **Texas, year 3 (updated 6 Dec 2026 for Pro at $30 / $10 students, 600 credits, $5 packs of 15, and churn):** $140K / $564K / $2.60M a year (conservative / base / optimistic; employers at $5,000 / $5,000 / $6,000 a year). Churn is 30% / 20% / 12% of Pro users cancelling each month, so a Pro user pays about 3.3 / 5 / 8.3 months a year. Users bring in 37–67% of that. Paid feedback ($74K of the base) isn't built yet; without it the base is about $490K (before churn it was $778K), and employers are 54% of it. At 30% churn, base without feedback is about $421K; at 2.5% on Pro, about $387K. Employer churn isn't modelled.
+- **AI cost, year 3 (after Google's price rise):** $5K / $22K / $110K. Margin on AI credits: 87% / 90% / 91%. Revenue left after AI cost: $134K / $542K / $2.49M (before staff and hosting).
+- **United States, year 5:** $1.5M / $6.1M / $28.3M with feedback; base about $5.3M without it. The Texas model scaled by population.
 - **Global:** next. Job search already covers 19 countries.
-- **Every input is an assumption.** Users only lead if The Assist reaches about 1.8% or more of Texas sports job seekers by year 3 (base case).
+- **Every input is an assumption.** With churn counted, employers bring in more than users in the base case without paid feedback, so the untested $5,000 employer price is the biggest risk.
 
 **Evidence, both ways (honest):**
 - **For users paying:** person-3 pays a talent coach for detailed feedback on his work, and says peers pay "like, 30 bucks a month" for a sportscaster job-lead list (second-hand, price unverified). What people pay for is **people and access**.
