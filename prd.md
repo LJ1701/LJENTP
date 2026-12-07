@@ -36,16 +36,15 @@
 
 ## 3. Evidence so far (honest)
 
-**Interviews:** 2 people.
-- **person-1** (9 Nov), a recent graduate now working in venue events:
-  - got every sports job through people, not job boards;
-  - spent time but no money on getting in;
-  - distrusts AI "robot" tools.
-- **person-2** (17 Nov): only a written response after testing the app has been saved so far.
-  - He called it a resource for **students**.
-  - He suggested dropping "LJ" from the name, and said the homepage repeats who it's for.
-  - This is product feedback, not evidence of demand.
-- Two people prove nothing. Both pointing at students is a lead to test.
+**Interviews:** 7 people (9 Nov to 7 Dec 2026). All agreed to be quoted; no full names.
+- **person-1** (9 Nov), recent grad in venue events: got every sports job through people, not job boards; distrusts AI "robot" tools.
+- **person-2** (17 Nov): written feedback after testing the app (called it a resource for **students**). Product feedback, not evidence of demand.
+- **person-3** (18 Nov), MLS radio play-by-play broadcaster: a reel plus an alum's name got him in.
+- **person-4** (19 Nov), former sports reporter in England, later made redundant: got the job on a portfolio and page-view stats; "nobody vouched".
+- **person-5** (24 Nov), NFL team operations, Houston: applied to "any and every job"; a recruiter matched her to a role.
+- **person-6** (25 Nov), sports agency intern, Los Angeles: about five years of applying; won on a case study presentation.
+- **person-7** (7 Dec), brand strategy at a college sports marketing company, **helps pick summer interns** (the first person who hires): picks on "the work that they've done" plus soft skills; certificates "don't matter".
+- **6 of 7** paid to get in, with money or unpaid time. **None paid for job-search software**, and **3 insiders said they'd give feedback free**. Seven people prove nothing: these are leads to test.
 
 **Survey:** live on Qualtrics, with branches for job seekers, people who work with sports, and school/club staff.
 
@@ -60,7 +59,7 @@
 | Sport management alumni still in sport | 63% found sport work; only 39% of those stayed (n = 268) | SCHOLE, 2015, vol. 30 | ⚠️ |
 
 **What's still missing:**
-- **Hiring managers.** No interviews yet. They are the paying customer, so this is the biggest gap.
+- **Hiring managers.** Only one person who hires (person-7, interns), and she wasn't asked directly whether a confirmed reference would change who she picks. Employers are the paying customer, so this is still the biggest gap.
 - **A reliable applicants-per-posting number for sports.**
 
 **Next:** 3 hiring-manager interviews asking "Would you open this proof link? Would a confirmed reference change who you interview?" Also ask TeamWork Online or teams' HR for applicant counts.
