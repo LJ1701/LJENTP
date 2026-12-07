@@ -711,4 +711,9 @@ Object.assign(pl.pricing, {"packCounts": "Jeśli przejdziesz teraz na Pro, {spen
 pl.paid.packNudge = "To już {spent} na pakiety kredytów w tym miesiącu. Jeśli przejdziesz na Pro, zostanie to odjęte od pierwszej płatności.";
 pl.review = {"title": "Ocena Goldie", "lead": "Goldie czyta twoje dowody tak, jak zrobiłyby to trzy osoby: rekruter, sceptyk i ktoś, kto już wykonuje tę pracę. Widzisz to tylko ty. Goldie czyta tytuły i opisy, nie pliki ani linki.", "btn": "Poproś Goldie o ocenę", "again": "Oceń ponownie", "working": "Goldie czyta twoje dowody…", "hiring": "Rekruter", "skeptic": "Sceptyk", "peer": "Ktoś na tym stanowisku", "next": "Twój następny krok", "goConfirm": "Przejdź do tej pozycji i poproś o potwierdzenie", "goItem": "Przejdź do tej pozycji", "note": "To opinia, nie dowód: nic tutaj nie potwierdza twojej pracy ani nie pojawia się na twojej publicznej stronie. Potwierdzić ją mogą tylko osoby, które ją widziały.", "noItems": "Najpierw dodaj co najmniej jedną pracę, potem Goldie ją oceni."};
 pl.pricing.cost.review = "Ocena Goldie twojej strony z dowodami (3 punkty widzenia)";
+pl.level.opt = {"entry": "Początkujący (0–2 lata)", "experienced": "Doświadczony (3–7 lat lub kierownik)", "executive": "Kadra zarządzająca (dyrektor, VP, C-level)"};
+pl.tabs.shareTip = "Twoje portfolio jest puste.";
+pl.review.note = "Prywatne. Opinia, nie dowód.";
+pl.pricing.sub = "Dowody są darmowe. AI używa kredytów: 20 za darmo co miesiąc.";
+pl.careers.indexSub = "Popularne ścieżki do sportu, potrzebne umiejętności i otwarte oferty pracy. Za darmo, bez konta.";
 export default pl;
