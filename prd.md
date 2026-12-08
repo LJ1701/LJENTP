@@ -46,8 +46,6 @@
 - **person-7** (7 Dec), brand strategy at a college sports marketing company, **helps pick summer interns** (the first person who hires): picks on "the work that they've done" plus soft skills; certificates "don't matter".
 - **6 of 7** paid to get in, with money or unpaid time. **None paid for job-search software**, and **3 insiders said they'd give feedback free**. Seven people prove nothing: these are leads to test.
 
-**Survey:** live on Qualtrics, with branches for job seekers, people who work with sports, and school/club staff.
-
 **Outside data on non-athlete job seekers (added after feedback).** Status: ✅ = source opened and checked, ⚠️ = from a search result or summary, not yet checked in the original.
 
 | What | Number | Source | Status |
