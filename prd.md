@@ -44,7 +44,15 @@
 - **person-5** (24 Nov), NFL team operations, Houston: applied to "any and every job"; a recruiter matched her to a role.
 - **person-6** (25 Nov), sports agency intern, Los Angeles: about five years of applying; won on a case study presentation.
 - **person-7** (7 Dec), brand strategy at a college sports marketing company, **helps pick summer interns** (the first person who hires): picks on "the work that they've done" plus soft skills; certificates "don't matter".
-- **6 of 7** paid to get in, with money or unpaid time. **None paid for job-search software**, and **3 insiders said they'd give feedback free**. Seven people prove nothing: these are leads to test.
+
+**What the seven point to (leads, not proof):**
+- **Getting picked runs through people** (person-1, 3, 5, 6, 7), but the person is often a stranger you contact yourself or a mentor's contact. Proof can stand in when nobody vouches (person-4).
+- **Interviews and work tests, not paper, are where people win or lose** (person-5, person-6's case study). The Assist covers this only through Goldie's interview practice.
+- **Getting in costs money or unpaid time** (6 of 7): unpaid internships, degrees, accreditation, job fairs, membership dues.
+- **Nobody paid for job-search software**, and 3 insiders (person-5, 6, 7) said they'd give feedback for free. Paying users are the weakest part of the plan.
+- **TeamWork Online already shows references** (person-5), so confirmed references alone aren't unique: the difference has to be proof tied to each claim.
+- **The one person who hires (person-7) picks on work done plus soft skills**; certificates "don't matter". That supports confirmations that say *how* someone worked.
+- Seven people prove nothing. Every point above is a lead to test.
 
 **Outside data on non-athlete job seekers (added after feedback).** Status: ✅ = source opened and checked, ⚠️ = from a search result or summary, not yet checked in the original.
 
