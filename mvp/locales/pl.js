@@ -303,6 +303,7 @@ const pl = {
     read: "Przeczytano {file}.",
     readAi: "Odczytano {file} (przez AI).",
     unclear: "⚠️ Niektóre słowa były trudne do odczytania: sprawdź każdą linię przed zapisaniem.",
+    blankedNumbers: "Liczby były trudne do odczytania, więc zostawiliśmy puste miejsca (___) zamiast zgadywać: wpisz je sam.",
     label: "Twoje CV lub sekcja „Informacje” z LinkedIn",
     placeholder: "Wklej tutaj swoje CV lub sekcję „Informacje” z LinkedIn",
     fill: "Wypełnij mój Paszport",

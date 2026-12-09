@@ -303,6 +303,7 @@ const it = {
     read: "{file} letto.",
     readAi: "Letto {file} (letto dall'IA).",
     unclear: "⚠️ Alcune parole erano difficili da leggere: controlla ogni riga prima di salvare.",
+    blankedNumbers: "I numeri erano difficili da leggere, quindi sono vuoti (___) invece che indovinati: scrivili tu.",
     label: "Il tuo CV o la sezione Informazioni di LinkedIn",
     placeholder: "Incolla qui il tuo CV o la sezione Informazioni di LinkedIn",
     fill: "Compila il mio Passaporto",

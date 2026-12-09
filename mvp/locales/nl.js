@@ -303,6 +303,7 @@ const nl = {
     read: "{file} gelezen.",
     readAi: "{file} gelezen (door AI).",
     unclear: "⚠️ Sommige woorden waren moeilijk te lezen: controleer elke regel voordat je opslaat.",
+    blankedNumbers: "Cijfers waren moeilijk te lezen, dus ze zijn leeg gelaten (___) in plaats van geraden: vul ze zelf in.",
     label: "Je cv of LinkedIn-info",
     placeholder: "Plak hier je cv of het onderdeel ‘Info’ van LinkedIn",
     fill: "Vul mijn Paspoort in",

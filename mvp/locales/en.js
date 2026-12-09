@@ -305,6 +305,7 @@ const en = {
     read: "Read {file}.",
     readAi: "Read {file} (read by AI).",
     unclear: "⚠️ Some words were hard to read, so check every line before you save.",
+    blankedNumbers: "Numbers were hard to read, so they're left blank (___) instead of guessed: type them in.",
     label: "Your resume or LinkedIn About",
     placeholder: "Paste your resume or LinkedIn About section here",
     fill: "Fill my Passport",

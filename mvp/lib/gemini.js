@@ -125,7 +125,14 @@ export async function pdfText(base64, mimeType = "application/pdf") {
     // Not a resume, unreadable, or nothing copied: refuse rather than fill the Passport with guesses.
     if (out.is_resume !== true || out.clarity === "unreadable" || !["clear", "partly_unclear"].includes(out.clarity) || !text) return { error: "unreadable" };
     // Some words were hard to read: the text is used, but the page asks the user to check every line.
-    return { text, unclear: out.clarity === "partly_unclear" };
+    // The model's own "partly unclear" isn't enough on its own: on a blurry photo the backup model (flash-lite)
+    // said "partly unclear" and still guessed numbers (500 for 800 in 3 of 6 reads, 9 Dec 2026). So the code
+    // trusts no number from an unclear read: each one becomes "___" for the user to type in.
+    if (out.clarity === "partly_unclear") {
+      const blanked = text.replace(/\d(?:[\d.,]*\d)?/g, "___");
+      return { text: blanked, unclear: true, blankedNumbers: blanked !== text };
+    }
+    return { text, unclear: false };
   } catch (err) {
     const msg = String((err && (err.status || err.message)) || "");
     if (/429|quota|exhaust|rate/i.test(msg)) return { error: "limit" };
