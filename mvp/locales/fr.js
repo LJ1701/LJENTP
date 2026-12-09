@@ -292,6 +292,7 @@ const fr = {
     read: "{file} lu.",
     readAi: "{file} lu (lu par l'IA).",
     unclear: "⚠️ Certains mots étaient difficiles à lire : vérifie chaque ligne avant d'enregistrer.",
+    blankedNumbers: "Les chiffres étaient difficiles à lire : ils sont laissés vides (___) plutôt que devinés. Saisis-les toi-même.",
     label: "Votre CV ou votre « À propos » LinkedIn",
     placeholder: "Collez ici votre CV ou votre section « À propos » LinkedIn",
     fill: "Remplir mon Passeport",

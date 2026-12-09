@@ -305,6 +305,7 @@ const de = {
     read: "{file} gelesen.",
     readAi: "{file} gelesen (von der KI).",
     unclear: "⚠️ Einige Wörter waren schwer lesbar: Prüf jede Zeile, bevor du speicherst.",
+    blankedNumbers: "Zahlen waren schwer lesbar, darum sind sie leer (___) statt geraten: Trag sie selbst ein.",
     label: "Dein Lebenslauf oder LinkedIn-Info",
     placeholder: "Füge hier deinen Lebenslauf oder den Abschnitt „Info“ aus LinkedIn ein",
     fill: "Meinen Pass ausfüllen",

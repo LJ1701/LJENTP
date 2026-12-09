@@ -85,12 +85,12 @@ export async function resumeFileText(file) {
   if (name.endsWith(".pdf") || file.type === "application/pdf") {
     if (buf.subarray(0, 5).toString() !== "%PDF-") return { error: "unreadable" };
     const res = await pdfText(buf.toString("base64"));
-    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear }, pdfLinks(buf));
+    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear, blankedNumbers: !!res.blankedNumbers }, pdfLinks(buf));
   }
   const photo = photoType(buf);
   if (photo) {
     const res = await pdfText(buf.toString("base64"), photo);
-    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear });
+    return res.error ? res : withLinks({ text: res.text.slice(0, 12000), via: "ai", unclear: !!res.unclear, blankedNumbers: !!res.blankedNumbers });
   }
   return { error: "type" };
 }
