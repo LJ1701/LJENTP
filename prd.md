@@ -38,7 +38,7 @@
 
 **Interviews:** 7 people (9 Nov to 7 Dec 2026). All agreed to be quoted; no full names.
 - **person-1** (9 Nov), recent grad in venue events: got every sports job through people, not job boards; distrusts AI "robot" tools.
-- **person-2** (17 Nov): written feedback after testing the app (called it a resource for **students**). Product feedback, not evidence of demand.
+- **person-2** (17 Nov): phone interview after testing the app (called it a resource for **students**). Product feedback, not evidence of demand.
 - **person-3** (18 Nov), MLS radio play-by-play broadcaster: a reel plus an alum's name got him in.
 - **person-4** (19 Nov), former sports reporter in England, later made redundant: got the job on a portfolio and page-view stats; "nobody vouched".
 - **person-5** (24 Nov), NFL team operations, Houston: applied to "any and every job"; a recruiter matched her to a role.
