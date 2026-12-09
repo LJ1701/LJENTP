@@ -5,22 +5,22 @@ import { getSubscription, periodEnd, stripeEnabled, switchToFullPrice } from "@/
 // in Gemini fees (lib/ai-prices.js; about $0.002 per short answer today, about $0.004 from 1 Jan 2027).
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
 export const FREE_CREDITS = 20;   // every account, every month
-export const PACK_CREDITS = 15;   // $5 one time, buy as many as you like; no monthly reset, they last until used up
+export const PACK_CREDITS = 15;   // $8 one time, buy as many as you like; no monthly reset, they last until used up
 // (owner, 6 Dec 2026: was 100. At about 33¢ a credit vs 5¢ on Pro, anyone who needs more than a few answers is better off on Pro.)
 export const PRO_CREDITS = 600;   // Pro, every month, on every Pro plan (5 Dec 2026, owner's prices)
 // Pro plans (5 Dec 2026, owner's prices; no activation fee). Monthly and student renew every month; the
 // 3-month search and the year are one payment each and don't renew on their own (supabase/022_pro_plans.sql).
 export const PLANS = {
-  pack: { cents: 500, days: null },
-  pro: { cents: 3000, days: null },      // $30 a month
-  student: { cents: 1000, days: null },  // $10 a month while a student (studentActive), else back to $30
-  quarter: { cents: 7500, days: 92 },    // $75 for a 3-month search
-  year: { cents: 28000, days: 366 }      // $280 for a year
+  pack: { cents: 800, days: null },     // $8 for 15 credits (8 Dec 2026; was $5)
+  pro: { cents: 3500, days: null },      // $35 a month (8 Dec 2026; was $30)
+  student: { cents: 1200, days: null },  // $12 a month while a student (studentActive), else back to $35
+  quarter: { cents: 9000, days: 92 },    // $90 for a 3-month search
+  year: { cents: 33000, days: 366 }      // $330 for a year
 };
 export const STUDENT_YEAR_DAYS = 365;
 
 // Credit packs count toward Pro (owner, 6 Dec 2026): what someone spent on packs in the last 30 days, since
-// their last Pro payment, comes off their next Pro payment. At least $5 is always charged.
+// their last Pro payment, comes off their next Pro payment. At least $8 (one pack) is always charged.
 export async function packSpend(userId) {
   const db = adminClient();
   if (!db || !userId) return 0;
@@ -30,11 +30,11 @@ export async function packSpend(userId) {
   for (const p of data || []) { if (p.kind !== "pack") break; packs++; }
   return packs * PLANS.pack.cents;
 }
-export const packDiscount = (spent, kind) => Math.max(0, Math.min(spent, (PLANS[kind]?.cents || 0) - 500));
+export const packDiscount = (spent, kind) => Math.max(0, Math.min(spent, (PLANS[kind]?.cents || 0) - PLANS.pack.cents));
 // A school email (.edu, .edu.xx, .ac.xx) on the account.
 export const isStudentEmail = (user) => !!(user && !user.is_anonymous && user.email_confirmed_at && /\.(edu|edu\.[a-z]{2}|ac\.[a-z]{2})$/i.test(String(user.email || "").split("@")[1] || ""));
 // "Active" student: the school email was proven in the last year (confirmed at sign-up, or the yearly
-// student check). Once that lapses, the student price goes back to $30 at the next renewal.
+// student check). Once that lapses, the student price goes back to $35 at the next renewal.
 export function studentActive(user, row) {
   if (!isStudentEmail(user)) return false;
   const last = Math.max(Date.parse(user.email_confirmed_at || 0) || 0, Date.parse(row?.student_verified_at || 0) || 0);
@@ -57,7 +57,7 @@ async function refreshPro(db, row) {
     const end = periodEnd(sub);
     if (["active", "trialing"].includes(sub.status) && end && end !== row.pro_until) {
       const patch = { pro_until: end, updated_at: new Date().toISOString() };
-      // Student price: no longer an active student → the next month onwards is the full $30.
+      // Student price: no longer an active student → the next month onwards is the full $35.
       if (row.plan === "student") {
         const { data } = await db.auth.admin.getUserById(row.user_id);
         if (!studentActive(data?.user, row)) { await switchToFullPrice(row.stripe_subscription); patch.plan = "monthly"; }

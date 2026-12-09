@@ -74,7 +74,7 @@ export default async function Pricing({ searchParams }) {
           <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS, apps: packApps })}</li>)}</ul>
           <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPackPlain")}</button></form>
         </div>
-        {/* Pro (5 Dec 2026, owner's prices): $30 a month, $10 for an active student, or pay once for 3 months or a year. */}
+        {/* Pro (5 Dec 2026, owner's prices): $35 a month, $12 for an active student (8 Dec 2026; was $30 / $10), or pay once for 3 months or a year. */}
         <div className="card price featured">
           <span className="badge badge-full">{t("pricing.fullPro")}</span>
           <h2>{t("pricing.proName")}</h2>

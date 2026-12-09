@@ -68,14 +68,14 @@ export function periodEnd(sub) {
   return t ? new Date(t * 1000).toISOString() : null;
 }
 
-// A student who is no longer an active student: the next month onwards is charged the full $30 (no refund or
+// A student who is no longer an active student: the next month onwards is charged the full $35 (no refund or
 // extra charge for the month already paid).
 export async function switchToFullPrice(subId) {
   const sub = await getSubscription(subId);
   const item = sub?.items?.data?.[0]?.id;
   if (!item) return;
   await stripe("POST", `subscriptions/${encodeURIComponent(subId)}`, {
-    items: { 0: { id: item, price_data: { currency: "usd", unit_amount: 3000, recurring: { interval: "month" }, product: sub.items.data[0].price.product } } },
+    items: { 0: { id: item, price_data: { currency: "usd", unit_amount: 3500, recurring: { interval: "month" }, product: sub.items.data[0].price.product } } },
     proration_behavior: "none"
   });
 }
