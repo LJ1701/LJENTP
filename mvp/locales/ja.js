@@ -230,6 +230,8 @@ const ja = {
     pickTargetFirst: "まず目標の職種を選んでください",
     instant: "⚡ 即答：AI不要",
     proofFrom: "プロフィールからの証拠",
+    fromSources: "出典:",
+    generalAdvice: "一般的なアドバイス(あなたの記録からではありません)",
     thisWeek: "今週：",
     alreadyTarget: "（すでに目標の職種です）",
     makeTargetRole: "これを目標の職種にする",

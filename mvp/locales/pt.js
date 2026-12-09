@@ -220,6 +220,8 @@ const pt = {
     pickTargetFirst: "Escolha primeiro uma função objetivo",
     instant: "⚡ Resposta instantânea: sem IA",
     proofFrom: "Prova do seu perfil",
+    fromSources: "De:",
+    generalAdvice: "Conselho geral, não vem dos seus registros",
     thisWeek: "Esta semana:",
     alreadyTarget: "(já é sua função objetivo)",
     makeTargetRole: "Tornar esta minha função objetivo",

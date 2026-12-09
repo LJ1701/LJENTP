@@ -96,6 +96,10 @@ export default function CoachChat({ paths, targetIdx, starters, compact = false,
                 <ul>{m.evidence.map((e) => <li key={e}>&ldquo;{e}&rdquo;</li>)}</ul>
               </div>
             )}
+            {m.sources?.length > 0 && (
+              <p className="sources"><small><strong>{t("coach.fromSources")}</strong> {m.sources.join(" · ")}</small></p>
+            )}
+            {m.general && <p className="sources"><small>{t("coach.generalAdvice")}</small></p>}
             {m.nextStep && <p><strong>{t("coach.thisWeek")}</strong> {m.nextStep}</p>}
             {m.suggestRole >= 0 && (
               <div className="coach-action">

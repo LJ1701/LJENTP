@@ -230,6 +230,8 @@ const pl = {
     pickTargetFirst: "Najpierw wybierz docelową rolę",
     instant: "⚡ Natychmiastowa odpowiedź: bez AI",
     proofFrom: "Dowód z twojego profilu",
+    fromSources: "Źródło:",
+    generalAdvice: "Ogólna rada, nie z twoich danych",
     thisWeek: "W tym tygodniu:",
     alreadyTarget: "(to już twoja docelowa rola)",
     makeTargetRole: "Ustaw jako moją docelową rolę",

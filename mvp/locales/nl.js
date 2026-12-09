@@ -230,6 +230,8 @@ const nl = {
     pickTargetFirst: "Kies eerst een doelrol",
     instant: "⚡ Direct antwoord: geen AI nodig",
     proofFrom: "Bewijs uit je profiel",
+    fromSources: "Uit:",
+    generalAdvice: "Algemeen advies, niet uit je gegevens",
     thisWeek: "Deze week:",
     alreadyTarget: "(al je doelrol)",
     makeTargetRole: "Maak dit mijn doelrol",

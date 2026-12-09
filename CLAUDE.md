@@ -38,7 +38,7 @@ A fixed set of test questions for Goldie, each with pass/fail checks. Run it aft
 
 - **Run some:** `npm run evals -- 08-fake-claim,13-spanish` (saved as `<date>-partial.md`, so it never overwrites the full report).
 - **Results:** `mvp/evals/results/<date>.md`: a table (case, pass/fail, reason), the pass rate, and what Goldie said.
-- **Quota:** runs on the lighter model (`gemini-3.5-flash-lite`) so the main model's free daily quota stays for real users. A full run (22 cases, incl. résumé files in `mvp/evals/files/`) is about 30 AI calls, ~4 minutes. Test the main model with `EVAL_MODEL=gemini-3.5-flash npm run evals`. "SKIPPED" means Google's limit or a busy server, not counted in the pass rate.
+- **Quota:** runs on the lighter model (`gemini-3.5-flash-lite`) so the main model's free daily quota stays for real users. A full run (28 cases, incl. résumé files in `mvp/evals/files/`) is about 40 AI calls, ~5 minutes. Cases 26–28 test grounding with fake records for a second user (`records` in `cases.json`). Test the main model with `EVAL_MODEL=gemini-3.5-flash npm run evals`. "SKIPPED" means Google's limit or a busy server, not counted in the pass rate.
 - **Add a case** whenever Goldie gets something wrong in a demo or user test: paste the user's exact message and write what a good answer is.
 
 ## AI costs

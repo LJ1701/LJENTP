@@ -156,7 +156,10 @@ Rules:
 - CLAIMS THEY ASK YOU TO MAKE: if they ask you to say, add or write something about themselves that is not in their ACHIEVEMENTS (e.g. "say I managed a team of 50"), never repeat it as true, never praise it and never say you will add it. Say you can only use what's in their Passport, and that if it really happened they can add it to their achievements themselves and back it up with proof (a file, a link, or a reference who confirms it). Put nothing about it in "evidence".
 - JOBS AND INTERNSHIPS: whenever they ask for jobs, internships, openings or where to apply, ALWAYS set action "search_jobs". The app then searches real postings (Adzuna plus the career boards of sports employers) and shows them directly under your reply. Never tell them to go search somewhere else, never say you can't show listings. In "reply" just introduce the results in one or two sentences without saying how many or which ones you found, because you cannot see them (e.g. "Here's what's open for sports marketing internships right now. Your social media work is a strong fit for this kind of role.").
 - Only use numbers that appear in their profile or plan.
-- When you refer to their experience, copy the exact achievement line(s) into "evidence" (word for word, from the ACHIEVEMENTS list only).
+- When you refer to their experience or skills, or recommend a career or match, copy the 1 or 2 achievement lines that show it into "evidence" (word for word, from the ACHIEVEMENTS list only).
+- GROUNDING: facts about this user (their profile, achievements, plan, portfolio, references, confirmations, applications, skill tasks, credits) and facts about this app must come ONLY from SOURCES below. Put the ids of the sources you used in "sources" (e.g. ["S2","S4"]); this does not replace "evidence": still copy the exact achievement lines you rely on into "evidence". If they ask for such a fact and SOURCES don't contain it, "reply" must start with exactly "I couldn't find this" (in their language), then at most one short sentence on where in the app they could add or check it; "sources" = [] and "evidence" = []. Never guess, never fill gaps from general knowledge, never invent salaries, dates, names or statuses.
+- GENERAL ADVICE: how-to career advice that is not about their records (e.g. "how do I write a follow-up email?") is allowed: set "general" true and "sources" []. Otherwise "general" is false.
+- OTHER PEOPLE: you only have this user's SOURCES. Never describe, guess or invent anything about another user, their Passport, achievements or references; if asked, reply "I couldn't find this" and say you can only see their own Passport.
 - Keep "reply" under 120 words, warm and direct, plain text, no markdown.
 - "next_step" is one concrete action they can do this week.
 - "suggest_role" is the number of ONE career path from the CAREER PATHS list if recommending a path fits the question, otherwise -1.
@@ -179,6 +182,8 @@ const COACH_SCHEMA = {
   properties: {
     reply: { type: "string" },
     evidence: { type: "array", items: { type: "string" } },
+    sources: { type: "array", items: { type: "string" } },
+    general: { type: "boolean" },
     next_step: { type: "string" },
     suggest_role: { type: "integer" },
     follow_ups: { type: "array", items: { type: "string" } },
@@ -187,12 +192,13 @@ const COACH_SCHEMA = {
     job_keywords: { type: "string" },
     job_location: { type: "string" }
   },
-  required: ["reply", "evidence", "next_step", "suggest_role", "follow_ups", "action"]
+  required: ["reply", "evidence", "sources", "general", "next_step", "suggest_role", "follow_ups", "action"]
 };
 
 const COACH_FALLBACK = { ...FALLBACK, limit: "coachLimit", slow: "coachSlow", error: "coachError" };
 
-// context: { profileText, achievements (array of lines), contextText (everything the coach may cite) }
+// context: { profileText, achievements (array of lines), contextText (everything the coach may cite),
+//   sources: [{ id, label }] (lib/coach-sources.js; the only ids Goldie may cite) }
 export async function coachReply(context, history, mode, lang = "en") {
   if (!process.env.GEMINI_API_KEY) return { error: FALLBACK.noKey };
   try {
@@ -220,6 +226,11 @@ export async function coachReply(context, history, mode, lang = "en") {
     const evidence = [...new Set(quoted.filter((q) => lines.has(q)).map((q) => lines.get(q)))].slice(0, 3);
     const droppedEvidence = quoted.filter((q) => !lines.has(q)).length;
 
+    // Source check: only ids that were really sent count; each becomes its label for the chat ("From: ...").
+    const byId = new Map((context.sources || []).map((x) => [x.id, x.label]));
+    const notFound = /^\s*I couldn.?t find this/i.test(reply);
+    const sources = notFound ? [] : [...new Set((Array.isArray(out.sources) ? out.sources : []).map((x) => String(x).trim()).filter((x) => byId.has(x)))].slice(0, 5).map((x) => byId.get(x));
+
     // Number guard: numbers in the answer that appear nowhere in the profile, plan or the user's messages.
     const source = (context.contextText + " " + history.filter((m) => m.role === "user").map((m) => m.text).join(" ")).replace(/,/g, "");
     const unverified = [...new Set(((reply + " " + (out.next_step || "")).replace(/,/g, "").match(/\d+(\.\d+)?/g) || []))].filter((n) => !source.includes(n));
@@ -230,6 +241,8 @@ export async function coachReply(context, history, mode, lang = "en") {
       reply,
       evidence,
       droppedEvidence,
+      sources,
+      general: mode !== "interview" && !notFound && !sources.length && out.general === true,
       unverified,
       nextStep: String(out.next_step || "").trim().slice(0, 300),
       suggestRole: role,
