@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "../../i18n-provider";
 
-const MICROSOFT = false;
+const MICROSOFT = true; // switched on 9 Dec 2026 (owner); needs the Azure provider enabled in Supabase
 
 // Before answering, the reference proves who they are by signing in with Google (Microsoft later), which has
 // already checked that the email is theirs. They come straight back here signed in. A work account
