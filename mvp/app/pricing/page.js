@@ -51,7 +51,7 @@ export default async function Pricing({ searchParams }) {
           <h2>{t("pricing.yourPlan")}</h2>
           <p>{status.pro ? <><strong>{t("pricing.proLine", { left: status.proLeft, n: PRO_CREDITS })}</strong> · {cancelling ? t("pricing.cancelledUntil", { date: day(status.proUntil) }) : t("pricing.renewsOn", { date: day(status.proUntil) })}</>
             : status.program ? <strong>{t("pricing.programLine", { name: status.program.name, date: day(status.program.until) })}</strong>
-            : <><strong>{t("pricing.freeLine", { left: status.freeLeft, n: FREE_CREDITS })}</strong>{status.packLeft > 0 && <> · {t("pricing.packLine", { n: status.packLeft })}</>}</>}</p>
+            : <><strong>{t("pricing.freeLine", { left: status.freeLeft, n: status.free || FREE_CREDITS })}</strong>{status.packLeft > 0 && <> · {t("pricing.packLine", { n: status.packLeft })}</>}</>}</p>
           {status.pro && (
             <form action={setProRenewal}>
               <input type="hidden" name="renew" value={cancelling ? "1" : "0"} />
