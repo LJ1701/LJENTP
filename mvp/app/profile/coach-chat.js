@@ -3,6 +3,7 @@ import { useState, useTransition, useRef, useEffect } from "react";
 import { askCoach, setTarget } from "./actions";
 import { JobResults } from "./job-search";
 import { useT } from "../i18n-provider";
+import UpgradeLinks from "../upgrade-links";
 
 // Career Coach chat. The server action reads the user's saved profile, so this component only keeps the
 // conversation (in memory: refreshing the page starts a new chat) and shows what comes back.
@@ -125,7 +126,7 @@ export default function CoachChat({ paths, targetIdx, starters, compact = false,
         )))}
         {pending && <p className="msg msg-coach"><em>{t("coach.thinking")}</em></p>}
         {error && <p className={offline || upgrade ? "warn" : "error"}>{error}</p>}
-        {error && upgrade && <p><a className="cta small" href="/pricing">{t("billing.seePlans")}</a> <small>{t("billing.stayFree")}</small></p>}
+        {error && upgrade && <p><UpgradeLinks big /> <small>{t("billing.stayFree")}</small></p>}
         {error && offline && (
           <div className="chips">
             <button type="button" onClick={() => send(t("coach.msgInterns"))} disabled={pending}>{t("coach.findInterns")}</button>

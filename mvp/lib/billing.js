@@ -11,13 +11,8 @@ export const PACK_CREDITS = 15;   // $8 one time, buy as many as you like; no mo
 export const PRO_CREDITS = 600;   // Pro, every month, on every Pro plan (5 Dec 2026, owner's prices)
 // Pro plans (5 Dec 2026, owner's prices; no activation fee). Monthly and student renew every month; the
 // 3-month search and the year are one payment each and don't renew on their own (supabase/022_pro_plans.sql).
-export const PLANS = {
-  pack: { cents: 800, days: null },     // $8 for 15 credits (8 Dec 2026; was $5)
-  pro: { cents: 3500, days: null },      // $35 a month (8 Dec 2026; was $30)
-  student: { cents: 1200, days: null },  // $12 a month while a student (studentActive), else back to $35
-  quarter: { cents: 9000, days: 92 },    // $90 for a 3-month search
-  year: { cents: 33000, days: 366 }      // $330 for a year
-};
+export { PLANS } from "./plans"; // prices live in lib/plans.js so pages in the browser can show them too
+import { PLANS } from "./plans";
 export const STUDENT_YEAR_DAYS = 365;
 
 // Credit packs count toward Pro (owner, 6 Dec 2026): what someone spent on packs in the last 30 days, since

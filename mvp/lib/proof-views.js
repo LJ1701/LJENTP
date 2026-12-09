@@ -7,7 +7,7 @@ import { adminClient } from "./supabase/admin";
 // The owner's own visits, link-preview robots and quick refreshes aren't counted.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|linkedin|twitter|skype|curl|wget|python|headless|lighthouse|vercel/i;
 
-export async function recordView(code, viewerId) {
+export async function recordView(code, viewerId, appCode = "") {
   try {
     const db = adminClient();
     if (!db) return;
@@ -15,6 +15,8 @@ export async function recordView(code, viewerId) {
     if (BOT.test(h.get("user-agent") || "")) return;
     const { data: owner } = await db.from("sports_profiles").select("user_id").eq("public_code", code).eq("is_public", true).maybeSingle();
     if (!owner || owner.user_id === viewerId) return;
+    // A per-application link (?a=code, supabase/026_job_proof_links.sql): mark that application opened.
+    if (/^[0-9a-f]{8}$/.test(appCode)) await markJobOpened(db, owner.user_id, appCode);
     let source = "";
     try { source = new URL(h.get("referer") || "").hostname.replace(/^www\./, ""); } catch { /* opened directly or from an email */ }
     if (/(^|\.)theassist\.vercel\.app$|ljsportmind-mvp\.vercel\.app$/.test(source)) source = "theassist";
@@ -25,6 +27,16 @@ export async function recordView(code, viewerId) {
     if (recent?.length) return;
     await db.from("proof_views").insert({ user_id: owner.user_id, source, country });
   } catch { /* the table may not exist yet; the page must never fail because of this */ }
+}
+
+// The employer opened the link the user put in one application. A refresh within 30 minutes counts once.
+async function markJobOpened(db, userId, appCode) {
+  try {
+    const { data: app } = await db.from("applications").select("id, opens, opened_at, last_opened_at").eq("user_id", userId).eq("link_code", appCode).maybeSingle();
+    if (!app || (app.last_opened_at && Date.now() - Date.parse(app.last_opened_at) < 30 * 60 * 1000)) return;
+    const now = new Date().toISOString();
+    await db.from("applications").update({ opens: (app.opens || 0) + 1, opened_at: app.opened_at || now, last_opened_at: now }).eq("id", app.id);
+  } catch { /* 026 not run yet */ }
 }
 
 // The owner's views: the total, and the latest 20 with when and where from (the list is Pro only).

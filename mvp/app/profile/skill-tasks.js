@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "../i18n-provider";
 import { ASSESSMENTS, ASSESSMENT_BY_ID, CATEGORIES, PATH_TO_CATS, MAX_ATTEMPTS, MAX_ANSWER_CHARS, LEVELS, levelOf, wordCount } from "@/lib/assessments";
 import { startTask, submitTask, setTaskPublic } from "./skill-actions";
+import UpgradeLinks from "../upgrade-links";
 
 // "Prove a skill": pick a task, press Start (the server records the time), write the answer in the box
 // (pasting is blocked), submit, and get Goldie's private feedback. The candidate then chooses whether
@@ -73,7 +74,7 @@ function Runner({ task, open, t, onDone }) {
     return (
       <div className="skill-runner">
         <p className="ok">{t(result.overTime ? "prove.doneOver" : "prove.done", { time: fmt(result.seconds), limit: task.minutes })}</p>
-        {result.feedback ? <Feedback fb={result.feedback} t={t} /> : <p className="muted">{result.feedbackError || t("prove.noFeedback")}{result.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+        {result.feedback ? <Feedback fb={result.feedback} t={t} /> : <p className="muted">{result.feedbackError || t("prove.noFeedback")}{result.upgrade && <><UpgradeLinks /></>}</p>}
         <p className="pf-meta"><small>{t("prove.showHint")}</small></p>
         <button type="button" className="ghost mini" onClick={onDone}>{t("prove.back")}</button>
       </div>

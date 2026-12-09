@@ -14,6 +14,8 @@ import { quickIntent, parseJobs } from "@/lib/intent";
 import { cleanTurns, turnsProblem, buildCoachContext, MAX_TURNS } from "@/lib/coach-context";
 import { resumeFileText } from "@/lib/resume-file";
 import { canUseAi, spendAnswer, FREE_ANSWERS, GUEST_CREDITS, billingStatus } from "@/lib/billing";
+import { readJobLink } from "@/lib/job-link";
+import { APP_COLS, JOB_LINK_COLS } from "@/lib/app-cols";
 import { tierOf, useFeature, limitMessage, limitFor, featuresLeft } from "@/lib/limits";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getT, getCountry, dictFor } from "@/lib/i18n-server";
@@ -577,12 +579,23 @@ const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(
 const STATUSES = ["applied", "interview", "offer", "hired", "rejected"];
 const isId = (id) => /^[0-9a-f-]{36}$/i.test(String(id || ""));
 
+// Paste a job link from any site: fills in the title and company (lib/job-link.js). Free for everyone, no AI.
+export async function readJobLinkFor(url) {
+  await currentUser();
+  const { t } = await getT();
+  if (!/^https?:\/\//.test(String(url || ""))) return { error: t("tracker.badLink") };
+  const job = await readJobLink(clean(url, 500));
+  return job ? job : { error: t("tracker.cantRead") };
+}
+
 export async function addApplication(title, company, url) {
   const { supabase, user } = await currentUser();
   const { t } = await getT();
   if (!clean(title, 200)) return { error: t("tracker.needTitle") };
   const row = { user_id: user.id, title: clean(title, 200), company: clean(company, 120), url: /^https?:\/\//.test(String(url || "")) ? clean(url, 500) : "", follow_up_on: plusDays(7) };
-  const { data, error } = await supabase.from("applications").insert(row).select("id, title, company, url, status, applied_at, follow_up_on, credited").single();
+  // With the per-job proof link columns (026_job_proof_links.sql) if they exist, else without.
+  let { data, error } = await supabase.from("applications").insert(row).select(`${APP_COLS}, ${JOB_LINK_COLS}`).single();
+  if (error) ({ data, error } = await supabase.from("applications").insert(row).select(APP_COLS).single()); // the request failed whole, so nothing was saved yet
   if (error) return { error: t("tracker.error") };
   revalidatePath("/profile");
   return { app: data };

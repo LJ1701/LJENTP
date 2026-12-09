@@ -1,7 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useT } from "../i18n-provider";
-import { addApplication, setApplicationStatus, setFollowUp, creditHire } from "./actions";
+import UpgradeLinks from "../upgrade-links";
+import { addApplication, setApplicationStatus, setFollowUp, creditHire, readJobLinkFor } from "./actions";
+import CopyButton from "./copy-button";
 
 // Application tracker and hire report (5 Dec 2026; supabase/022_pro_plans.sql).
 // Everyone sees their applications and can say "I got this job" and credit the people who confirmed their
@@ -10,7 +12,10 @@ import { addApplication, setApplicationStatus, setFollowUp, creditHire } from ".
 // 10 most recent applications and guests on 3 (track = how many; lib/limits.js); Pro on every one.
 const STATUSES = ["applied", "interview", "offer", "hired", "rejected"];
 
-export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
+// Per-job proof links (8 Dec 2026; supabase/026_job_proof_links.sql): each application has its own copy of the
+// user's proof link (?a=code). Pasted into that application on any job board, it tells the user when the
+// employer opened their proof. Everyone gets the links; "opened" shows on the same applications as statuses.
+export default function Tracker({ apps, refs, pro, track = 0, guest = false, proofUrl = "" }) {
   const { t, lang } = useT();
   const [list, setList] = useState(apps);
   const [busy, start] = useTransition();
@@ -25,10 +30,22 @@ export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
     setError(""); patch(a.id, { status: s });
     if (s === "hired" && refs.length) setCrediting(a.id);
   });
+  const [draft, setDraft] = useState({ url: "", title: "", company: "" });
+  const [reading, setReading] = useState(false);
+  const [readUrl, setReadUrl] = useState("");
+  // Paste a job link from anywhere: the title and company fill themselves in when the page allows it.
+  const readLink = async (url) => {
+    if (!/^https?:\/\//.test(url) || reading || url === readUrl) return;
+    setReading(true); setError(""); setReadUrl(url);
+    const r = await readJobLinkFor(url);
+    setReading(false);
+    if (r.error) return setError(r.error);
+    setDraft((d) => ({ ...d, title: d.title || r.title, company: d.company || r.company }));
+  };
   const add = (form) => start(async () => {
     const r = await addApplication(form.get("title"), form.get("company"), form.get("url"));
     if (r.error) return setError(r.error);
-    setError(""); setList((l) => [r.app, ...l]);
+    setError(""); setList((l) => [r.app, ...l]); setDraft({ url: "", title: "", company: "" });
   });
   const full = (a) => pro || list.indexOf(a) < track;
   const due = list.filter((a) => full(a) && a.follow_up_on && a.follow_up_on <= today && ["applied", "interview"].includes(a.status));
@@ -38,6 +55,7 @@ export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
       <h3>{t("tracker.title")} </h3>
       {due.length > 0 && <p className="warn"><small>{t("tracker.due", { n: due.length })}</small></p>}
       {list.length === 0 && <p className="muted"><small>{t("tracker.empty")}</small></p>}
+      {list.length > 0 && (proofUrl ? <p className="muted"><small>{t("tracker.howTo")}</small></p> : list.some((a) => a.link_code) && <p className="muted"><small>{t("tracker.needPublic")} <a href="/profile?tab=share">{t("tracker.shareTab")}</a></small></p>)}
       {list.length > 0 && (
         <ul className="tracker-list">
           {list.map((a) => (
@@ -62,6 +80,14 @@ export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
                 )}
                 {a.status === "hired" && refs.length > 0 && crediting !== a.id && <button type="button" className="ghost mini" onClick={() => setCrediting(a.id)}>{a.credited?.length ? t("tracker.credited", { n: a.credited.length }) : t("tracker.credit")}</button>}
               </div>
+              {proofUrl && a.link_code && (
+                <div className="job-proof">
+                  <CopyButton text={`${proofUrl}?a=${a.link_code}`} label={t("tracker.copyJobLink")} />
+                  <small className={a.opened_at && full(a) ? "ok" : "muted"}>
+                    {!full(a) ? t("tracker.openedPro") : a.opened_at ? t("tracker.opened", { date: day(a.opened_at), n: a.opens || 1 }) : t("tracker.notOpened")}
+                  </small>
+                </div>
+              )}
               {crediting === a.id && <Credit app={a} refs={refs} onDone={(ids) => { patch(a.id, { credited: ids }); setCrediting(null); }} />}
             </li>
           ))}
@@ -70,14 +96,16 @@ export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
       <details className="tracker-add">
         <summary>{t("tracker.add")}</summary>
         <form action={add}>
-          <input name="title" required maxLength={200} placeholder={t("tracker.jobTitle")} aria-label={t("tracker.jobTitle")} />
-          <input name="company" maxLength={120} placeholder={t("tracker.company")} aria-label={t("tracker.company")} />
-          <input name="url" type="url" maxLength={500} placeholder={t("tracker.link")} aria-label={t("tracker.link")} />
+          <input name="url" type="url" maxLength={500} placeholder={t("tracker.linkFirst")} aria-label={t("tracker.link")} value={draft.url}
+            onChange={(e) => setDraft((d) => ({ ...d, url: e.target.value }))} onPaste={(e) => readLink(e.clipboardData.getData("text").trim())} onBlur={(e) => readLink(e.target.value.trim())} />
+          {reading && <small className="muted">{t("tracker.reading")}</small>}
+          <input name="title" required maxLength={200} placeholder={t("tracker.jobTitle")} aria-label={t("tracker.jobTitle")} value={draft.title} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} />
+          <input name="company" maxLength={120} placeholder={t("tracker.company")} aria-label={t("tracker.company")} value={draft.company} onChange={(e) => setDraft((d) => ({ ...d, company: e.target.value }))} />
           <button type="submit" disabled={busy}>{t("tracker.save")}</button>
         </form>
       </details>
       {error && <p className="error"><small>{error}</small></p>}
-      {!pro && <p><small className="muted">{t(guest ? "tracker.guestNote" : "tracker.freeNote", { n: track, free: 10 })} {!guest && <a href="/pricing">{t("billing.seePlans")}</a>}</small></p>}
+      {!pro && <p><small className="muted">{t(guest ? "tracker.guestNote" : "tracker.freeNote", { n: track, free: 10 })} {!guest && <UpgradeLinks only="pro" />}</small></p>}
     </div>
   );
 }

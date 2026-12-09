@@ -5,7 +5,7 @@ import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
 import { fill } from "@/lib/i18n";
-import { buy, setProRenewal, joinProgram, requestPilot, sendStudentCheck } from "../billing/actions";
+import { setProRenewal, joinProgram, requestPilot, sendStudentCheck } from "../billing/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -61,45 +61,69 @@ export default async function Pricing({ searchParams }) {
         </div>
       )}
 
-      <div className="price-grid">
-        <div className="card price">
-          <h2>{t("pricing.freeName")}</h2>
-          <p className="price-tag">$0</p>
-          <ul>{P.freeItems.map((x) => <li key={x}>{fill(x, { n: FREE_CREDITS })}</li>)}</ul>
-          {/* Pro tools for everyone with limits; guests get less (8 Dec 2026, lib/limits.js). */}
-          <p><small>{t("pricing.tryFree", { r: LIMITS.recruiter.free, i: LIMITS.interview.free, p: LIMITS.proofFirst.free, c: LIMITS.reminder.free })}</small></p>
-          <p><small className="muted">{t("pricing.guestNote", { n: GUEST_CREDITS })}</small></p>
-          <a className="cta small" href={user ? "/profile" : "/"}>{user ? t("pricing.openPassport") : t("pricing.startFree")}</a>
+      {/* Restyled 8 Dec 2026: three plans, one click from each button to Stripe's payment page (/billing/checkout). */}
+      <div className="plans">
+        <div className="plan">
+          <p className="plan-name">{t("pricing.freeName")}</p>
+          <p className="plan-price">$0</p>
+          <p className="plan-tag">{t("pricing.freeTag")}</p>
+          <a className="cta plan-cta ghost-cta" href={user ? "/profile" : "/"}>{user ? t("pricing.openPassport") : t("pricing.startFree")}</a>
+          <ul className="plan-list">{P.freeItems.map((x) => <li key={x}>{fill(x, { n: FREE_CREDITS })}</li>)}</ul>
+          <p className="plan-note">{t("pricing.tryFree", { r: LIMITS.recruiter.free, i: LIMITS.interview.free, p: LIMITS.proofFirst.free, c: LIMITS.reminder.free })}</p>
         </div>
         {/* AI credits (5 Dec 2026): proof stays free; extra AI is paid for, priced in line with what it costs us. */}
-        <div className="card price">
-          <h2>{t("pricing.packName")}</h2>
-          <p className="price-tag">{usd(PLANS.pack.cents)} <small>{t("pricing.perPack")}</small></p>
-          <ul>{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS, apps: packApps })}</li>)}</ul>
-          <form action={buy}><input type="hidden" name="kind" value="pack" /><button type="submit" disabled={!user || guest}>{t("pricing.buyPackPlain")}</button></form>
+        <div className="plan">
+          <p className="plan-name">{t("pricing.packName")}</p>
+          <p className="plan-price">{usd(PLANS.pack.cents)} <small>{t("pricing.perPack")}</small></p>
+          <p className="plan-tag">{t("pricing.packTag", { n: PACK_CREDITS })}</p>
+          <a className="cta plan-cta" href="/billing/checkout?kind=pack" rel="nofollow">{t("pricing.buyPackPlain")}</a>
+          <ul className="plan-list">{P.packItems.map((x) => <li key={x}>{fill(x, { n: PACK_CREDITS, apps: packApps })}</li>)}</ul>
         </div>
-        {/* Pro (5 Dec 2026, owner's prices): $35 a month, $12 for an active student (8 Dec 2026; was $30 / $10), or pay once for 3 months or a year. */}
-        <div className="card price featured">
-          <span className="badge badge-full">{t("pricing.fullPro")}</span>
-          <h2>{t("pricing.proName")}</h2>
-          <p className="price-tag">{usd(student ? PLANS.student.cents : PLANS.pro.cents)} <small>{t("pricing.perMonth")}</small></p>
-          <p className="muted"><small>{student ? t("pricing.studentYou", { date: day(studentUntil(user, studentRow)) }) : t("pricing.studentNote")} {t("pricing.noActivation")}</small></p>
+        {/* Pro: $35 a month, $12 for an active student (8 Dec 2026; was $30 / $10), or pay once for 3 months or a year. */}
+        <div className="plan plan-pro">
+          <span className="plan-badge">{t("pricing.fullPro")}</span>
+          <p className="plan-name">{t("pricing.proName")}</p>
+          <p className="plan-price">{usd(student ? PLANS.student.cents : PLANS.pro.cents)} <small>{t("pricing.perMonth")}</small></p>
+          <p className="plan-tag">{student ? t("pricing.studentYou", { date: day(studentUntil(user, studentRow)) }) : t("pricing.studentNote")} {t("pricing.noActivation")}</p>
+          {status?.pro ? <button type="button" className="plan-cta" disabled>{t("pricing.havePro")}</button>
+            : <a className="cta plan-cta" href="/billing/checkout?kind=pro" rel="nofollow">{t("pricing.goPro")}</a>}
+          {off > 0 && <p className={spent >= 2 * PLANS.pack.cents ? "warn" : "ok"}><small>{t(spent >= 2 * PLANS.pack.cents ? "pricing.packNudge" : "pricing.packCounts", { spent: usd(spent), price: usd(PLANS[proKind].cents - off), full: usd(PLANS[proKind].cents) })}</small></p>}
           {!student && isStudentEmail(user) && (
             <form action={sendStudentCheck}><button type="submit" className="ghost mini">{t("pricing.studentCheck")}</button></form>
           )}
-          {off > 0 && <p className={spent >= 2 * PLANS.pack.cents ? "warn" : "ok"}><small>{t(spent >= 2 * PLANS.pack.cents ? "pricing.packNudge" : "pricing.packCounts", { spent: usd(spent), price: usd(PLANS[proKind].cents - off), full: usd(PLANS[proKind].cents) })}</small></p>}
-          <ul>{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
-          <form action={buy}><input type="hidden" name="kind" value="pro" /><button type="submit" disabled={!user || guest || status?.pro}>{status?.pro ? t("pricing.havePro") : t("pricing.goPro")}</button></form>
-          <p className="muted"><small>{t("pricing.orOnce")}</small></p>
-          <div className="job-actions">
-            <form action={buy}><input type="hidden" name="kind" value="quarter" /><button type="submit" className="ghost" disabled={!user || guest}>{t("pricing.quarter", { price: usd(PLANS.quarter.cents) })}</button></form>
-            <form action={buy}><input type="hidden" name="kind" value="year" /><button type="submit" className="ghost" disabled={!user || guest}>{t("pricing.year", { price: usd(PLANS.year.cents) })}</button></form>
+          <ul className="plan-list">{P.proItems.map((x) => <li key={x}>{fill(x, { n: PRO_CREDITS })}</li>)}</ul>
+          <p className="plan-note">{t("pricing.orOnce")}</p>
+          <div className="plan-passes">
+            <a className="pass" href="/billing/checkout?kind=quarter" rel="nofollow">{t("pricing.quarter", { price: usd(PLANS.quarter.cents) })}</a>
+            <a className="pass" href="/billing/checkout?kind=year" rel="nofollow">{t("pricing.year", { price: usd(PLANS.year.cents) })}</a>
           </div>
-          <p className="muted"><small>{t("pricing.passNote")}</small></p>
+          <p className="plan-note">{t("pricing.passNote")}</p>
         </div>
       </div>
-      {!user && <p className="muted center"><small>{t("pricing.startFreeNote")}</small></p>}
-      {guest && <p className="muted center"><small>{t("pricing.guestNote")} <a href="/profile">{t("pricing.guestLink")}</a></small></p>}
+      <p className="muted center"><small>🔒 {t("pricing.secure")}</small></p>
+
+      {/* Guest / free account / Pro, from lib/limits.js so the table never disagrees with the app. */}
+      <div className="card compare">
+        <h2>{t("pricing.compareTitle")}</h2>
+        <table>
+          <thead><tr><th></th><th>{t("pricing.col.guest")}</th><th>{t("pricing.col.free")}</th><th className="compare-pro">{t("pricing.col.pro")}</th></tr></thead>
+          <tbody>
+            {[
+              ["credits", t("pricing.val.perMonth", { n: GUEST_CREDITS }), t("pricing.val.perMonth", { n: FREE_CREDITS }), t("pricing.val.perMonth", { n: PRO_CREDITS })],
+              ["recruiter", t("pricing.val.ever", { n: LIMITS.recruiter.guest }), t("pricing.val.perMonth", { n: LIMITS.recruiter.free }), t("pricing.val.noLimit")],
+              ["interview", t("pricing.val.ever", { n: LIMITS.interview.guest }), t("pricing.val.perMonth", { n: LIMITS.interview.free }), t("pricing.val.noLimit")],
+              ["proofFirst", t("pricing.val.saveFirst"), t("pricing.val.perMonth", { n: LIMITS.proofFirst.free }), t("pricing.val.every")],
+              ["reminder", t("pricing.val.openedOnly"), t("pricing.val.perMonth", { n: LIMITS.reminder.free }), t("pricing.val.noLimit")],
+              ["tracker", t("pricing.val.recent", { n: LIMITS.tracker.guest }), t("pricing.val.recent", { n: LIMITS.tracker.free }), t("pricing.val.all")],
+              ["views", t("pricing.val.total"), t("pricing.val.lastN", { n: LIMITS.views.free }), t("pricing.val.everything")],
+              ["proofPage", "✓", "✓", "✓"],
+              ["confirmations", "✓", "✓", "✓"]
+            ].map(([k, g, f, pro]) => <tr key={k}><td>{t(`pricing.row.${k}`)}</td><td>{g}</td><td>{f}</td><td className="compare-pro">{pro}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      {guest && <p className="muted center"><small>{t("pricing.guestSave")} <a href="/profile">{t("pricing.guestLink")}</a></small></p>}
 
       {/* What each AI action costs in credits (lib/credit-costs.js). Everything else is free. */}
       <div className="card credit-table">
