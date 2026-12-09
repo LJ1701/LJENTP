@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
 // The Assist, so the page says so instead of calling anything "verified".
 export default async function PublicProfile({ params, searchParams }) {
   const { code } = await params;
-  const { reported } = (await searchParams) || {};
+  const { reported, a: appCode } = (await searchParams) || {};
   if (!/^[a-z0-9]{10}$/.test(code)) notFound();
   const [p, { items, urls }, trust, samplesRaw, hires] = await Promise.all([getPublicProfile(code), getPublicPortfolio(code), getPublicTrust(code), getPublicAssessments(code), getPublicHires(code)]);
   // Work samples whose task still exists in lib/assessments.js.
@@ -40,7 +40,7 @@ export default async function PublicProfile({ params, searchParams }) {
   if (!p) notFound();
   // Count this visit for the owner's "Who opened your link" (lib/proof-views.js); never the owner's own visits.
   const { data: { user: viewer } } = await (await createClient()).auth.getUser();
-  await recordView(code, viewer?.id);
+  await recordView(code, viewer?.id, String(appCode || ""));
 
   const { t, lang, dict } = await getT();
   const eff = effectiveProfile(p, workTags(items));

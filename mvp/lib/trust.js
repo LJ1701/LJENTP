@@ -200,3 +200,31 @@ export async function pageMeta(url) {
   }
   return none;
 }
+
+// Fetches a public page's first `max` bytes as text (same safety checks as pageContains). null if unreachable.
+// Used to fill in a job's title and company from its link (lib/job-link.js, 8 Dec 2026).
+export async function fetchPublicText(url, max = 600 * 1024) {
+  let current = url;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = await safeUrl(current);
+    if (!u) return null;
+    let res;
+    try {
+      res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0 (compatible; TheAssistJobLink/1.0)", accept: "text/html,*/*" } });
+    } catch { return null; }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { current = new URL(res.headers.get("location"), u).toString(); continue; }
+    if (!res.ok || !res.body) return null;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let text = "", size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      text += decoder.decode(value, { stream: true });
+      if (size > max) { reader.cancel().catch(() => {}); break; }
+    }
+    return text;
+  }
+  return null;
+}

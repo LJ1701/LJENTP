@@ -5,6 +5,7 @@ import { detectLevel } from "@/lib/level";
 import { findLinks } from "@/lib/work-tags";
 import { readResumeFile } from "./actions";
 import { useT } from "../i18n-provider";
+import UpgradeLinks from "../upgrade-links";
 
 // Paste a resume or LinkedIn "About", or upload the file: the same keyword tables used for matching tick the
 // skills and interests it mentions, and its achievement-style lines are added to the achievements box.
@@ -154,7 +155,7 @@ export default function ResumeFill() {
       <label htmlFor="resume-text" className="visually-hidden">{t("resume.label")}</label>
       <textarea id="resume-text" rows={6} maxLength={12000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("resume.placeholder")} />
       <button type="button" disabled={!text.trim() || reading} onClick={() => setMsg(fill(text))}>{t("resume.fill")}</button>
-      {error && <p className={error.upgrade ? "warn" : "error"}>{error.error}{error.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+      {error && <p className={error.upgrade ? "warn" : "error"}>{error.error}{error.upgrade && <><UpgradeLinks /></>}</p>}
       {msg && <p className="ok">{msg}</p>}
     </details>
   );

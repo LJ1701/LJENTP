@@ -7,7 +7,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { getT } from "@/lib/i18n-server";
-import { createCheckout, cancelAtPeriodEnd, resumeSubscription, stripeEnabled } from "@/lib/stripe";
+import { cancelAtPeriodEnd, resumeSubscription } from "@/lib/stripe";
+import { startCheckout } from "@/lib/checkout";
 
 // Messages in the visitor's language.
 const m = async (key, vars) => (await getT()).t(`billing.${key}`, vars);
@@ -29,30 +30,12 @@ async function origin() {
 }
 
 // Buy a credit pack or a Pro plan: sends the user to Stripe's own checkout page (card details never touch our
-// server). "pro" becomes the student price automatically for an active student (lib/billing.js studentActive).
+// server). The work is in lib/checkout.js, shared with /billing/checkout (the one-click links around the app).
 export async function buy(formData) {
-  const asked = String(formData.get("kind") || "");
-  let kind = ["pack", "pro", "quarter", "year"].includes(asked) ? asked : "pack";
   const user = await signedIn("/pricing");
-  // A guest account lives only in this browser, so a purchase could be lost. Ask for an email first.
-  if (user.is_anonymous) back("/pricing", await m("saveFirst"));
-  const db = adminClient();
-  if (!db || !stripeEnabled()) back("/pricing", await m("notOn"));
-  const { data: row } = await db.from("billing").select("stripe_customer, pro_until, stripe_subscription, student_verified_at").eq("user_id", user.id).maybeSingle();
-  const proNow = row?.pro_until && new Date(row.pro_until) > new Date();
-  // A monthly plan can't stack on Pro time already paid for; a pass can (it adds its months on top).
-  if (kind === "pro" && proNow) back("/pricing", await m("alreadyPro"));
-  if (kind !== "pack" && proNow && row?.stripe_subscription) back("/pricing", await m("cancelFirst"));
-  if (kind === "pro" && studentActive(user, row)) kind = "student";
-  const discountCents = kind === "pack" ? 0 : packDiscount(await packSpend(user.id), kind);
-  let url;
-  try {
-    const session = await createCheckout({ kind, userId: user.id, email: user.email, customer: row?.stripe_customer, origin: await origin(), cents: PLANS[kind]?.cents, discountCents });
-    url = session.url;
-  } catch {
-    back("/pricing", await m("checkoutError"));
-  }
-  redirect(url);
+  const res = await startCheckout(user, String(formData.get("kind") || ""), await origin());
+  if (res.error) back("/pricing", res.error);
+  redirect(res.url);
 }
 
 // Student check (yearly): sends a one-time sign-in link to the user's school email. Opening it proves they

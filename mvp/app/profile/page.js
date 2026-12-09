@@ -19,6 +19,8 @@ import ShareButtons from "../share-buttons";
 import { getInvite, INVITE_BONUS } from "@/lib/referrals";
 import Goldie from "../goldie";
 import SaveAccount from "./save-account";
+import UpgradeLinks from "../upgrade-links";
+import { APP_COLS, JOB_LINK_COLS } from "@/lib/app-cols";
 import JobSearch, { SearchFor, PendingNote } from "./job-search";
 import CopyButton from "./copy-button";
 import { billingStatus, FREE_ANSWERS, creditsLeft } from "@/lib/billing";
@@ -131,7 +133,7 @@ function ProofViews({ views, tier, t, lang }) {
         <ul className="views-list">{shown.map((v, i) => <li key={i}>{when(v.viewed_at)}{pro && <> · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</>}</li>)}</ul>
       )}
       {tier === "guest" && views.total > 0 && <p><small>{t("views.guestNote", { n: LIMITS.views.free })}</small></p>}
-      {tier === "free" && views.total > 0 && <p><small>{t("views.upgrade")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
+      {tier === "free" && views.total > 0 && <p><small>{t("views.upgrade")}<UpgradeLinks only="pro" /></small></p>}
       <p><small className="muted">{t("views.note")}</small></p>
     </div>
   );
@@ -165,7 +167,9 @@ export default async function ProfilePage({ searchParams }) {
   const left = await featuresLeft(user.id, tier);
   const chase = { pro: tier === "pro", guest: tier === "guest", left: tier === "pro" ? 0 : left.reminder, limit: LIMITS.reminder.free };
   // Application tracker (022_pro_plans.sql); an error means the table isn't there yet, so the card is hidden.
-  const appsRes = await supabase.from("applications").select("id, title, company, url, status, applied_at, follow_up_on, credited").order("applied_at", { ascending: false }).limit(50);
+  // With the per-job proof links (026_job_proof_links.sql) when that SQL has run; otherwise as before.
+  let appsRes = await supabase.from("applications").select(`${APP_COLS}, ${JOB_LINK_COLS}`).order("applied_at", { ascending: false }).limit(50);
+  if (appsRes.error) appsRes = await supabase.from("applications").select(APP_COLS).order("applied_at", { ascending: false }).limit(50);
   const inviteUrl = invite ? `https://theassist.vercel.app/?ref=${invite.code}` : "";
   const p = profile || {};
   const eff = effectiveProfile(profile, workTags(items));
@@ -510,7 +514,7 @@ export default async function ProfilePage({ searchParams }) {
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
         <Head id="jobs" title={t("profile.step3")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
-        {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={tier === "pro"} track={limitFor(tier, "tracker") === Infinity ? 0 : limitFor(tier, "tracker")} guest={tier === "guest"} />}
+        {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={tier === "pro"} track={limitFor(tier, "tracker") === Infinity ? 0 : limitFor(tier, "tracker")} guest={tier === "guest"} proofUrl={p.is_public && p.public_code ? `https://theassist.vercel.app/p/${p.public_code}` : ""} />}
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">
           {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}

@@ -54,7 +54,9 @@ export default async function PaymentDone({ searchParams }) {
     <div className="card" style={{ textAlign: "center", marginTop: 24 }}>
       <h1>{ok ? <span className="gold-text">{t("paid.thanks")}</span> : t("paid.title")}</h1>
       <p className={ok ? "ok" : "error"}>{message}</p>
-      {nudge && <p className="warn">{nudge} <a href="/pricing">{t("paid.seePro")}</a></p>}
+      {/* Guests can pay in one click (8 Dec 2026); saving the Passport keeps the purchase if the browser is lost. */}
+      {ok && user.is_anonymous && <p className="warn">{t("paid.saveGuest")} <a href="/profile">{t("paid.saveLink")}</a></p>}
+      {nudge && <p className="warn">{nudge} <a href="/billing/checkout?kind=pro" rel="nofollow">{t("paid.seePro")}</a></p>}
       <a className="cta" href="/profile">{t("paid.back")}</a>
       <p><small><a href="/pricing">{t("paid.seePlan")}</a></small></p>
     </div>

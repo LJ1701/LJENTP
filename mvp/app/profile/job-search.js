@@ -7,6 +7,7 @@ import { PENDING_KEY, agoText } from "../home-search";
 import { useT, CountryPicker } from "../i18n-provider";
 import { labelIn } from "@/lib/careers";
 import { CREDIT_COST } from "@/lib/credit-costs";
+import UpgradeLinks from "../upgrade-links";
 
 // Tailored resume bullets and cover letter for one job (job: a search posting; pasted: a pasted posting's text).
 // Written by AI only from the user's own achievements; the user edits and copies them. One AI answer each time.
@@ -27,7 +28,7 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
     <div className="tailor">
       {!res && <button type="button" onClick={run} disabled={busy}>{busy ? t("tailor.working") : <>{t("tailor.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.tailor_application })}</small></>}</button>}
       {busy && <p className="muted"><small>{t("tailor.wait")}</small></p>}
-      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade ? <> <a href="/pricing">{t("billing.seePlans")}</a></> : <> <button type="button" className="ghost mini" onClick={run} disabled={busy}>{t("tailor.retry")}</button></>}</p>}
+      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade ? <><UpgradeLinks /></> : <> <button type="button" className="ghost mini" onClick={run} disabled={busy}>{t("tailor.retry")}</button></>}</p>}
       {res && !res.error && (
         <>
           <p><small>{res.proofFirst ? <><span className="badge">{t("recruiter.pro")}</span> {res.cited?.length ? t("proofFirst.cited", { names: res.cited.join(", ") }) : t("proofFirst.linkOnly")}</> : t("proofFirst.teaser")}</small></p>
@@ -75,7 +76,7 @@ function Practice({ q, job, pasted }) {
         <>
           <textarea rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t("interview.placeholder")} aria-label={t("interview.placeholder")} maxLength={3000} />
           <button type="button" onClick={run} disabled={busy || answer.trim().length < 10}>{busy ? t("interview.working") : <>{t("interview.feedback")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.interview_feedback })}</small></>}</button>
-          {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+          {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <><UpgradeLinks /></>}</p>}
           {res && !res.error && (
             <div className="recruiter-read">
               <p className={`keep keep-${res.verdict === "strong" ? "yes" : res.verdict === "okay" ? "maybe" : "no"}`}><strong>{t(`interview.verdict.${res.verdict}`)}</strong> {res.why}</p>
@@ -106,7 +107,7 @@ function RecruiterCheck({ job, pasted, letter, bullets }) {
       <button type="button" className={res && !res.error ? "ghost" : ""} onClick={run} disabled={busy}>
         {busy ? t("recruiter.working") : <>{res && !res.error ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}
       </button>
-      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <> <a href="/pricing">{t("billing.seePlans")}</a></>}</p>}
+      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <><UpgradeLinks /></>}</p>}
       {res && !res.error && (
         <div className="recruiter-read">
           <p><small>{t("recruiter.who", { level: t(`recruiter.level.${res.level}`), where: t(res.agency ? "recruiter.agency" : "recruiter.inhouse"), kind: t(res.tech ? "recruiter.specialist" : "recruiter.generalist") })}</small></p>
