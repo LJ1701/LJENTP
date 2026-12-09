@@ -290,6 +290,7 @@ const es = {
     read: "Leído {file}.",
     readAi: "Leído {file} (leído por IA).",
     unclear: "⚠️ Algunas palabras se leían mal: revisa cada línea antes de guardar.",
+    blankedNumbers: "Los números se leían mal, así que están en blanco (___) en vez de adivinados: escríbelos tú.",
     label: "Tu currículum o el «Acerca de» de LinkedIn",
     placeholder: "Pega aquí tu currículum o tu sección «Acerca de» de LinkedIn",
     fill: "Rellenar mi Pasaporte",

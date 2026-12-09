@@ -139,7 +139,7 @@ export default function ResumeFill() {
       const res = await readResumeFile(data);
       if (res.error) return setError(res);
       setText(res.text);
-      setMsg(`${t(res.via === "ai" ? "resume.readAi" : "resume.read", { file: file.name })} ${fill(res.text, res.links || [])}${res.unclear ? ` ${t("resume.unclear")}` : ""}`);
+      setMsg(`${t(res.via === "ai" ? "resume.readAi" : "resume.read", { file: file.name })} ${fill(res.text, res.links || [])}${res.unclear ? ` ${t("resume.unclear")}` : ""}${res.blankedNumbers ? ` ${t("resume.blankedNumbers")}` : ""}`);
     });
   }
 
