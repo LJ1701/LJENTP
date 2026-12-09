@@ -716,4 +716,10 @@ nl.tabs.shareTip = "Je portfolio is leeg.";
 nl.review.note = "Privé. Feedback, geen bewijs.";
 nl.pricing.sub = "Bewijs is gratis. AI gebruikt credits: elke maand 20 gratis.";
 nl.careers.indexSub = "Populaire wegen naar de sport, de vaardigheden per weg en vacatures die nu open zijn. Gratis, geen account nodig.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+nl.limits = {"guestOut": "Dat was je gratis poging als gast. Bewaar je Paspoort (gratis) om er {n} per maand te krijgen.", "guestNone": "Bewaar je Paspoort (gratis) om dit te gebruiken: {n} per maand met een gratis account.", "freeOut": "Je hebt je {n} gratis pogingen deze maand gebruikt. Pro heeft geen limiet.", "perMonth": "{n} gratis per maand, onbeperkt met Pro"};
+Object.assign(nl.chaser, {"left": "Nog {n} gratis herinneringen deze maand. Pro heeft geen limiet."});
+Object.assign(nl.tracker, {"limit": "Statussen en opvolging gelden alleen voor je nieuwste sollicitaties. Pro volgt ze allemaal.", "freeNote": "Statussen en opvolging voor je {n} nieuwste sollicitaties. Pro volgt ze allemaal.", "guestNote": "Statussen en opvolging voor je {n} nieuwste sollicitaties. Bewaar je Paspoort (gratis) voor {free}."});
+Object.assign(nl.views, {"guestNote": "Bewaar je Paspoort (gratis) om te zien wanneer je laatste {n} bezoeken waren."});
+Object.assign(nl.pricing, {"tryFree": "Probeer de Pro-tools elke maand gratis: {r} recruiterchecks, {i} sollicitatie-oefeningen, {p} brieven met bewijs en {c} herinneringen.", "guestNote": "Als gast (zonder account): {n} AI-credits per maand en één poging van de recruitercheck en de sollicitatie-oefening. Je Paspoort bewaren is gratis."});
 export default nl;

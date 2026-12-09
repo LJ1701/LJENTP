@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { billingStatus, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, PLANS, isStudentEmail, studentActive, studentUntil, packSpend, packDiscount } from "@/lib/billing";
+import { LIMITS } from "@/lib/limits";
+import { billingStatus, GUEST_CREDITS, FREE_CREDITS, PACK_CREDITS, PRO_CREDITS, PLANS, isStudentEmail, studentActive, studentUntil, packSpend, packDiscount } from "@/lib/billing";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getSubscription } from "@/lib/stripe";
 import { getT } from "@/lib/i18n-server";
@@ -65,6 +66,9 @@ export default async function Pricing({ searchParams }) {
           <h2>{t("pricing.freeName")}</h2>
           <p className="price-tag">$0</p>
           <ul>{P.freeItems.map((x) => <li key={x}>{fill(x, { n: FREE_CREDITS })}</li>)}</ul>
+          {/* Pro tools for everyone with limits; guests get less (8 Dec 2026, lib/limits.js). */}
+          <p><small>{t("pricing.tryFree", { r: LIMITS.recruiter.free, i: LIMITS.interview.free, p: LIMITS.proofFirst.free, c: LIMITS.reminder.free })}</small></p>
+          <p><small className="muted">{t("pricing.guestNote", { n: GUEST_CREDITS })}</small></p>
           <a className="cta small" href={user ? "/profile" : "/"}>{user ? t("pricing.openPassport") : t("pricing.startFree")}</a>
         </div>
         {/* AI credits (5 Dec 2026): proof stays free; extra AI is paid for, priced in line with what it costs us. */}
@@ -106,8 +110,8 @@ export default async function Pricing({ searchParams }) {
               ["skillEntry", CREDIT_COST.skill_feedback.entry], ["skillExperienced", CREDIT_COST.skill_feedback.experienced], ["skillExecutive", CREDIT_COST.skill_feedback.executive]].map(([k, n]) => (
               <tr key={k}><td>{t(`pricing.cost.${k}`)}</td><td className="num">{t("billing.cost", { n })}</td></tr>
             ))}
-            <tr><td>{t("pricing.cost.interview")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.interview_feedback })} · {t("recruiter.pro")}</td></tr>
-            <tr><td>{t("pricing.cost.recruiter")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.recruiter_check })} · {t("recruiter.pro")}</td></tr>
+            <tr><td>{t("pricing.cost.interview")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.interview_feedback })} · {t("limits.perMonth", { n: LIMITS.interview.free })}</td></tr>
+            <tr><td>{t("pricing.cost.recruiter")}</td><td className="num">{t("billing.cost", { n: CREDIT_COST.recruiter_check })} · {t("limits.perMonth", { n: LIMITS.recruiter.free })}</td></tr>
             <tr><td>{t("pricing.cost.free")}</td><td className="num"><strong>{t("pricing.cost.freeLabel")}</strong></td></tr>
           </tbody>
         </table>

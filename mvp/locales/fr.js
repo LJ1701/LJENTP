@@ -697,4 +697,10 @@ fr.tabs.shareTip = "Ton portfolio est vide.";
 fr.review.note = "Privé. Un avis, pas une preuve.";
 fr.pricing.sub = "Les preuves sont gratuites. L'IA utilise des crédits : 20 gratuits chaque mois.";
 fr.careers.indexSub = "Des parcours courants dans le sport, les compétences de chacun et des offres ouvertes maintenant. Gratuit, sans compte.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+fr.limits = {"guestOut": "C'était ton essai gratuit en tant qu'invité. Enregistre ton Passeport (gratuit) pour en avoir {n} par mois.", "guestNone": "Enregistre ton Passeport (gratuit) pour utiliser ceci : {n} par mois avec un compte gratuit.", "freeOut": "Tu as utilisé tes {n} essais gratuits ce mois-ci. Pro n'a pas de limite.", "perMonth": "{n} gratuits par mois, sans limite avec Pro"};
+Object.assign(fr.chaser, {"left": "Il te reste {n} relances gratuites ce mois-ci. Pro n'a pas de limite."});
+Object.assign(fr.tracker, {"limit": "Les statuts et relances ne concernent que tes candidatures les plus récentes. Pro les suit toutes.", "freeNote": "Statuts et relances sur tes {n} candidatures les plus récentes. Pro les suit toutes.", "guestNote": "Statuts et relances sur tes {n} candidatures les plus récentes. Enregistre ton Passeport (gratuit) pour en avoir {free}."});
+Object.assign(fr.views, {"guestNote": "Enregistre ton Passeport (gratuit) pour voir quand ont eu lieu tes {n} dernières visites."});
+Object.assign(fr.pricing, {"tryFree": "Essaie les outils Pro gratuitement chaque mois : {r} avis de recruteur, {i} entraînements d'entretien, {p} lettres fondées sur tes preuves et {c} relances.", "guestNote": "En invité (sans compte) : {n} crédits IA par mois et un essai de l'avis de recruteur et de l'entraînement d'entretien. Enregistrer ton Passeport est gratuit."});
 export default fr;

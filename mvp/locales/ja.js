@@ -716,4 +716,10 @@ ja.tabs.shareTip = "ポートフォリオはまだ空です。";
 ja.review.note = "非公開。フィードバックであり、証明ではありません。";
 ja.pricing.sub = "証明は無料。AIはクレジットを使います：毎月20回分無料。";
 ja.careers.indexSub = "スポーツ業界への代表的な道、それぞれに必要なスキル、いま募集中の求人。無料、アカウント不要。";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+ja.limits = {"guestOut": "ゲストの無料お試しはこれで終了です。パスポートを保存すると（無料）毎月{n}回使えます。", "guestNone": "この機能を使うにはパスポートを保存してください（無料）：無料アカウントで毎月{n}回。", "freeOut": "今月の無料{n}回を使い切りました。Proなら無制限です。", "perMonth": "毎月{n}回無料、Proは無制限"};
+Object.assign(ja.chaser, {"left": "今月の無料リマインダーは残り{n}回。Proは無制限です。"});
+Object.assign(ja.tracker, {"limit": "ステータスとフォローアップは最新の応募のみです。Proはすべて管理できます。", "freeNote": "最新{n}件の応募でステータスとフォローアップ。Proはすべて管理できます。", "guestNote": "最新{n}件の応募でステータスとフォローアップ。パスポートを保存すると（無料）{free}件に。"});
+Object.assign(ja.views, {"guestNote": "パスポートを保存すると（無料）直近{n}回の閲覧日時が見られます。"});
+Object.assign(ja.pricing, {"tryFree": "Proツールを毎月無料で試せます：採用担当チェック{r}回、面接練習{i}回、証明つき応募書類{p}通、リマインダー{c}回。", "guestNote": "ゲスト（アカウントなし）：毎月AIクレジット{n}と、採用担当チェックと面接練習を各1回。パスポートの保存は無料です。"});
 export default ja;

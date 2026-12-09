@@ -13,7 +13,8 @@ import { fitCheck } from "@/lib/fit";
 import { quickIntent, parseJobs } from "@/lib/intent";
 import { cleanTurns, turnsProblem, buildCoachContext, MAX_TURNS } from "@/lib/coach-context";
 import { resumeFileText } from "@/lib/resume-file";
-import { canUseAi, spendAnswer, FREE_ANSWERS, billingStatus, hasPro } from "@/lib/billing";
+import { canUseAi, spendAnswer, FREE_ANSWERS, GUEST_CREDITS, billingStatus } from "@/lib/billing";
+import { tierOf, useFeature, limitMessage, limitFor, featuresLeft } from "@/lib/limits";
 import { CREDIT_COST } from "@/lib/credit-costs";
 import { getT, getCountry, dictFor } from "@/lib/i18n-server";
 import { adzunaFor, countryName, isCountry } from "@/lib/countries";
@@ -243,7 +244,7 @@ export async function writeBullets() {
   const { supabase, user } = await currentUser();
   const { data: profile } = await supabase.from("sports_profiles").select("achievements").eq("user_id", user.id).maybeSingle();
   const { t, lang } = await getT();
-  if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: FREE_ANSWERS }), upgrade: true };
+  if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: user.is_anonymous ? GUEST_CREDITS : FREE_ANSWERS }), upgrade: true };
   const res = await honestBullets(profile && profile.achievements, lang);
   if (res.error) return { error: t(`ai.${res.error}`) };
   await spendAnswer(user.id);
@@ -277,7 +278,7 @@ export async function askCoach(history, mode) {
   }
 
   // Real questions use the AI, which counts against the monthly allowance (instant answers above don't).
-  if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: FREE_ANSWERS }), upgrade: true };
+  if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: user.is_anonymous ? GUEST_CREDITS : FREE_ANSWERS }), upgrade: true };
   const res = await coachReply({ profileText: "USER DATA:\n" + contextText, achievements, contextText }, turns, mode === "interview" ? "interview" : "ask", ctx.lang);
   // AI busy, slow or out of free answers: the chat offers the things that work without it.
   if (res.error) return { error: t(`ai.${res.error}`), offline: true };
@@ -322,10 +323,8 @@ async function quickAnswer(quick, profile, plan, ctx) {
 export async function setPublic(formData) {
   const { supabase, user } = await currentUser();
   const on = formData.get("on") === "1";
-  // A public proof page needs a confirmed email behind it, so a scammer can't spin up throwaway guest pages.
-  if (on && (user.is_anonymous || !user.email || !user.email_confirmed_at)) {
-    redirect(`/profile?tab=share&error=${encodeURIComponent((await getT()).t("trust.needEmail"))}`);
-  }
+  // Everyone can publish, guests included (owner, 8 Dec 2026; it needed a confirmed email before). The page
+  // shows whether the owner's email is confirmed, so a viewer can still tell a saved account from a guest.
   const { data: profile } = await supabase.from("sports_profiles").select("public_code").eq("user_id", user.id).maybeSingle();
   if (!profile) redirect(`/profile?error=${encodeURIComponent((await getT()).t("profile.proofFirst"))}`);
   const update = { is_public: on };
@@ -485,15 +484,18 @@ export async function tailorApplicationFor(job, pasted) {
   const target = await jobTarget(job, pasted);
   if (!target.title) return { error: t("jobs.pasteShort") };
   const eff = effectiveProfile(profile);
-  // Proof-first application (Pro): confirmed references and the proof link go into the letter.
+  // Proof-first application: confirmed references and the proof link go into the letter. Pro every time; a free
+  // account 2 a month (lib/limits.js), counted only when there is something to cite; guests save first.
   let confirmed = [], proofUrl = "";
-  if (hasPro(await billingStatus(user.id))) {
+  const tier = tierOf(user, await billingStatus(user.id));
+  if (limitFor(tier, "proofFirst") > 0) {
     const [{ data: refs }, { data: pub }] = await Promise.all([
       supabase.from("portfolio_items").select("ref_name, ref_role, ref_org, achievement, title").eq("kind", "reference").eq("confirm_status", "confirmed").limit(6),
       supabase.from("sports_profiles").select("is_public, public_code").eq("user_id", user.id).maybeSingle()
     ]);
     confirmed = (refs || []).filter((r) => r.ref_name).map((r) => ({ name: clean(r.ref_name, 80), role: clean(r.ref_role, 80), org: clean(r.ref_org, 80), achievement: clean(r.achievement || r.title, 300) }));
     proofUrl = pub?.is_public && pub.public_code ? `https://theassist.vercel.app/p/${pub.public_code}` : "";
+    if ((confirmed.length || proofUrl) && !(await useFeature(user.id, tier, "proofFirst"))) { confirmed = []; proofUrl = ""; }
   }
   const res = await tailorApplication({ achievements: profile.achievements, skills: eff.skills.map(label).join(", "), goal: profile.goal, job: target, confirmed, proofUrl });
   if (res.error) return { error: t(`ai.${res.error}`) };
@@ -506,8 +508,9 @@ export async function tailorApplicationFor(job, pasted) {
 export async function recruiterCheckFor(job, pasted, letter, bullets) {
   const { supabase, user } = await currentUser();
   const { t, lang } = await getT();
-  const status = await billingStatus(user.id);
-  if (!hasPro(status)) return { error: t("recruiter.proOnly"), upgrade: true };
+  const tier = tierOf(user, await billingStatus(user.id));
+  // Checked before the AI call so a used-up try never costs an AI answer.
+  if ((await featuresLeft(user.id, tier)).recruiter < 1) return { error: limitMessage(t, tier, "recruiter"), upgrade: true };
   if (!(await canUseAi(user.id, CREDIT_COST.recruiter_check))) return { error: t("billing.notEnough", { n: CREDIT_COST.recruiter_check }), upgrade: true };
   const { data: profile } = await supabase.from("sports_profiles").select("achievements, career_level, is_public, public_code").eq("user_id", user.id).maybeSingle();
   if (!profile || !String(profile.achievements || "").trim()) return { error: t("ai.empty") };
@@ -518,6 +521,8 @@ export async function recruiterCheckFor(job, pasted, letter, bullets) {
   const res = await recruiterRead({ system: rec.system, achievements: profile.achievements, job: target, letter: clean(letter, 4000),
     bullets: (Array.isArray(bullets) ? bullets : []).map((b) => clean(b, 300)).filter(Boolean).slice(0, 6), proofUrl, lang });
   if (res.error) return { error: t(`ai.${res.error}`) };
+  // Counted only once an answer came back, like credits. Checked again here so two tabs can't both get a free try.
+  if (!(await useFeature(user.id, tier, "recruiter"))) return { error: limitMessage(t, tier, "recruiter"), upgrade: true };
   await spendAnswer(user.id, CREDIT_COST.recruiter_check);
   return { ...res, level: rec.level, agency: rec.agency, tech: rec.tech };
 }
@@ -527,7 +532,9 @@ export async function recruiterCheckFor(job, pasted, letter, bullets) {
 export async function practiceAnswerFor(job, pasted, question, answer) {
   const { supabase, user } = await currentUser();
   const { t, lang } = await getT();
-  if (!hasPro(await billingStatus(user.id))) return { error: t("recruiter.proOnly"), upgrade: true };
+  const tier = tierOf(user, await billingStatus(user.id));
+  // Checked before the AI call so a used-up try never costs an AI answer.
+  if ((await featuresLeft(user.id, tier)).interview < 1) return { error: limitMessage(t, tier, "interview"), upgrade: true };
   if (!clean(answer, 10)) return { error: t("interview.empty") };
   if (!(await canUseAi(user.id, CREDIT_COST.interview_feedback))) return { error: t("billing.notEnough", { n: CREDIT_COST.interview_feedback }), upgrade: true };
   const { data: profile } = await supabase.from("sports_profiles").select("achievements, career_level").eq("user_id", user.id).maybeSingle();
@@ -536,6 +543,7 @@ export async function practiceAnswerFor(job, pasted, question, answer) {
   const rec = pickRecruiter(profile.achievements, `${target.title}\n${target.text}`, profile.career_level);
   const res = await interviewFeedback({ system: rec.system, achievements: profile.achievements, job: target, question: clean(question, 400), answer: clean(answer, 3000), lang });
   if (res.error) return { error: t(`ai.${res.error}`) };
+  if (!(await useFeature(user.id, tier, "interview"))) return { error: limitMessage(t, tier, "interview"), upgrade: true };
   await spendAnswer(user.id, CREDIT_COST.interview_feedback);
   return res;
 }
@@ -580,11 +588,19 @@ export async function addApplication(title, company, url) {
   return { app: data };
 }
 
+// Statuses and follow-up dates: Pro on every application; free accounts on their 10 most recent, guests on 3.
+async function canTrack(supabase, user, id) {
+  const tier = tierOf(user, await billingStatus(user.id));
+  if (tier === "pro") return true;
+  const { data } = await supabase.from("applications").select("id").order("applied_at", { ascending: false }).limit(limitFor(tier, "tracker"));
+  return (data || []).some((a) => a.id === id);
+}
+
 export async function setApplicationStatus(id, status) {
   const { supabase, user } = await currentUser();
   const { t } = await getT();
   if (!isId(id) || !STATUSES.includes(status)) return { error: t("tracker.error") };
-  if (status !== "hired" && !hasPro(await billingStatus(user.id))) return { error: t("tracker.proOnly") };
+  if (status !== "hired" && !(await canTrack(supabase, user, id))) return { error: t("tracker.limit") };
   const { error } = await supabase.from("applications").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: t("tracker.error") };
   revalidatePath("/profile");
@@ -595,7 +611,7 @@ export async function setFollowUp(id, date) {
   const { supabase, user } = await currentUser();
   const { t } = await getT();
   if (!isId(id) || (date && !/^\d{4}-\d{2}-\d{2}$/.test(date))) return { error: t("tracker.error") };
-  if (!hasPro(await billingStatus(user.id))) return { error: t("tracker.proOnly") };
+  if (!(await canTrack(supabase, user, id))) return { error: t("tracker.limit") };
   const { error } = await supabase.from("applications").update({ follow_up_on: date || null, updated_at: new Date().toISOString() }).eq("id", id);
   return error ? { error: t("tracker.error") } : { ok: true };
 }
@@ -645,14 +661,16 @@ export async function referenceConfirmLink(id) {
   return { url: `https://theassist.vercel.app/r/${data}` };
 }
 
-// Confirmation chaser (Pro): the owner sent a reminder (from their own email or phone); remember when.
+// Confirmation chaser: the owner sent a reminder (from their own email or phone); remember when. Pro: always;
+// free accounts 3 reminders a month (lib/limits.js). One reminder counts once, however many buttons they press.
 export async function markReminded(id) {
   const { supabase, user } = await currentUser();
   if (!/^[0-9a-f-]{36}$/i.test(String(id || ""))) return { error: true };
-  if (!hasPro(await billingStatus(user.id))) return { error: true };
-  const { data: own } = await supabase.from("portfolio_items").select("id").eq("id", id).maybeSingle();
+  const { data: own } = await supabase.from("portfolio_items").select("id, reminded_at").eq("id", id).maybeSingle();
   const db = adminClient();
   if (!own || !db) return { error: true };
+  const fresh = own.reminded_at && Date.now() - Date.parse(own.reminded_at) < 3 * 86400000;
+  if (!fresh && !(await useFeature(user.id, tierOf(user, await billingStatus(user.id)), "reminder"))) return { error: true };
   await db.from("portfolio_items").update({ reminded_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
   return { ok: true };
 }

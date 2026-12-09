@@ -697,4 +697,10 @@ es.tabs.shareTip = "Tu portafolio está vacío.";
 es.review.note = "Privado. Una opinión, no una prueba.";
 es.pricing.sub = "Las pruebas son gratis. La IA usa créditos: 20 gratis cada mes.";
 es.careers.indexSub = "Caminos populares en el deporte, las habilidades que pide cada uno y empleos abiertos ahora. Gratis, sin cuenta.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+es.limits = {"guestOut": "Ese fue tu intento gratis como invitado. Guarda tu Pasaporte (gratis) para tener {n} al mes.", "guestNone": "Guarda tu Pasaporte (gratis) para usar esto: {n} al mes con una cuenta gratis.", "freeOut": "Ya usaste tus {n} intentos gratis de este mes. Pro no tiene límite.", "perMonth": "{n} gratis al mes, sin límite con Pro"};
+Object.assign(es.chaser, {"left": "Te quedan {n} recordatorios gratis este mes. Pro no tiene límite."});
+Object.assign(es.tracker, {"limit": "Los estados y seguimientos solo están en tus solicitudes más recientes. Pro sigue todas.", "freeNote": "Estados y seguimientos en tus {n} solicitudes más recientes. Pro sigue todas.", "guestNote": "Estados y seguimientos en tus {n} solicitudes más recientes. Guarda tu Pasaporte (gratis) para tener {free}."});
+Object.assign(es.views, {"guestNote": "Guarda tu Pasaporte (gratis) para ver cuándo fueron tus últimas {n} visitas."});
+Object.assign(es.pricing, {"tryFree": "Prueba las herramientas Pro gratis cada mes: {r} revisiones de reclutador, {i} prácticas de entrevista, {p} cartas con pruebas y {c} recordatorios.", "guestNote": "Como invitado (sin cuenta): {n} créditos de IA al mes y un intento de la revisión de reclutador y de la práctica de entrevista. Guardar tu Pasaporte es gratis."});
 export default es;

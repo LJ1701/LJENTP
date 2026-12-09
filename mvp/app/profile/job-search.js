@@ -101,7 +101,7 @@ function RecruiterCheck({ job, pasted, letter, bullets }) {
   const List = ({ title, items }) => items.length > 0 && <><h5>{title}</h5><ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul></>;
   return (
     <div className="recruiter-check">
-      <h4>{t("recruiter.title")} <span className="badge">{t("recruiter.pro")}</span></h4>
+      <h4>{t("recruiter.title")}</h4>
       <p className="muted"><small>{t("recruiter.lead")}</small></p>
       <button type="button" className={res && !res.error ? "ghost" : ""} onClick={run} disabled={busy}>
         {busy ? t("recruiter.working") : <>{res && !res.error ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}

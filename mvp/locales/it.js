@@ -716,4 +716,10 @@ it.tabs.shareTip = "Il tuo portfolio è vuoto.";
 it.review.note = "Privato. Un parere, non una prova.";
 it.pricing.sub = "Le prove sono gratis. L'IA usa crediti: 20 gratis ogni mese.";
 it.careers.indexSub = "Percorsi comuni nello sport, le competenze di ognuno e offerte aperte ora. Gratis, senza account.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+it.limits = {"guestOut": "Era il tuo tentativo gratis come ospite. Salva il tuo Passaporto (gratis) per averne {n} al mese.", "guestNone": "Salva il tuo Passaporto (gratis) per usarlo: {n} al mese con un account gratuito.", "freeOut": "Hai usato i tuoi {n} tentativi gratis di questo mese. Pro non ha limiti.", "perMonth": "{n} gratis al mese, senza limiti con Pro"};
+Object.assign(it.chaser, {"left": "Ti restano {n} promemoria gratis questo mese. Pro non ha limiti."});
+Object.assign(it.tracker, {"limit": "Stati e follow-up valgono solo per le candidature più recenti. Pro le segue tutte.", "freeNote": "Stati e follow-up sulle tue {n} candidature più recenti. Pro le segue tutte.", "guestNote": "Stati e follow-up sulle tue {n} candidature più recenti. Salva il tuo Passaporto (gratis) per averne {free}."});
+Object.assign(it.views, {"guestNote": "Salva il tuo Passaporto (gratis) per vedere quando sono avvenute le tue ultime {n} visite."});
+Object.assign(it.pricing, {"tryFree": "Prova gli strumenti Pro gratis ogni mese: {r} controlli del recruiter, {i} prove di colloquio, {p} lettere basate sulle prove e {c} promemoria.", "guestNote": "Come ospite (senza account): {n} crediti IA al mese e un tentativo del controllo del recruiter e della prova di colloquio. Salvare il Passaporto è gratis."});
 export default it;
