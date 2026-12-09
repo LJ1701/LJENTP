@@ -59,15 +59,19 @@ export function Tailor({ job, pasted, startOpen = false, auto = false }) {
   );
 }
 
+// A new answer replaces the old one; an error (limit reached, AI busy) shows without wiping the last good answer.
+const keep = (setRes, setErr, r) => { if (r?.error) return setErr(r); setErr(null); setRes(r); };
+
 // Interview practice (Pro): answer one of the recruiter's questions in writing, get that recruiter's feedback.
 function Practice({ q, job, pasted }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [answer, setAnswer] = useState("");
   const [res, setRes] = useState(null);
+  const [err, setErr] = useState(null); // shown under the last good answer, which stays on screen
   const [busy, start] = useTransition();
   const run = () => start(async () => {
-    setRes(await practiceAnswerFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", q, answer));
+    keep(setRes, setErr, await practiceAnswerFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", q, answer));
   });
   return (
     <div className="practice">
@@ -76,8 +80,8 @@ function Practice({ q, job, pasted }) {
         <>
           <textarea rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t("interview.placeholder")} aria-label={t("interview.placeholder")} maxLength={3000} />
           <button type="button" onClick={run} disabled={busy || answer.trim().length < 10}>{busy ? t("interview.working") : <>{t("interview.feedback")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.interview_feedback })}</small></>}</button>
-          {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <><UpgradeLinks /></>}</p>}
-          {res && !res.error && (
+          {err && <p className={err.upgrade ? "warn" : "error"}>{err.error}{err.upgrade && <><UpgradeLinks /></>}</p>}
+          {res && (
             <div className="recruiter-read">
               <p className={`keep keep-${res.verdict === "strong" ? "yes" : res.verdict === "okay" ? "maybe" : "no"}`}><strong>{t(`interview.verdict.${res.verdict}`)}</strong> {res.why}</p>
               {res.good.length > 0 && <><h5>{t("interview.good")}</h5><ul>{res.good.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
@@ -95,20 +99,21 @@ function Practice({ q, job, pasted }) {
 function RecruiterCheck({ job, pasted, letter, bullets }) {
   const { t } = useT();
   const [res, setRes] = useState(null);
+  const [err, setErr] = useState(null); // e.g. "That was your free try": the read they already got stays on screen
   const [busy, start] = useTransition();
   const run = () => start(async () => {
-    setRes(await recruiterCheckFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", letter, bullets));
+    keep(setRes, setErr, await recruiterCheckFor(job ? { id: job.id, title: job.title, company: job.company, location: job.location, snippet: job.snippet } : null, pasted || "", letter, bullets));
   });
   const List = ({ title, items }) => items.length > 0 && <><h5>{title}</h5><ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul></>;
   return (
     <div className="recruiter-check">
       <h4>{t("recruiter.title")}</h4>
       <p className="muted"><small>{t("recruiter.lead")}</small></p>
-      <button type="button" className={res && !res.error ? "ghost" : ""} onClick={run} disabled={busy}>
-        {busy ? t("recruiter.working") : <>{res && !res.error ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}
+      <button type="button" className={res ? "ghost" : ""} onClick={run} disabled={busy}>
+        {busy ? t("recruiter.working") : <>{res ? t("recruiter.again") : t("recruiter.button")} <small className="credit-cost">{t("billing.cost", { n: CREDIT_COST.recruiter_check })}</small></>}
       </button>
-      {res && res.error && <p className={res.upgrade ? "warn" : "error"}>{res.error}{res.upgrade && <><UpgradeLinks /></>}</p>}
-      {res && !res.error && (
+      {err && <p className={err.upgrade ? "warn" : "error"}>{err.error}{err.upgrade && <><UpgradeLinks /></>}</p>}
+      {res && (
         <div className="recruiter-read">
           <p><small>{t("recruiter.who", { level: t(`recruiter.level.${res.level}`), where: t(res.agency ? "recruiter.agency" : "recruiter.inhouse"), kind: t(res.tech ? "recruiter.specialist" : "recruiter.generalist") })}</small></p>
           <p className={`keep keep-${res.keep}`}><strong>{t(`recruiter.keep.${res.keep}`)}</strong> {res.why}</p>
