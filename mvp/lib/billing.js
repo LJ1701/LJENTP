@@ -4,7 +4,8 @@ import { getSubscription, periodEnd, stripeEnabled, switchToFullPrice } from "@/
 // AI credits (5 Dec 2026; supabase/020_credits.sql). Each AI action costs credits in line with what it costs us
 // in Gemini fees (lib/ai-prices.js; about $0.002 per short answer today, about $0.004 from 1 Jan 2027).
 // Job search, fit checks, matching, plans and Goldie's instant (no-AI) answers are free and never use credits.
-export const FREE_CREDITS = 20;   // every account, every month
+export const FREE_CREDITS = 20;   // every saved account, every month
+export const GUEST_CREDITS = 10;  // a guest (no account), every month (owner, 8 Dec 2026): saving the Passport doubles it
 export const PACK_CREDITS = 15;   // $8 one time, buy as many as you like; no monthly reset, they last until used up
 // (owner, 6 Dec 2026: was 100. At about 33¢ a credit vs 5¢ on Pro, anyone who needs more than a few answers is better off on Pro.)
 export const PRO_CREDITS = 600;   // Pro, every month, on every Pro plan (5 Dec 2026, owner's prices)
@@ -71,9 +72,18 @@ async function refreshPro(db, row) {
 
 // Everything the pages need to show: what's left, and why. ready=false means billing isn't set up yet
 // (no service key or the SQL hasn't been run), in which case AI isn't metered at all.
+// Guests (anonymous Supabase users) get GUEST_CREDITS instead of FREE_CREDITS.
+async function freeCredits(db, userId) {
+  try {
+    const { data } = await db.auth.admin.getUserById(userId);
+    return data?.user?.is_anonymous ? GUEST_CREDITS : FREE_CREDITS;
+  } catch { return FREE_CREDITS; }
+}
+
 export async function billingStatus(userId) {
   const db = adminClient();
   if (!db) return { ready: false };
+  const free = await freeCredits(db, userId);
   const { data, error } = await db.from("billing").select("*, programs(name, active_until)").eq("user_id", userId).maybeSingle();
   if (error) return { ready: false };
   const row = await refreshPro(db, data);
@@ -87,7 +97,8 @@ export async function billingStatus(userId) {
     unlimited: !!program, // only school programs; Pro has PRO_CREDITS a month
     pro, proUntil: row?.pro_until || null, subscription: row?.stripe_subscription || null, plan: row?.plan || "", studentVerifiedAt: row?.student_verified_at || null,
     program,
-    freeLeft: Math.max(0, FREE_CREDITS - used),
+    free,
+    freeLeft: Math.max(0, free - used),
     proLeft: pro ? Math.max(0, PRO_CREDITS - (row && row.month === month() ? row.pro_used || 0 : 0)) : 0,
     packLeft: row?.pack_credits || 0
   };
@@ -110,6 +121,7 @@ export async function canUseAi(userId, cost = 1) {
 export async function spendAnswer(userId, cost = 1) {
   const db = adminClient();
   if (!db) return;
-  const { error } = await db.rpc("spend_ai_credits", { p_user: userId, p_month: month(), p_free: FREE_CREDITS, p_cost: cost, p_pro: PRO_CREDITS });
-  if (error) for (let i = 0; i < cost; i++) await db.rpc("spend_ai_answer", { p_user: userId, p_month: month(), p_free: FREE_CREDITS });
+  const free = await freeCredits(db, userId);
+  const { error } = await db.rpc("spend_ai_credits", { p_user: userId, p_month: month(), p_free: free, p_cost: cost, p_pro: PRO_CREDITS });
+  if (error) for (let i = 0; i < cost; i++) await db.rpc("spend_ai_answer", { p_user: userId, p_month: month(), p_free: free });
 }

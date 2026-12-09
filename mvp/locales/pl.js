@@ -716,4 +716,10 @@ pl.tabs.shareTip = "Twoje portfolio jest puste.";
 pl.review.note = "Prywatne. Opinia, nie dowód.";
 pl.pricing.sub = "Dowody są darmowe. AI używa kredytów: 20 za darmo co miesiąc.";
 pl.careers.indexSub = "Popularne ścieżki do sportu, potrzebne umiejętności i otwarte oferty pracy. Za darmo, bez konta.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+pl.limits = {"guestOut": "To była twoja darmowa próba jako gościa. Zapisz swój Paszport (za darmo), aby mieć {n} miesięcznie.", "guestNone": "Zapisz swój Paszport (za darmo), aby z tego korzystać: {n} miesięcznie na darmowym koncie.", "freeOut": "Wykorzystałeś swoje {n} darmowe próby w tym miesiącu. Pro nie ma limitu.", "perMonth": "{n} za darmo miesięcznie, bez limitu w Pro"};
+Object.assign(pl.chaser, {"left": "Zostało {n} darmowych przypomnień w tym miesiącu. Pro nie ma limitu."});
+Object.assign(pl.tracker, {"limit": "Statusy i przypomnienia działają tylko dla najnowszych aplikacji. Pro śledzi wszystkie.", "freeNote": "Statusy i przypomnienia dla {n} najnowszych aplikacji. Pro śledzi wszystkie.", "guestNote": "Statusy i przypomnienia dla {n} najnowszych aplikacji. Zapisz swój Paszport (za darmo), aby mieć {free}."});
+Object.assign(pl.views, {"guestNote": "Zapisz swój Paszport (za darmo), aby zobaczyć, kiedy było twoich ostatnich {n} wyświetleń."});
+Object.assign(pl.pricing, {"tryFree": "Wypróbuj narzędzia Pro za darmo co miesiąc: {r} oceny rekrutera, {i} ćwiczenia rozmowy, {p} listy oparte na dowodach i {c} przypomnienia.", "guestNote": "Jako gość (bez konta): {n} kredytów AI miesięcznie i jedna próba oceny rekrutera oraz ćwiczenia rozmowy. Zapisanie Paszportu jest darmowe."});
 export default pl;

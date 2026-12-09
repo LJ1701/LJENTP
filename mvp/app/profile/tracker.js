@@ -6,10 +6,11 @@ import { addApplication, setApplicationStatus, setFollowUp, creditHire } from ".
 // Application tracker and hire report (5 Dec 2026; supabase/022_pro_plans.sql).
 // Everyone sees their applications and can say "I got this job" and credit the people who confirmed their
 // work (that's the moat: hires traced to confirmations). Pro adds statuses (interview, offer, rejected) and
-// follow-up dates, with "Follow up today" when one is due.
+// follow-up dates, with "Follow up today" when one is due. Since 8 Dec 2026 free accounts get those on their
+// 10 most recent applications and guests on 3 (track = how many; lib/limits.js); Pro on every one.
 const STATUSES = ["applied", "interview", "offer", "hired", "rejected"];
 
-export default function Tracker({ apps, refs, pro }) {
+export default function Tracker({ apps, refs, pro, track = 0, guest = false }) {
   const { t, lang } = useT();
   const [list, setList] = useState(apps);
   const [busy, start] = useTransition();
@@ -29,11 +30,12 @@ export default function Tracker({ apps, refs, pro }) {
     if (r.error) return setError(r.error);
     setError(""); setList((l) => [r.app, ...l]);
   });
-  const due = list.filter((a) => pro && a.follow_up_on && a.follow_up_on <= today && ["applied", "interview"].includes(a.status));
+  const full = (a) => pro || list.indexOf(a) < track;
+  const due = list.filter((a) => full(a) && a.follow_up_on && a.follow_up_on <= today && ["applied", "interview"].includes(a.status));
 
   return (
     <div className="card tracker">
-      <h3>{t("tracker.title")} {!pro && <span className="badge">{t("tracker.proPart")}</span>}</h3>
+      <h3>{t("tracker.title")} </h3>
       {due.length > 0 && <p className="warn"><small>{t("tracker.due", { n: due.length })}</small></p>}
       {list.length === 0 && <p className="muted"><small>{t("tracker.empty")}</small></p>}
       {list.length > 0 && (
@@ -46,14 +48,14 @@ export default function Tracker({ apps, refs, pro }) {
                 <small className="muted"> · {t("tracker.appliedOn", { date: day(a.applied_at) })}</small>
               </div>
               <div className="tracker-actions">
-                {pro ? (
+                {full(a) ? (
                   <select value={a.status} onChange={(e) => status(a, e.target.value)} disabled={busy} aria-label={t("tracker.statusLabel")}>
                     {STATUSES.map((s) => <option key={s} value={s}>{t(`tracker.status.${s}`)}</option>)}
                   </select>
                 ) : a.status === "hired" ? <strong>{t("tracker.status.hired")}</strong> : (
                   <button type="button" className="ghost mini" onClick={() => status(a, "hired")} disabled={busy}>{t("tracker.gotIt")}</button>
                 )}
-                {pro && ["applied", "interview"].includes(a.status) && (
+                {full(a) && ["applied", "interview"].includes(a.status) && (
                   <label className="follow-up"><small>{a.follow_up_on && a.follow_up_on <= today ? <strong>{t("tracker.followToday")}</strong> : t("tracker.followOn")}</small>{" "}
                     <input type="date" value={a.follow_up_on || ""} onChange={(e) => start(async () => { const r = await setFollowUp(a.id, e.target.value); if (!r.error) patch(a.id, { follow_up_on: e.target.value }); })} />
                   </label>
@@ -75,7 +77,7 @@ export default function Tracker({ apps, refs, pro }) {
         </form>
       </details>
       {error && <p className="error"><small>{error}</small></p>}
-      {!pro && <p><small className="muted">{t("tracker.teaser")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
+      {!pro && <p><small className="muted">{t(guest ? "tracker.guestNote" : "tracker.freeNote", { n: track, free: 10 })} {!guest && <a href="/pricing">{t("billing.seePlans")}</a>}</small></p>}
     </div>
   );
 }

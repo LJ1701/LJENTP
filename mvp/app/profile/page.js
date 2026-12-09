@@ -21,7 +21,8 @@ import Goldie from "../goldie";
 import SaveAccount from "./save-account";
 import JobSearch, { SearchFor, PendingNote } from "./job-search";
 import CopyButton from "./copy-button";
-import { billingStatus, FREE_ANSWERS, creditsLeft, hasPro } from "@/lib/billing";
+import { billingStatus, FREE_ANSWERS, creditsLeft } from "@/lib/billing";
+import { tierOf, featuresLeft, limitFor, LIMITS } from "@/lib/limits";
 import { listViews } from "@/lib/proof-views";
 import Tracker from "./tracker";
 import { joinProgram, leaveProgram } from "../billing/actions";
@@ -58,7 +59,7 @@ const PlanBlock = ({ plan, done, t, dict }) => (
 const AiBar = ({ s, t }) => (
   <div className="card ai-bar">
     <p><strong>{t("billing.aiAnswers")}</strong>{" "}
-      {s.program ? t("billing.unlimitedProgram", { name: s.program.name }) : <>{t("billing.freeLeft", { left: s.freeLeft, n: FREE_ANSWERS })}{s.pro && ` · ${t("billing.proLeft", { n: s.proLeft })}`}{s.packLeft > 0 && ` · ${t("billing.bought", { n: s.packLeft })}`}</>}
+      {s.program ? t("billing.unlimitedProgram", { name: s.program.name }) : <>{t("billing.freeLeft", { left: s.freeLeft, n: s.free || FREE_ANSWERS })}{s.pro && ` · ${t("billing.proLeft", { n: s.proLeft })}`}{s.packLeft > 0 && ` · ${t("billing.bought", { n: s.packLeft })}`}</>}
       <br /><small>{t("billing.alwaysFree")}</small></p>
     {!s.program && <a className="cta small" href="/pricing">{t("billing.getMore")}</a>}
     {s.program ? (
@@ -115,18 +116,22 @@ const Pager = ({ tab, t }) => {
   );
 };
 
-// Who opened your proof link (lib/proof-views.js): everyone sees the total; Pro sees when and where from.
-function ProofViews({ views, pro, t, lang }) {
+// Who opened your proof link (lib/proof-views.js): everyone sees the total; a free account the dates of the last 3;
+// Pro every open, with where it came from (8 Dec 2026; lib/limits.js).
+function ProofViews({ views, tier, t, lang }) {
+  const pro = tier === "pro";
+  const shown = pro ? views.recent : views.recent.slice(0, limitFor(tier, "views"));
   const when = (iso) => new Date(iso).toLocaleString(lang, { month: "short", day: "numeric", year: "numeric" });
   const from = (v) => (v.source === "theassist" ? t("views.fromAssist") : v.source || t("views.direct"));
   return (
     <div className="proof-views">
-      <h3>{t("views.title")} {!pro && <span className="badge">{t("recruiter.pro")}</span>}</h3>
+      <h3>{t("views.title")}</h3>
       <p>{views.total === 1 ? t("views.totalOne") : views.total ? t("views.total", { n: views.total }) : t("views.none")}</p>
-      {pro && views.recent.length > 0 && (
-        <ul className="views-list">{views.recent.map((v, i) => <li key={i}>{when(v.viewed_at)} · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</li>)}</ul>
+      {shown.length > 0 && (
+        <ul className="views-list">{shown.map((v, i) => <li key={i}>{when(v.viewed_at)}{pro && <> · {from(v)}{v.country && ` · ${countryName(v.country, lang)}`}</>}</li>)}</ul>
       )}
-      {!pro && views.total > 0 && <p><small>{t("views.upgrade")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
+      {tier === "guest" && views.total > 0 && <p><small>{t("views.guestNote", { n: LIMITS.views.free })}</small></p>}
+      {tier === "free" && views.total > 0 && <p><small>{t("views.upgrade")} <a href="/pricing">{t("billing.seePlans")}</a></small></p>}
       <p><small className="muted">{t("views.note")}</small></p>
     </div>
   );
@@ -155,6 +160,10 @@ export default async function ProfilePage({ searchParams }) {
   const urls = await signedUrls(supabase, items);
   const invite = await getInvite(user.id);
   const views = await listViews(user.id);
+  // Pro features for everyone with limits (lib/limits.js): guest, free account or Pro.
+  const tier = tierOf(user, billing);
+  const left = await featuresLeft(user.id, tier);
+  const chase = { pro: tier === "pro", guest: tier === "guest", left: tier === "pro" ? 0 : left.reminder, limit: LIMITS.reminder.free };
   // Application tracker (022_pro_plans.sql); an error means the table isn't there yet, so the card is hidden.
   const appsRes = await supabase.from("applications").select("id, title, company, url, status, applied_at, follow_up_on, credited").order("applied_at", { ascending: false }).limit(50);
   const inviteUrl = invite ? `https://theassist.vercel.app/?ref=${invite.code}` : "";
@@ -194,7 +203,7 @@ export default async function ProfilePage({ searchParams }) {
     profile: doneTabs.profile ? "" : !(p.full_name || p.role) ? t("tabs.needName") : t("tabs.needSkills"),
     prove: doneTabs.prove ? "" : t("tabs.needProof"),
     path: doneTabs.path ? "" : t("tabs.needTarget"),
-    share: doneTabs.share ? "" : emailOk ? t("tabs.needLink") : t("tabs.needEmailLink"),
+    share: doneTabs.share ? "" : t("tabs.needLink"),
     jobs: doneTabs.jobs ? "" : plan ? t("tabs.needApply") : t("tabs.needTarget")
   };
   const doneCount = DONEABLE.filter((k) => doneTabs[k]).length;
@@ -422,7 +431,7 @@ export default async function ProfilePage({ searchParams }) {
                 </div>
                 <div className="card" id="portfolio-list">
                   <h3>{t("evidence.yours")} <small>· {t("evidence.count", { n: items.length, files: items.filter((i) => i.kind === "file").length, max: 20 })}</small></h3>
-                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} pro={hasPro(billing)} /> : <p className="muted">{t("evidence.empty")}</p>}
+                  {items.length ? <PortfolioCards items={items} urls={urls} t={t} lang={lang} removeAction={deletePortfolioItem} ownerName={p.full_name || ""} chase={chase} /> : <p className="muted">{t("evidence.empty")}</p>}
                   {/* How each piece of work connects to career paths (lib/work-tags.js), worked out automatically. */}
                   {items.some((i) => itemPaths(i).length) && (
                     <div className="counts-for">
@@ -467,13 +476,11 @@ export default async function ProfilePage({ searchParams }) {
                   <form action={setPublic}><input type="hidden" name="on" value="0" /><button type="submit" className="ghost">{t("profile.linkOff")}</button></form>
                 </div>
                 <ShareButtons url={proofUrl} text={t("share.proofText")} />
-                {views && <ProofViews views={views} pro={hasPro(billing)} t={t} lang={lang} />}
+                {views && <ProofViews views={views} tier={tier} t={t} lang={lang} />}
               </>
             ) : (
               <>
-                {emailOk ? (
-                  <form action={setPublic}><input type="hidden" name="on" value="1" /><button type="submit">{t("profile.createLink")}</button></form>
-                ) : <p className="warn">{t("trust.needEmail")}</p>}
+                <form action={setPublic}><input type="hidden" name="on" value="1" /><button type="submit">{t("profile.createLink")}</button></form>
                 {portfolioReady && !items.length && <p className="muted"><small>{t("tabs.shareTip")}</small></p>}
               </>
             )}
@@ -503,7 +510,7 @@ export default async function ProfilePage({ searchParams }) {
 
       <div className="tab-panel" data-tab-panel="jobs" hidden={tab !== "jobs"}>
         <Head id="jobs" title={t("profile.step3")} step={5} t={t} todo={todo.jobs} doneLine={doneLine.jobs} />
-        {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={hasPro(billing)} />}
+        {profile && !appsRes.error && <Tracker apps={appsRes.data || []} refs={items.filter((i) => i.kind === "reference" && i.confirm_status === "confirmed")} pro={tier === "pro"} track={limitFor(tier, "tracker") === Infinity ? 0 : limitFor(tier, "tracker")} guest={tier === "guest"} />}
         {profile && <EmployerRoles roles={roles} proofUrl={p.is_public ? proofUrl : ""} t={t} lang={lang} />}
         <div className="card">
           {profile && <WorkCountryNote work={p.work_countries || []} regions={Object.fromEntries(Object.entries(REGIONS).map(([k, r]) => [k, r.codes]))} />}

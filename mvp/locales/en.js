@@ -718,4 +718,10 @@ en.tabs.shareTip = "Your portfolio is empty.";
 en.review.note = "Private. Feedback, not proof.";
 en.pricing.sub = "Proof is free. AI help uses credits: 20 free every month.";
 en.careers.indexSub = "Popular paths into sports, the skills each one needs, and jobs open now. Free, no account needed.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+en.limits = {"guestOut": "That was your free try as a guest. Save your Passport (free) to get {n} a month.", "guestNone": "Save your Passport (free) to use this: {n} a month on a free account.", "freeOut": "You've used your {n} free tries this month. Pro has no limit.", "perMonth": "{n} free a month, no limit on Pro"};
+Object.assign(en.chaser, {"left": "{n} free reminders left this month. Pro has no limit."});
+Object.assign(en.tracker, {"limit": "Statuses and follow-ups are on your most recent applications only. Pro tracks every one.", "freeNote": "Statuses and follow-ups on your {n} most recent applications. Pro tracks every one.", "guestNote": "Statuses and follow-ups on your {n} most recent applications. Save your Passport (free) for {free}."});
+Object.assign(en.views, {"guestNote": "Save your Passport (free) to see when your last {n} opens happened."});
+Object.assign(en.pricing, {"tryFree": "Try the Pro tools free every month: {r} recruiter checks, {i} interview practices, {p} proof-first letters and {c} reminders.", "guestNote": "As a guest (no account): {n} AI credits a month and one try of the recruiter check and interview practice. Saving your Passport is free."});
 export default en;

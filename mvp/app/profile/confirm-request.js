@@ -6,18 +6,21 @@ import CopyButton from "./copy-button";
 
 // On the owner's reference card: makes the private confirm link, then helps them send it themselves
 // (copy, or open their own email app with a message ready). The Assist never emails anyone.
-// Confirmation chaser (Pro, 5 Dec 2026): shows whether the reference opened the request, and after 3 days
-// without an answer offers a ready-made reminder to send from the user's own email or phone.
-function Chaser({ id, refName, email, requestedAt, openedAt, remindedAt, pro, t }) {
+// Confirmation chaser (5 Dec 2026; for everyone with limits since 8 Dec): shows whether the reference opened the
+// request, and after 3 days without an answer offers a ready-made reminder to send from the user's own email or
+// phone. chase = { left, limit, guest, pro }: reminders left this month (lib/limits.js). Guests see "opened" only.
+function Chaser({ id, refName, email, requestedAt, openedAt, remindedAt, chase, t }) {
   const [msg, setMsg] = useState("");
-  if (!pro) return <p className="pf-meta"><small>{t("chaser.proTeaser")}</small></p>;
+  if (!chase) return null;
   const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const since = requestedAt ? (Date.now() - Date.parse(requestedAt)) / 86400000 : 0;
   const due = since >= 3 && (!remindedAt || (Date.now() - Date.parse(remindedAt)) / 86400000 >= 3);
+  const note = chase.pro ? "" : chase.guest ? t("limits.guestNone", { n: chase.limit }) : chase.left > 0 ? t("chaser.left", { n: chase.left }) : t("limits.freeOut", { n: chase.limit });
   return (
     <div className="chaser">
       <p className="pf-meta"><small>{openedAt ? t("chaser.opened", { date: day(openedAt) }) : t("chaser.notOpened")}{remindedAt && ` · ${t("chaser.reminded", { date: day(remindedAt) })}`}</small></p>
-      {due && !msg && <button type="button" className="mini" onClick={() => setMsg(openedAt ? t("chaser.msgOpened", { ref: refName }) : t("chaser.msgNotOpened", { ref: refName }))}>{t("chaser.remind", { ref: refName })}</button>}
+      {note && <p className="pf-meta"><small className="muted">{note}</small></p>}
+      {due && !msg && (chase.pro || chase.left > 0) && <button type="button" className="mini" onClick={() => setMsg(openedAt ? t("chaser.msgOpened", { ref: refName }) : t("chaser.msgNotOpened", { ref: refName }))}>{t("chaser.remind", { ref: refName })}</button>}
       {msg && <ReminderSend id={id} msg={msg} email={email} t={t} />}
     </div>
   );
@@ -38,7 +41,7 @@ function ReminderSend({ id, msg, email, t }) {
   );
 }
 
-export default function ConfirmRequest({ id, refName, contact, waiting, requestedAt, openedAt, remindedAt, pro }) {
+export default function ConfirmRequest({ id, refName, contact, waiting, requestedAt, openedAt, remindedAt, chase }) {
   const { t } = useT();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -50,7 +53,7 @@ export default function ConfirmRequest({ id, refName, contact, waiting, requeste
     return (
       <div className="pf-confirm">
         {waiting && <p className="pf-meta"><small>{t("confirm.waiting")}</small></p>}
-        {waiting && <Chaser id={id} refName={refName} email={email} requestedAt={requestedAt} openedAt={openedAt} remindedAt={remindedAt} pro={pro} t={t} />}
+        {waiting && <Chaser id={id} refName={refName} email={email} requestedAt={requestedAt} openedAt={openedAt} remindedAt={remindedAt} chase={chase} t={t} />}
         <button type="button" className="mini" disabled={busy} onClick={async () => {
           setBusy(true); setError("");
           const r = await referenceConfirmLink(id);

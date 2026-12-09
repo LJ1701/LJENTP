@@ -716,4 +716,10 @@ de.tabs.shareTip = "Dein Portfolio ist leer.";
 de.review.note = "Privat. Feedback, kein Nachweis.";
 de.pricing.sub = "Nachweise sind kostenlos. KI nutzt Credits: 20 gratis jeden Monat.";
 de.careers.indexSub = "Beliebte Wege in den Sport, die Fähigkeiten dafür und offene Jobs. Kostenlos, ohne Konto.";
+// Pro tools for everyone with limits; guests 10 credits (8 Dec 2026, lib/limits.js).
+de.limits = {"guestOut": "Das war dein Gratis-Versuch als Gast. Speichere deinen Pass (kostenlos), um {n} pro Monat zu bekommen.", "guestNone": "Speichere deinen Pass (kostenlos), um das zu nutzen: {n} pro Monat mit einem kostenlosen Konto.", "freeOut": "Du hast deine {n} Gratis-Versuche diesen Monat genutzt. Pro hat kein Limit.", "perMonth": "{n} gratis pro Monat, mit Pro unbegrenzt"};
+Object.assign(de.chaser, {"left": "Noch {n} kostenlose Erinnerungen diesen Monat. Pro hat kein Limit."});
+Object.assign(de.tracker, {"limit": "Status und Nachfassen gibt es nur für deine neuesten Bewerbungen. Pro verfolgt alle.", "freeNote": "Status und Nachfassen für deine {n} neuesten Bewerbungen. Pro verfolgt alle.", "guestNote": "Status und Nachfassen für deine {n} neuesten Bewerbungen. Speichere deinen Pass (kostenlos) für {free}."});
+Object.assign(de.views, {"guestNote": "Speichere deinen Pass (kostenlos), um zu sehen, wann deine letzten {n} Aufrufe waren."});
+Object.assign(de.pricing, {"tryFree": "Teste die Pro-Tools jeden Monat gratis: {r} Recruiter-Checks, {i} Interview-Übungen, {p} Anschreiben mit Nachweisen und {c} Erinnerungen.", "guestNote": "Als Gast (ohne Konto): {n} KI-Credits pro Monat und ein Versuch für den Recruiter-Check und die Interview-Übung. Deinen Pass zu speichern ist kostenlos."});
 export default de;
