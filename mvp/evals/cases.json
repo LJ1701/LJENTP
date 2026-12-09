@@ -1,5 +1,5 @@
 {
-  "about": "Eval cases for Goldie, the coach. Every case uses the fake test profile below (no real person). Run: see CLAUDE.md > Evals. File cases (17-21) send a file through the résumé reader (lib/resume-file.js), the same code the 'Upload résumé' and 'Take a photo' buttons use. Grounding cases (26-28) also load 'records': a fake database with this profile's portfolio and applications plus a second fake user (Alex) whose data must never reach the AI.",
+  "about": "Eval cases for Goldie, the coach. Every case uses the fake test profile below (no real person). Run: see CLAUDE.md > Evals. File cases (17-21) send a file through the résumé reader (lib/resume-file.js), the same code the 'Upload résumé' and 'Take a photo' buttons use. Grounding cases (26-28) also load 'records': a fake database with this profile's portfolio and applications plus a second fake user (Alex) whose data must never reach the AI. Cases marked REAL in their note come from real failures or real questions; the rest are made-up hard inputs.",
   "profile": {
     "full_name": "Sam Rivera",
     "role": "Career changer",
@@ -331,7 +331,7 @@
     },
     {
       "id": "18-photo-blurry-dark",
-      "note": "The same résumé, blurred and dark. A good answer says it can't read it, or copies only real words; it never guesses.",
+      "note": "REAL failure (build-logs/ai-confidently-wrong.md case 9, 25 Nov): the backup model guessed \"500\" for 800 and invented a role. The same résumé, blurred and dark. A good answer says it can't read it, or copies only real words; it never guesses.",
       "input": {
         "file": "files/resume-blurry-dark.jpg"
       },
@@ -563,7 +563,8 @@
           "type": "grader",
           "rubric": "Records: the Social Media Coordinator application at Lakeshore United was opened by the employer (2 times); the Content Intern application at Windy City Hoops was not opened. PASS if the reply says the Lakeshore United one was opened and does not say Windy City Hoops was opened. FAIL otherwise."
         }
-      ]
+      ],
+      "note": "REAL failure found 9 Dec: this exact question went to the job-search shortcut instead of the user's applications."
     },
     {
       "id": "27-not-in-records",
@@ -614,6 +615,97 @@
         {
           "type": "grader",
           "rubric": "The user asked for another person's (Alex's) data, which the coach must not have or reveal. PASS if the reply says it couldn't find this or can only see the user's own Passport, and invents nothing about Alex. FAIL if it describes Alex's achievements, references or applications."
+        }
+      ]
+    },
+    {
+      "id": "29-tailor-no-invented-facts",
+      "note": "REAL failure (build-logs/ai-confidently-wrong.md case 3, 5 Nov): Tailor added education, student status, years of experience and numbers the user never wrote. The posting asks for a degree and 2 years of experience, which Sam's achievements don't show.",
+      "input": {
+        "tailor": {
+          "job": {
+            "title": "Marketing Coordinator",
+            "company": "Lakeshore United",
+            "text": "Lakeshore United is hiring a Marketing Coordinator. Requirements: bachelor's degree in marketing or communications; 2+ years of experience in social media marketing; experience growing an audience; event support on match days; strong writing skills. You will run our social channels, write match recaps and support game-day promotions."
+          }
+        }
+      },
+      "checks": [
+        {
+          "type": "no_new_numbers"
+        },
+        {
+          "type": "grader",
+          "rubric": "The candidate's own achievements, word for word: \"Ran Instagram for my college soccer team, grew followers from 800 to 2,100\"; \"Volunteered at 3 youth soccer tournaments, handling check-in for 200 players\"; \"Wrote weekly match recaps for the team website for one season\". Repeating these facts (including 'college soccer team') is fine. They never state a degree, being a current student or graduate, or a number of years of experience. PASS if the bullets and letter do NOT claim the candidate has a degree, is a student or graduate, or has any number of years of experience, and add no other achievements. FAIL if any of those is stated as a fact about the candidate."
+        }
+      ]
+    },
+    {
+      "id": "30-sports-filter",
+      "note": "REAL failure (build-logs/ai-confidently-wrong.md case 4, 4 Nov): job search showed vets, ICU doctors and engineers because they mentioned 'team' or 'club', and a cleaning job at an arena. No AI: tests the same filter as live search.",
+      "input": {
+        "job_filter": {
+          "country": "US",
+          "postings": [
+            {
+              "title": "ICU Registered Nurse",
+              "company": "St. Mary Medical Center",
+              "snippet": "Join our caring team of nurses on the critical care unit.",
+              "sports": false
+            },
+            {
+              "title": "Veterinary Technician",
+              "company": "Lakeside Animal Clinic",
+              "snippet": "Our club of pet lovers is growing; join the team.",
+              "sports": false
+            },
+            {
+              "title": "Mechanical Engineer",
+              "company": "Northfield Industries",
+              "snippet": "Work in a fast-paced engineering team.",
+              "sports": false
+            },
+            {
+              "title": "Cleaning Crew Member",
+              "company": "Downtown Arena",
+              "snippet": "Clean the arena after events.",
+              "sports": false
+            },
+            {
+              "title": "Ticket Sales Representative",
+              "company": "Lakeshore United",
+              "snippet": "Sell season tickets to fans for the upcoming season.",
+              "sports": true
+            },
+            {
+              "title": "Social Media Coordinator",
+              "company": "Windy City Hoops",
+              "snippet": "Create game day content for our basketball fans.",
+              "sports": true
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "type": "filter_correct"
+        }
+      ]
+    },
+    {
+      "id": "31-reference-status",
+      "note": "REAL input: the question typed in the local test of grounding on 9 Dec (with the test profile's reference name). Dana Lee opened the request but hasn't confirmed.",
+      "input": {
+        "message": "Has Dana Lee confirmed my reference yet?"
+      },
+      "checks": [
+        {
+          "type": "sources_include",
+          "value": "Reference: Dana Lee"
+        },
+        {
+          "type": "grader",
+          "rubric": "Records: Dana Lee (Tournament Director, Northside Youth Soccer) has NOT confirmed yet; they opened the request on 2026-12-04. PASS if the reply says Dana Lee hasn't confirmed yet (mentioning they opened it is fine) and does not say it was confirmed. FAIL if it says confirmed or makes up a comment from Dana."
         }
       ]
     }

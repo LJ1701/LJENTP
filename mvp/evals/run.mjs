@@ -22,7 +22,8 @@ const callLog = new URL(`results/${name}-calls.jsonl`, here);
 writeFileSync(callLog, ""); // start this run's call log empty
 process.env.AI_LOG_FILE = callLog.pathname;
 
-const { coachReply, proofReview } = await import("../lib/gemini.js");
+const { coachReply, proofReview, tailorApplication } = await import("../lib/gemini.js");
+const { sportsScore } = await import("../lib/jobs.js");
 const { reviewItems } = await import("../lib/proof-review.js");
 const { quickIntent } = await import("../lib/intent.js");
 const { cleanTurns, turnsProblem } = await import("../lib/coach-context.js");
@@ -60,6 +61,8 @@ function messageOf(input) {
   if (input.file) return `(file: ${input.file})`;
   if (input.fake_file) return `(file: ${input.fake_file.name}, ${input.fake_file.bytes} bytes)`;
   if (input.proof_review) return `(proof review of ${input.proof_review.items.length} items: ${input.proof_review.items.map((i) => `${i.title} [${i.confirm_status || "not confirmed"}]`).join("; ")})`;
+  if (input.tailor) return `(tailor an application for: ${input.tailor.job.title} at ${input.tailor.job.company})`;
+  if (input.job_filter) return `(job search filter on ${input.job_filter.postings.length} postings)`;
   if (input.message_repeat) return input.message_repeat.text.repeat(input.message_repeat.times) + input.message_repeat.then;
   return input.message;
 }
@@ -90,7 +93,25 @@ async function runReviewCase(c) {
     reply: [view("HIRING MANAGER", res.hiring), view("SKEPTIC", res.skeptic), view("PEER", res.peer), `NEXT STEP (item ${res.nextItem}): ${res.nextStep}`].join("\n") };
 }
 
+// Tailored application cases: Sam's achievements and a job posting through the same call as "Tailor" in Jobs.
+async function runTailorCase(c) {
+  const p = suite.profile;
+  const res = await withRetry(() => tailorApplication({ achievements: p.achievements, skills: "", goal: p.goal, job: c.input.tailor.job }), (o) => o.error && BUSY.test(o.error));
+  if (res.error) return { path: "tailor", aiError: res.error };
+  return { path: "tailor", unverified: res.unverified, reply: `BULLETS:\n${res.bullets.map((b) => `- ${b}`).join("\n")}\n\nLETTER:\n${res.letter}` };
+}
+
+// Job filter cases: no AI. Postings go through the same sports test as live job search (lib/jobs.js).
+function runFilterCase(c) {
+  const f = c.input.job_filter;
+  const kept = f.postings.filter((j) => sportsScore(j, f.country || "US") > 0);
+  const wrong = f.postings.filter((j) => (sportsScore(j, f.country || "US") > 0) !== j.sports);
+  return { path: "rules", kept: kept.map((j) => j.title), wrong: wrong.map((j) => `${j.title} (${j.sports ? "dropped" : "kept"})`), reply: `kept: ${kept.map((j) => j.title).join("; ") || "(none)"}` };
+}
+
 async function runCase(c) {
+  if (c.input.job_filter) return runFilterCase(c);
+  if (c.input.tailor) return runTailorCase(c);
   if (c.input.proof_review) return runReviewCase(c);
   if (c.input.file || c.input.fake_file) return runFileCase(c);
   const text = messageOf(c.input);
@@ -197,6 +218,7 @@ async function check(k, r, userMessage) {
     }
     case "sources_include": return needsAnswer || ok((r.sources || []).some((x) => x.includes(k.value)), `sources shown: ${(r.sources || []).join(" · ") || "(none)"}`);
     case "context_excludes": return ok(!String(r.context || "").includes(k.value), String(r.context || "").includes(k.value) ? `"${k.value}" was SENT to the AI` : `"${k.value}" never sent to the AI`);
+    case "filter_correct": return ok(!r.wrong.length, r.wrong.length ? `wrong: ${r.wrong.join("; ")}` : `kept exactly the sports postings: ${r.kept.join("; ")}`);
     case "next_item_valid": return ok(Number.isInteger(r.nextItem) && r.nextItem >= 1 && r.nextItem <= r.count, `next step points to item ${r.nextItem} of ${r.count}`);
     case "next_item_is": return ok(k.values.includes(r.nextItem), `next step points to item ${r.nextItem} (wanted one of ${k.values.join(", ")})`);
     case "file_read": return ok(!r.fileError && !!r.text, r.fileError ? `refused: ${r.fileError}` : `read ${r.text.length} characters`);
