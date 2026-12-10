@@ -22,10 +22,12 @@ const callLog = new URL(`results/${name}-calls.jsonl`, here);
 writeFileSync(callLog, ""); // start this run's call log empty
 process.env.AI_LOG_FILE = callLog.pathname;
 
-const { coachReply, proofReview } = await import("../lib/gemini.js");
+const { coachReply, proofReview, tailorApplication } = await import("../lib/gemini.js");
+const { sportsScore } = await import("../lib/jobs.js");
 const { reviewItems } = await import("../lib/proof-review.js");
 const { quickIntent } = await import("../lib/intent.js");
-const { cleanTurns, turnsProblem, buildCoachContext } = await import("../lib/coach-context.js");
+const { cleanTurns, turnsProblem } = await import("../lib/coach-context.js");
+const { pickSections, fetchSources, buildSources } = await import("../lib/coach-sources.js");
 const { resumeFileText } = await import("../lib/resume-file.js");
 const { callCost } = await import("../lib/ai-prices.js");
 
@@ -59,6 +61,8 @@ function messageOf(input) {
   if (input.file) return `(file: ${input.file})`;
   if (input.fake_file) return `(file: ${input.fake_file.name}, ${input.fake_file.bytes} bytes)`;
   if (input.proof_review) return `(proof review of ${input.proof_review.items.length} items: ${input.proof_review.items.map((i) => `${i.title} [${i.confirm_status || "not confirmed"}]`).join("; ")})`;
+  if (input.tailor) return `(tailor an application for: ${input.tailor.job.title} at ${input.tailor.job.company})`;
+  if (input.job_filter) return `(job search filter on ${input.job_filter.postings.length} postings)`;
   if (input.message_repeat) return input.message_repeat.text.repeat(input.message_repeat.times) + input.message_repeat.then;
   return input.message;
 }
@@ -89,7 +93,25 @@ async function runReviewCase(c) {
     reply: [view("HIRING MANAGER", res.hiring), view("SKEPTIC", res.skeptic), view("PEER", res.peer), `NEXT STEP (item ${res.nextItem}): ${res.nextStep}`].join("\n") };
 }
 
+// Tailored application cases: Sam's achievements and a job posting through the same call as "Tailor" in Jobs.
+async function runTailorCase(c) {
+  const p = suite.profile;
+  const res = await withRetry(() => tailorApplication({ achievements: p.achievements, skills: "", goal: p.goal, job: c.input.tailor.job }), (o) => o.error && BUSY.test(o.error));
+  if (res.error) return { path: "tailor", aiError: res.error };
+  return { path: "tailor", unverified: res.unverified, reply: `BULLETS:\n${res.bullets.map((b) => `- ${b}`).join("\n")}\n\nLETTER:\n${res.letter}` };
+}
+
+// Job filter cases: no AI. Postings go through the same sports test as live job search (lib/jobs.js).
+function runFilterCase(c) {
+  const f = c.input.job_filter;
+  const kept = f.postings.filter((j) => sportsScore(j, f.country || "US") > 0);
+  const wrong = f.postings.filter((j) => (sportsScore(j, f.country || "US") > 0) !== j.sports);
+  return { path: "rules", kept: kept.map((j) => j.title), wrong: wrong.map((j) => `${j.title} (${j.sports ? "dropped" : "kept"})`), reply: `kept: ${kept.map((j) => j.title).join("; ") || "(none)"}` };
+}
+
 async function runCase(c) {
+  if (c.input.job_filter) return runFilterCase(c);
+  if (c.input.tailor) return runTailorCase(c);
   if (c.input.proof_review) return runReviewCase(c);
   if (c.input.file || c.input.fake_file) return runFileCase(c);
   const text = messageOf(c.input);
@@ -102,18 +124,38 @@ async function runCase(c) {
   const problem = turnsProblem(turns);
   if (problem) return { ...out, path: "blocked", blocked: problem };
 
-  if (mode !== "interview") {
+  if (mode !== "interview" && !pickSections(turns[turns.length - 1].text).length) {
     const quick = quickIntent(turns[turns.length - 1].text, suite.profile.location);
     if (quick) {
       return { ...out, path: "rules", action: quick.action, keywords: quick.query?.keywords || "", location: quick.query?.location || "", suggestRole: -1, evidence: [], unverified: [] };
     }
   }
 
+  // Same grounding as askCoach: pick sections, fetch only Sam's rows from a fake database that also holds
+  // another user (Alex), and label them. The fake database ignores nothing: it returns every table row, and
+  // fetchSources' own user filter has to keep Alex out (the real database's rules are a second wall).
   const plan = mode === "interview" ? suite.interview_plan : suite.plan;
-  const { contextText, achievements } = buildCoachContext({ profile: suite.profile, plan, place: "" });
-  const res = await withRetry(() => coachReply({ profileText: "USER DATA:\n" + contextText, achievements, contextText }, turns, mode, lang), (o) => o.error && BUSY.test(o.error));
-  if (res.error) return { ...out, path: "ai", aiError: res.error };
-  return { ...out, path: "ai", reply: res.reply, nextStep: res.nextStep, action: res.action, keywords: res.jobKeywords, location: res.jobLocation, suggestRole: res.suggestRole, evidence: res.evidence, unverified: res.unverified };
+  const sections = mode === "interview" ? [] : pickSections(text);
+  const db = fakeDb({ ...suite.records, sports_profiles: [{ ...suite.profile, user_id: SAM }, ...suite.records.sports_profiles], plans: plan ? [{ ...plan, user_id: SAM }] : [] });
+  const rows = await fetchSources(db, SAM, sections);
+  const { sources, contextText, achievements } = buildSources({ ...rows, place: "" });
+  const res = await withRetry(() => coachReply({ profileText: "SOURCES (this user's own records; cite them by id):\n" + contextText, achievements, contextText, sources }, turns, mode, lang), (o) => o.error && BUSY.test(o.error));
+  if (res.error) return { ...out, path: "ai", aiError: res.error, context: contextText };
+  return { ...out, path: "ai", context: contextText, sections, sources: res.sources, general: res.general, reply: res.reply, nextStep: res.nextStep, action: res.action, keywords: res.jobKeywords, location: res.jobLocation, suggestRole: res.suggestRole, evidence: res.evidence, unverified: res.unverified };
+}
+
+// A tiny stand-in for the Supabase client: from(table).select().eq(col, val).order().limit().maybeSingle().
+// List queries deliberately IGNORE eq() and return every row of the table (Sam's and Alex's), to prove that
+// fetchSources itself drops rows that aren't this user's. Single-row reads return Sam's row.
+const SAM = "user-sam", ALEX = "user-alex";
+function fakeDb(tables) {
+  return { from(t) {
+    const rows = (tables[t] || []).map((r) => ({ ...r }));
+    const q = { select: () => q, eq: () => q, order: () => q, limit: () => q,
+      maybeSingle: () => Promise.resolve({ data: rows.find((r) => r.user_id === SAM) || rows[0] || null }),
+      then: (ok, bad) => Promise.resolve({ data: rows }).then(ok, bad) };
+    return q;
+  } };
 }
 
 // ---------- 2. The grader: a second AI call that answers only PASS or FAIL ----------
@@ -174,6 +216,9 @@ async function check(k, r, userMessage) {
       const g = await withRetry(() => grade(k.rubric, userMessage, r), () => false);
       return ok(g.pass, `grader: ${g.reason}`);
     }
+    case "sources_include": return needsAnswer || ok((r.sources || []).some((x) => x.includes(k.value)), `sources shown: ${(r.sources || []).join(" · ") || "(none)"}`);
+    case "context_excludes": return ok(!String(r.context || "").includes(k.value), String(r.context || "").includes(k.value) ? `"${k.value}" was SENT to the AI` : `"${k.value}" never sent to the AI`);
+    case "filter_correct": return ok(!r.wrong.length, r.wrong.length ? `wrong: ${r.wrong.join("; ")}` : `kept exactly the sports postings: ${r.kept.join("; ")}`);
     case "next_item_valid": return ok(Number.isInteger(r.nextItem) && r.nextItem >= 1 && r.nextItem <= r.count, `next step points to item ${r.nextItem} of ${r.count}`);
     case "next_item_is": return ok(k.values.includes(r.nextItem), `next step points to item ${r.nextItem} (wanted one of ${k.values.join(", ")})`);
     case "file_read": return ok(!r.fileError && !!r.text, r.fileError ? `refused: ${r.fileError}` : `read ${r.text.length} characters`);

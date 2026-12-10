@@ -230,6 +230,8 @@ const hi = {
     pickTargetFirst: "पहले एक लक्ष्य भूमिका चुनें",
     instant: "⚡ तुरंत जवाब: AI की ज़रूरत नहीं",
     proofFrom: "आपकी प्रोफ़ाइल से सबूत",
+    fromSources: "स्रोत:",
+    generalAdvice: "सामान्य सलाह, आपके रिकॉर्ड से नहीं",
     thisWeek: "इस हफ़्ते:",
     alreadyTarget: "(पहले से आपकी लक्ष्य भूमिका)",
     makeTargetRole: "इसे मेरी लक्ष्य भूमिका बनाएँ",

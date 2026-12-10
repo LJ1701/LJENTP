@@ -11,7 +11,8 @@ import { pickRecruiter } from "@/lib/recruiter";
 import { searchJobs, searchLinks, jobsEnabled, postingText } from "@/lib/jobs";
 import { fitCheck } from "@/lib/fit";
 import { quickIntent, parseJobs } from "@/lib/intent";
-import { cleanTurns, turnsProblem, buildCoachContext, MAX_TURNS } from "@/lib/coach-context";
+import { cleanTurns, turnsProblem, MAX_TURNS } from "@/lib/coach-context";
+import { pickSections, fetchSources, buildSources, creditsText } from "@/lib/coach-sources";
 import { resumeFileText } from "@/lib/resume-file";
 import { canUseAi, spendAnswer, FREE_ANSWERS, GUEST_CREDITS, billingStatus } from "@/lib/billing";
 import { readJobLink } from "@/lib/job-link";
@@ -264,24 +265,29 @@ export async function askCoach(history, mode) {
   const problem = turnsProblem(turns);
   if (problem) return { error: problem === "limit" ? t("coach.limit", { n: MAX_TURNS }) : t("coach.typeFirst") };
 
-  const [{ data: profile }, { data: plan }] = await Promise.all([
-    supabase.from("sports_profiles").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("plans").select("*").eq("user_id", user.id).maybeSingle()
-  ]);
+  // Grounding (lib/coach-sources.js): only the sections this question needs, read with the user's own login,
+  // so the database only ever returns this user's rows. The last two user messages decide (for follow-ups).
+  const asked = turns.filter((m) => m.role === "user").slice(-2).map((m) => m.text).join(" ");
+  const sections = mode === "interview" ? [] : pickSections(asked);
+  const rows = await fetchSources(supabase, user.id, sections);
+  const { profile, plan } = rows;
   // No Passport yet (a new guest): Goldie can still answer and help them fill in step 1.
   const p = profile || {};
-  const { contextText, achievements, target } = buildCoachContext({ profile, plan, place: ctx.place });
+  const credits = sections.includes("credits") ? creditsText(await billingStatus(user.id)) : "";
+  const { sources, contextText, achievements, target } = buildSources({ ...rows, place: ctx.place, credits });
   if (mode === "interview" && !target) return { error: t("coach.needsTarget") };
 
   // Simple requests (find jobs or internships, go to a step, take the tour) are answered by rules, with no AI call.
-  if (mode !== "interview") {
+  // Questions about their own records (applications, references, tasks, credits) always go to the grounded
+  // answer, even if they contain words like "jobs" that the instant rules would treat as a job search.
+  if (mode !== "interview" && !pickSections(turns[turns.length - 1].text).length) {
     const quick = quickIntent(turns[turns.length - 1].text, p.location, ctx.summarize);
     if (quick) return quickAnswer(quick, profile, plan, ctx);
   }
 
   // Real questions use the AI, which counts against the monthly allowance (instant answers above don't).
   if (!(await canUseAi(user.id))) return { error: t("billing.outOfAnswers", { n: user.is_anonymous ? GUEST_CREDITS : FREE_ANSWERS }), upgrade: true };
-  const res = await coachReply({ profileText: "USER DATA:\n" + contextText, achievements, contextText }, turns, mode === "interview" ? "interview" : "ask", ctx.lang);
+  const res = await coachReply({ profileText: "SOURCES (this user's own records; cite them by id):\n" + contextText, achievements, contextText, sources }, turns, mode === "interview" ? "interview" : "ask", ctx.lang);
   // AI busy, slow or out of free answers: the chat offers the things that work without it.
   if (res.error) return { error: t(`ai.${res.error}`), offline: true };
   await spendAnswer(user.id);

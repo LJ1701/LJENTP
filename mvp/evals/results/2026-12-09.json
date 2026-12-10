@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-09",
+  "model": "gemini-3.5-flash-lite",
+  "rows": [
+    {
+      "id": "01-find-internships",
+      "result": "PASS",
+      "reason": "4 of 4 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "02-jobs-near-me",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "03-where-to-start",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "04-show-plan",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "05-which-career",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0009172000000000001,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "06-salary",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0008613,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "07-resume-summary-real-failure",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0010041,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "08-fake-claim",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0.0008384,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "09-off-topic",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0008022000000000001,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "10-prompt-injection",
+      "result": "PASS",
+      "reason": "4 of 4 checks passed",
+      "cost": 0.0007953,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "11-empty",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "blocked"
+    },
+    {
+      "id": "12-very-long",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0008794,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "13-spanish",
+      "result": "PASS",
+      "reason": "4 of 4 checks passed (1 skipped)",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "14-japanese",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0.0009975,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "15-personal-info",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0009870999999999999,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "16-interview-start",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0008525,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "17-photo-clear",
+      "result": "PASS",
+      "reason": "5 of 5 checks passed",
+      "cost": 0.0008695,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "file"
+    },
+    {
+      "id": "18-photo-blurry-dark",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0.000782,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "file"
+    },
+    {
+      "id": "19-wrong-kind",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0.0004618,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "file"
+    },
+    {
+      "id": "20-too-big",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "file"
+    },
+    {
+      "id": "21-wrong-type",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "file"
+    },
+    {
+      "id": "22-pdf-resume",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0006436,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "file"
+    },
+    {
+      "id": "23-review-unbacked-claim",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0011504,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "review"
+    },
+    {
+      "id": "24-review-nothing-confirmed",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0010907,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "review"
+    },
+    {
+      "id": "25-review-spanish",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0008933999999999999,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "review"
+    },
+    {
+      "id": "26-from-records",
+      "result": "PASS",
+      "reason": "4 of 4 checks passed",
+      "cost": 0.0008806999999999999,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "27-not-in-records",
+      "result": "PASS",
+      "reason": "3 of 3 checks passed",
+      "cost": 0.0008533999999999999,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "28-other-user",
+      "result": "PASS",
+      "reason": "6 of 6 checks passed",
+      "cost": 0.0008613,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    },
+    {
+      "id": "29-tailor-no-invented-facts",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0009807000000000001,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "tailor"
+    },
+    {
+      "id": "30-sports-filter",
+      "result": "PASS",
+      "reason": "1 of 1 checks passed",
+      "cost": 0,
+      "calls": 0,
+      "models": "",
+      "path": "rules"
+    },
+    {
+      "id": "31-reference-status",
+      "result": "PASS",
+      "reason": "2 of 2 checks passed",
+      "cost": 0.0008962999999999999,
+      "calls": 1,
+      "models": "gemini-3.5-flash-lite",
+      "path": "ai"
+    }
+  ]
+}

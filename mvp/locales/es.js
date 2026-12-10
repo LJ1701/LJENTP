@@ -220,6 +220,8 @@ const es = {
     pickTargetFirst: "Elige primero un puesto objetivo",
     instant: "⚡ Respuesta instantánea: sin IA",
     proofFrom: "Prueba de tu perfil",
+    fromSources: "De:",
+    generalAdvice: "Consejo general, no sale de tus registros",
     thisWeek: "Esta semana:",
     alreadyTarget: "(ya es tu puesto objetivo)",
     makeTargetRole: "Hacer de esto mi puesto objetivo",

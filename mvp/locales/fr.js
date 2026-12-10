@@ -220,6 +220,8 @@ const fr = {
     pickTargetFirst: "Choisissez d'abord un poste cible",
     instant: "⚡ Réponse instantanée : sans IA",
     proofFrom: "Preuve tirée de votre profil",
+    fromSources: "Source :",
+    generalAdvice: "Conseil général, pas tiré de vos données",
     thisWeek: "Cette semaine :",
     alreadyTarget: "(déjà votre poste cible)",
     makeTargetRole: "En faire mon poste cible",

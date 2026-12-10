@@ -230,6 +230,8 @@ const it = {
     pickTargetFirst: "Scegli prima un ruolo obiettivo",
     instant: "⚡ Risposta immediata: nessuna IA necessaria",
     proofFrom: "Prova dal tuo profilo",
+    fromSources: "Da:",
+    generalAdvice: "Consiglio generale, non dai tuoi dati",
     thisWeek: "Questa settimana:",
     alreadyTarget: "(è già il tuo ruolo obiettivo)",
     makeTargetRole: "Rendilo il mio ruolo obiettivo",

@@ -232,6 +232,8 @@ const en = {
     pickTargetFirst: "Pick a target role first",
     instant: "⚡ Instant answer: no AI needed",
     proofFrom: "Proof from your profile",
+    fromSources: "From:",
+    generalAdvice: "General advice, not from your records",
     thisWeek: "This week:",
     alreadyTarget: "(already your target role)",
     makeTargetRole: "Make this my target role",

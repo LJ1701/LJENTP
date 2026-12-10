@@ -230,6 +230,8 @@ const de = {
     pickTargetFirst: "Wähle zuerst eine Zielrolle",
     instant: "⚡ Sofortantwort: keine KI nötig",
     proofFrom: "Nachweis aus deinem Profil",
+    fromSources: "Aus:",
+    generalAdvice: "Allgemeiner Rat, nicht aus deinen Daten",
     thisWeek: "Diese Woche:",
     alreadyTarget: "(schon deine Zielrolle)",
     makeTargetRole: "Als meine Zielrolle festlegen",

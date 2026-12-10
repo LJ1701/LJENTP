@@ -37,7 +37,7 @@ const strongAll = new RegExp(strongRe.source, "giu");
 // Requiring two mentions instead (first try, 5 Nov) left too few results: Adzuna only sends a short excerpt.
 // US results keep the rule tested on 4 Nov 2026 (one mention anywhere).
 const PERK = /(benefit|perk|we offer|wir bieten|benefits|vorteile|firmen|zuschuss|gym|fitness|wellbeing|wellness|ofrecemos|beneficios|oferecemos|benefícios|nous offrons|avantages|offriamo|vantaggi|welfare|wij bieden|oferujemy|karta|multisport|urban sports|egym|wellpass|hansefit)/i;
-function sportsScore(j, country) {
+export function sportsScore(j, country) {
   if (NOT_CAREER.test(j.title)) return 0;
   if (strongRe.test(j.title)) return 3;
   if ((String(j.company).match(strongAll) || []).some((w) => !/^arena$/i.test(w))) return 2;
