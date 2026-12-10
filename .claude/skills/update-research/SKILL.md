@@ -18,4 +18,4 @@ Everything here is private research (`interviews/`, `research/`); never commit o
    Tag every finding with the interviews it came from (person-1, person-3…).
 4. **Argue we're wrong.** Append a section to the synthesis: the strongest case, using only interview evidence, that LJSportMind should not be built.
 5. **Check the decision notes.** Compare the evidence with the stop-the-idea signals in `research/decision.md`. Say plainly if any has been triggered. Don't edit that file without asking.
-6. **Report** in plain English: what changed, which signals moved, and links to [prd.md](prd.md), [research/survey-6q.md](research/survey-6q.md), [research/market-sizing.md](research/market-sizing.md), [research/decision-scores.md](research/decision-scores.md) and [research/interview-synthesis.md](research/interview-synthesis.md).
+6. **Report** in plain English: what changed, which signals moved, and links to [PRD.md](PRD.md), [research/survey-6q.md](research/survey-6q.md), [research/market-sizing.md](research/market-sizing.md), [research/decision-scores.md](research/decision-scores.md) and [research/interview-synthesis.md](research/interview-synthesis.md).
