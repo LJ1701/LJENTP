@@ -2,7 +2,7 @@
 
 *Renamed 17 Nov 2026. Tagline: "Every career starts with an assist." Official web address since 18 Nov 2026: https://theassist.vercel.app. The old address (ljsportmind-mvp.vercel.app) still works, so links already shared keep working, and the Vercel project is still named ljsportmind-mvp.*
 
-Proof for anyone breaking into sports: a Passport with a portfolio (files, links, references who confirm with one click) and one public link employers can trust, plus career matches and live jobs. "Show what you've done. See how others got in." Two paying sides (since 18 Nov 2026): users (Pro and credit packs; proof itself stays free; paid feedback removed 7 Dec 2026) and employers (including schools and clubs). Expanding into international jobs: candidates list countries where their right to work is already sorted (no legal or visa help). Full spec: `prd.md`.
+Proof for anyone breaking into sports: a Passport with a portfolio (files, links, references who confirm with one click) and one public link employers can trust, plus career matches and live jobs. "Show what you've done. See how others got in." Two paying sides (since 18 Nov 2026): users (Pro and credit packs; proof itself stays free; paid feedback removed 7 Dec 2026) and employers (including schools and clubs). Expanding into international jobs: candidates list countries where their right to work is already sorted (no legal or visa help). Full spec: `PRD.md`.
 
 **No certification.** The Assist does not certify anyone or issue badges, levels or credential IDs (the old "LJ Coach Certification" from LJSportMind is gone). It collects and checks proof: people can add credentials from real issuers (e.g. BOC, NSCA), and the app checks their name against the certificate link or points employers to the issuer's public registry. Trust comes from people confirming the work; those confirmations are the network effect that is the moat against TeamWork Online (a competitor, never a partner). AI review (Goldie) never counts as a confirmation.
 
@@ -63,6 +63,6 @@ Every Gemini call is logged (`mvp/lib/ai-log.js`): time, feature (coach, resume_
 - Stay inside this project folder.
 - Never delete files or install tools without asking first.
 - Keep `research/`, `strategy/`, `interviews/`, `build-log.md`, `build-logs/` and `pricing simulator/` private: out of git and deploys.
-- `prd.md` is in git (so graders can read it) but stays off the live site (`.vercelignore`). Keep it current when the product changes.
+- `PRD.md` is in git (so graders can read it) but stays off the live site (`.vercelignore`). Keep it current when the product changes.
 - Never put secret keys in code or chat; the owner adds them with `vercel env add`.
 - Don't fabricate data: scores and match facts come from real sources.

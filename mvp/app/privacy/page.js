@@ -2,7 +2,7 @@ export const metadata = { title: "Privacy · The Assist", description: "What The
 
 const CONTACT = "juarezluis1703@gmail.com";
 
-// Plain-English privacy policy. Keep it in step with what the code really does (prd.md lists the features).
+// Plain-English privacy policy. Keep it in step with what the code really does (PRD.md lists the features).
 export default function Privacy() {
   return (
     <div className="card legal">
